@@ -221,6 +221,8 @@ class BusinessWorkflowAuditRegressionTest extends TestCase
 
     public function test_company_payment_page_preserves_stored_cohort_rate_after_participant_withdrawal(): void
     {
+        Company::flushSchemaCache();
+        CompanyCoordinator::flushSchemaCache();
         Mail::fake();
         $staff = $this->staff(StaffRole::RegistrationStaff);
         $company = Company::factory()->verified()->create();
@@ -267,8 +269,12 @@ class BusinessWorkflowAuditRegressionTest extends TestCase
         RegistrationWithdrawalService::request($registration, $attendee->id, $coordinator, 'Reassigned');
         RegistrationWithdrawalService::review($registration, $attendee->id, $staff, true, 'Approved seat release');
 
-        $this->actingAs($coordUser, 'company')
-            ->get(route('company.registrations.payment', $registration->reference))
+        $this->post(route('company.login.submit'), [
+            'email' => $coordUser->email,
+            'password' => 'password',
+        ])->assertRedirect(route('company.dashboard'));
+
+        $this->get(route('company.registrations.payment', $registration->reference))
             ->assertOk()
             ->assertSee('5 &times; RM 500.00 stored cohort rate', false)
             ->assertSee('(4 active, 1 withdrawn)')

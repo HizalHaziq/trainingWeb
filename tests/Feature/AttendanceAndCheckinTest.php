@@ -54,7 +54,7 @@ class AttendanceAndCheckinTest extends TestCase
         }
     }
 
-    public function test_admin_workspace_navigation_and_pages_omit_attendance_ui(): void
+    public function test_retired_attendance_navigation_and_reporting_stay_unavailable(): void
     {
         $staff = $this->staff();
         $participant = Participant::factory()->create();
@@ -77,15 +77,14 @@ class AttendanceAndCheckinTest extends TestCase
 
         $this->get('/admin/completions?session='.$session->id)
             ->assertOk()
-            ->assertDontSee('Minimum attendance')
-            ->assertDontSee('>Attendance<', false);
+            ->assertDontSee('Minimum attendance');
 
         $this->get('/admin/participants/'.$participant->id)
             ->assertOk()
             ->assertDontSee('Session attendance records');
     }
 
-    public function test_attendance_record_policy_denies_all_active_operations_for_every_role(): void
+    public function test_attendance_record_policy_allows_only_training_and_super_administrators(): void
     {
         $session = TrainingSession::first() ?? TrainingSession::factory()->create();
         $registration = Registration::factory()->for($session, 'session')->create(['status' => RegistrationStatus::Confirmed]);
@@ -106,14 +105,19 @@ class AttendanceAndCheckinTest extends TestCase
 
         foreach (StaffRole::cases() as $role) {
             $user = $this->staff($role);
-            $this->assertFalse($user->can('viewAny', AttendanceRecord::class));
-            $this->assertFalse($user->can('view', $record));
-            $this->assertFalse($user->can('create', AttendanceRecord::class));
-            $this->assertFalse($user->can('update', $record));
+            $canManageAttendance = in_array($role, [StaffRole::SuperAdministrator, StaffRole::TrainingAdministrator], true);
+            $this->assertSame($canManageAttendance, $user->can('viewAny', AttendanceRecord::class));
+            $this->assertSame($canManageAttendance, $user->can('view', $record));
+            $this->assertSame($canManageAttendance, $user->can('create', AttendanceRecord::class));
+            $this->assertSame($canManageAttendance, $user->can('update', $record));
             $this->assertFalse($user->can('delete', $record));
             $this->assertFalse($user->can('attendance.view'));
             $this->assertFalse($user->can('attendance.manage'));
         }
+
+        $inactiveStaff = $this->staff(StaffRole::TrainingAdministrator);
+        $inactiveStaff->forceFill(['is_active' => false])->save();
+        $this->assertFalse($inactiveStaff->can('create', AttendanceRecord::class));
     }
 
     public function test_security_headers_disallow_camera_access_after_attendance_qr_retirement(): void

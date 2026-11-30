@@ -67,4 +67,24 @@ class TrustedProxySecurityTest extends TestCase
         config(['security.trusted_proxies' => [$proxy], 'app.debug' => false]);
         $this->get('/__test/proxy')->assertStatus(500);
     }
+
+    public function test_approved_https_proxy_marks_session_cookie_secure_by_default(): void
+    {
+        config([
+            'security.trusted_proxies' => ['127.0.0.1'],
+            'session.secure' => null,
+        ]);
+
+        $response = $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])
+            ->withHeaders(['X-Forwarded-Proto' => 'https'])
+            ->get('http://127.0.0.1:8443/');
+
+        $response->assertOk();
+
+        $sessionCookie = collect($response->headers->getCookies())
+            ->first(fn ($cookie): bool => $cookie->getName() === config('session.cookie'));
+
+        $this->assertNotNull($sessionCookie);
+        $this->assertTrue($sessionCookie->isSecure());
+    }
 }

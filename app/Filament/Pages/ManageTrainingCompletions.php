@@ -2,10 +2,13 @@
 
 namespace App\Filament\Pages;
 
+use App\Actions\RecordTrainingAttendance;
+use App\Enums\AttendanceStatus;
 use App\Enums\RegistrationStatus;
 use App\Enums\SessionStatus;
 use App\Enums\TrainingCompletionStatus;
 use App\Exceptions\BookingException;
+use App\Models\AttendanceRecord;
 use App\Models\AuditLog;
 use App\Models\RegistrationParticipant;
 use App\Models\TrainingCompletionRecord;
@@ -14,6 +17,9 @@ use App\Services\CertificateEligibilityService;
 use App\Services\CourseEvaluationService;
 use App\Services\NotificationService;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -22,6 +28,8 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\WithFileUploads;
 use UnitEnum;
 
@@ -124,6 +132,7 @@ class ManageTrainingCompletions extends Page
             ->with([
                 'participant.company',
                 'registration.company',
+                'attendance',
                 'completionRecord',
                 'certificate',
                 'evaluation',
@@ -137,6 +146,38 @@ class ManageTrainingCompletions extends Page
     public function selectSession(int $id): void
     {
         $this->sessionId = $id;
+    }
+
+    public function recordAttendanceAction(): Action
+    {
+        return Action::make('recordAttendance')
+            ->authorize(fn (): bool => Gate::allows('create', AttendanceRecord::class))
+            ->modalHeading('Record attendance')
+            ->fillForm(function (array $arguments): array {
+                $participant = $this->attendees->find($arguments['participant'] ?? null);
+                abort_unless($participant instanceof RegistrationParticipant, 404);
+
+                return ['status' => $participant->attendance?->status->value];
+            })
+            ->schema([
+                Select::make('status')->label('Attendance status')->options(AttendanceStatus::class)
+                    ->required()->rule(Rule::enum(AttendanceStatus::class)),
+                Textarea::make('reason')->label('Reason (required for corrections)')->maxLength(500),
+            ])
+            ->action(function (array $data, array $arguments, RecordTrainingAttendance $recordAttendance, Action $action): void {
+                $participant = $this->attendees->find($arguments['participant'] ?? null);
+                abort_unless($participant instanceof RegistrationParticipant && $this->sessionId !== null, 404);
+
+                try {
+                    $recordAttendance($this->sessionId, $participant->id, $data['status'], auth()->user(), $data['reason'] ?? null);
+                    unset($this->attendees);
+                    Notification::make()->title('Attendance saved')->success()->send();
+                } catch (BookingException|ValidationException $e) {
+                    $message = $e instanceof ValidationException ? $e->errors()['reason'][0] : $e->getMessage();
+                    Notification::make()->title('Cannot save attendance')->body($message)->danger()->send();
+                    $action->halt();
+                }
+            });
     }
 
     public function syncSession(): void

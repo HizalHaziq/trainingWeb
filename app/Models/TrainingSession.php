@@ -57,6 +57,12 @@ class TrainingSession extends DomainModel
         return $this->ends_at->isPast() && ! in_array($this->status, [SessionStatus::Draft, SessionStatus::Cancelled, SessionStatus::Postponed], true);
     }
 
+    public function allowsAttendanceRecording(): bool
+    {
+        return $this->attendance_locked_at === null && $this->starts_at->lte(now())
+            && ! in_array($this->status, [SessionStatus::Draft, SessionStatus::Cancelled, SessionStatus::Postponed], true);
+    }
+
     public function training(): BelongsTo
     {
         return $this->belongsTo(Training::class);
@@ -82,9 +88,6 @@ class TrainingSession extends DomainModel
         return $this->hasMany(SeatReservation::class);
     }
 
-    /**
-     * Historical schema compatibility only; attendance management is retired from active UI.
-     */
     public function attendanceRecords(): HasMany
     {
         return $this->hasMany(AttendanceRecord::class);

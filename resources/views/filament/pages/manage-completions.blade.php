@@ -127,6 +127,7 @@
                         <thead class="border-b border-[var(--color-rule)] dark:border-[var(--color-rule)] text-[var(--color-muted)] font-semibold">
                             <tr>
                                 <th scope="col" class="py-3 px-3">Participant</th>
+                                <th scope="col" class="py-3 px-3">Attendance</th>
                                 <th scope="col" class="py-3 px-3">Assessment</th>
                                 <th scope="col" class="py-3 px-3">Clearance</th>
                                 <th scope="col" class="py-3 px-3">Feedback</th>
@@ -150,6 +151,20 @@
                                         @if($att->registration->sponsorship === 'company')
                                             <div class="text-sm text-[var(--color-accent)] dark:text-[var(--color-accent)] font-medium">{{ $att->registration->companyDisplayName() }}</div>
                                         @endif
+                                    </td>
+                                    <td class="py-3 px-3">
+                                        <div>{{ $att->attendance?->status->label() ?? 'Not recorded' }}</div>
+                                        @can('create', \App\Models\AttendanceRecord::class)
+                                            @if($this->session->allowsAttendanceRecording() && ! $att->attendance?->is_locked)
+                                                <x-filament::link
+                                                    tag="button"
+                                                    wire:click="mountAction('recordAttendance', { participant: {{ $att->id }} })"
+                                                    aria-label="Edit attendance for {{ $att->participant->full_name }}"
+                                                >
+                                                    Edit attendance
+                                                </x-filament::link>
+                                            @endif
+                                        @endcan
                                     </td>
                                     <td class="py-3 px-3">
                                         <span class="text-sm text-[var(--color-ink-2)]">
