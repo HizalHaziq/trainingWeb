@@ -1,0 +1,10 @@
+{
+    "existing_profile_reused": true,
+    "existing_private_job_title_reused": true,
+    "confirmation_name_attribute": null,
+    "duplicate_same_session_registrations": 2,
+    "stale_approval": {
+        "before": "rejected",
+        "after": "awaiting_payment"
+    }
+}

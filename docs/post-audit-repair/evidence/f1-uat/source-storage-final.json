@@ -1,0 +1,17 @@
+{
+  "before_count": 1477,
+  "after_count": 1477,
+  "differences": [
+    "storage/logs/laravel.log"
+  ],
+  "log_discrepancy": {
+    "baseline_size": 2494980,
+    "final_size": 2496872,
+    "appended_bytes": 1892,
+    "original_prefix_unchanged": true,
+    "delta_sha256": "281479e70477359c267873fb1f569a7da67bf00114af8db3aeeba56f3c22321b",
+    "guard_error_timestamp_utc": "2026-11-13 00:24:52",
+    "guard_error_timestamp_myt": "2026-11-13 08:24:52",
+    "restored_or_truncated": false
+  }
+}

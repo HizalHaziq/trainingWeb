@@ -1,0 +1,59 @@
+@font-face {
+    font-family: 'Portal Source Sans 3';
+    src: url('/fonts/source-sans-3-variable.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 200 900;
+    font-display: swap;
+}
+/* Public typography and compatibility aliases for the shared MIROS palette. */
+.public-site, .public-error, .fi-body:has(.fi-simple-layout) {
+    --font-body: 'Portal Source Sans 3', 'Source Sans 3', system-ui, sans-serif;
+    --font-display: var(--font-body);
+    --color-paper: #f8f7f3;
+    --color-surface: #ffffff;
+    --color-paper-2: #eceef0;
+    --color-paper-3: #dfe3e7;
+    --color-ink: #111315;
+    --color-ink-2: #2e3338;
+    --color-muted: #525a64;
+    --color-placeholder: #5c646f;
+    --color-rule: #dde1e6;
+    --color-rule-strong: #767f8b;
+    --color-accent: #855400;
+    --color-accent-fill: var(--miros-gold);
+    --color-accent-text: #855400;
+    --color-accent-hover: var(--miros-orange);
+    --color-accent-soft: #fff3d5;
+    --color-accent-ink: var(--miros-black);
+    --color-focus: #855400;
+    --portal-link: #1d5d96;
+    --portal-amber: var(--miros-gold);
+    --portal-gold: var(--miros-gold);
+    --portal-black: #111315;
+    --portal-charcoal: #202326;
+    --portal-footer-ink: #f8f7f3;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-card: 14px;
+    --tracking-display: -0.015em;
+}
+.dark .public-site, .dark .public-error, .dark .fi-body:has(.fi-simple-layout) {
+    --color-paper: #16181b;
+    --color-surface: #202326;
+    --color-paper-2: #272b30;
+    --color-paper-3: #343940;
+    --color-ink: #f8f7f3;
+    --color-ink-2: #e2e5e9;
+    --color-muted: #c0c6cf;
+    --color-placeholder: #b6bec9;
+    --color-rule: #3f454d;
+    --color-rule-strong: #828a95;
+    --color-accent: var(--miros-gold);
+    --color-accent-text: #ffd166;
+    --color-accent-soft: #3a2f19;
+    --color-focus: var(--miros-gold);
+    --color-accent-ink: var(--miros-black);
+    --portal-link: #9dceff;
+    --portal-black: #111315;
+    --portal-charcoal: #202326;
+}

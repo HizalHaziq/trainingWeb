@@ -1,0 +1,33 @@
+{
+  "status": "FAILED",
+  "checks": {
+    "recovered_port": {
+      "app_business_action_refused": true,
+      "exit_code": 1,
+      "zero_original_writes": true
+    },
+    "recovered_schema": {
+      "app_business_action_refused": true,
+      "exit_code": 1,
+      "zero_original_writes": true
+    },
+    "external_mail": {
+      "app_business_action_refused": true,
+      "exit_code": 1,
+      "zero_original_writes": true
+    },
+    "live_payment": {
+      "app_business_action_refused": true,
+      "exit_code": 1,
+      "zero_original_writes": true
+    },
+    "original_storage": {
+      "app_business_action_refused": true,
+      "exit_code": 1,
+      "zero_original_writes": false,
+      "original_log_appended_bytes": 1892,
+      "guard_limitation": "Provider throws after logging configuration loads; exception handler writes the refusal into misdirected original log."
+    }
+  },
+  "raw_runtime_result_was_corrected": "Raw refused_before_write label was disproven by preservation check; this evidence states the actual result."
+}

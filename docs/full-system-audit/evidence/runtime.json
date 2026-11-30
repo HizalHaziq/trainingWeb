@@ -1,0 +1,11 @@
+{
+  "active_queue_scheduler_or_cron_processes": 0,
+  "listening_loopback_ports": {
+    "8000": true,
+    "8080": false,
+    "8443": false,
+    "8010": true
+  },
+  "mail": "Development/staging log; audit array. sent means local transport success, not external delivery.",
+  "stripe": "CLI unauthenticated; no test API/signing secrets; blocked by owner."
+}

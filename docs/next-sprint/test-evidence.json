@@ -1,0 +1,251 @@
+{
+  "generated_at_myt": "2026-11-23",
+  "phpunit": {
+    "main_disposable_mysql": {
+      "tests": 512,
+      "assertions": 2816,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time_seconds": 43.047
+    },
+    "combined_f1_and_certificate_versioning_disposable_mysql": {
+      "tests": 575,
+      "assertions": 3104,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time_seconds": 143.237
+    }
+  },
+  "browser": {
+    "total_main_groups": 35,
+    "passed_main_groups": 35,
+    "open_failures": 0,
+    "viewports_tested_px": [
+      390,
+      768,
+      1024,
+      1440
+    ],
+    "axe_wcag_tags": [
+      "wcag2a",
+      "wcag2aa",
+      "wcag21a",
+      "wcag21aa"
+    ],
+    "groups": [
+      {
+        "check": "home 390px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "catalogue 390px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "details 390px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "register 390px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "login 390px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "home 768px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "catalogue 768px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "details 768px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "register 768px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "login 768px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "home 1024px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "catalogue 1024px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "details 1024px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "register 1024px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "login 1024px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "home 1440px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "catalogue 1440px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "details 1440px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "register 1440px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "login 1440px reflow and axe",
+        "pass": true
+      },
+      {
+        "check": "Programme search and details",
+        "pass": true
+      },
+      {
+        "check": "Individual registration and one-time lookup",
+        "pass": true
+      },
+      {
+        "check": "Company-sponsored registration",
+        "pass": true
+      },
+      {
+        "check": "Staff dashboard, resources, role reference and report CSV",
+        "pass": true
+      },
+      {
+        "check": "Ordinary staff cannot manage roles or read audit history",
+        "pass": true
+      },
+      {
+        "check": "Camera denied and manual entry remains available",
+        "pass": true
+      },
+      {
+        "check": "Camera decodes, rejects replay, switches, recovers from disconnect and stops on session change",
+        "pass": true,
+        "result_source": "Targeted scanner-retest.py with populated-frame wait and scanner-scoped live-region assertion"
+      },
+      {
+        "check": "Certificate issue, PDF download, guest denial and public QR verification",
+        "pass": true
+      },
+      {
+        "check": "Unavailable checkout and cancellation return",
+        "pass": true
+      },
+      {
+        "check": "Login motion, pause and reduced motion",
+        "pass": true
+      },
+      {
+        "check": "Desktop floating MIROS login hover interaction",
+        "pass": true
+      },
+      {
+        "check": "Sponsored registration staff approval in Filament",
+        "pass": true
+      },
+      {
+        "check": "Finance guest receipt denial, authorized PDF download and TEST refund approval",
+        "pass": true
+      },
+      {
+        "check": "Staff suspension, reactivation, old session denial and fresh sign-in",
+        "pass": true
+      },
+      {
+        "check": "Pending payments report TEST vs Business separation and Y-axis status labels",
+        "pass": true,
+        "screenshot": "screenshots/payment-report-after.png"
+      }
+    ],
+    "isolated_f1_browser_rehearsal": {
+      "draft": true,
+      "submitted": true,
+      "same_actor_cannot_approve": true,
+      "independent_approval": true
+    }
+  },
+  "schema_rehearsal": {
+    "database": "company_training_combined_testing",
+    "mysql_isolated_socket_only": true,
+    "migrations_upgraded_cleanly": true,
+    "migrations_rolled_back_before_history": true,
+    "migrations_reapplied_cleanly": true,
+    "post_history_rollback_refused_in_phpunit": true,
+    "combined_patch_git_apply_check_clean": true,
+    "applied_to_recovered_databases": false
+  },
+  "payment_configuration_state": {
+    "payment_provider": "stripe",
+    "stripe_mode": "test",
+    "payment_mode": "sandbox",
+    "external_payments_enabled": true,
+    "payment_live_enabled": false,
+    "stripe_test_key_prefix_present": true,
+    "stripe_test_secret_prefix_present": true,
+    "stripe_webhook_secret_prefix_present": true,
+    "external_stripe_calls_in_this_sprint": 0
+  },
+  "main_read_only_http_smoke": [
+    {
+      "path": "/up",
+      "http_status": 200
+    },
+    {
+      "path": "/",
+      "http_status": 200
+    },
+    {
+      "path": "/trainings",
+      "http_status": 200
+    },
+    {
+      "path": "/registration/status",
+      "http_status": 200
+    },
+    {
+      "path": "/admin/login",
+      "http_status": 200
+    }
+  ],
+  "lecturer_demo": {
+    "url": "http://127.0.0.1:8178",
+    "isolated_database": "company_training_sprint_demo_testing",
+    "external_payments_enabled": false,
+    "mail_mailer": "array",
+    "home_http_status": 200,
+    "admin_login_http_status": 200
+  },
+  "preservation": {
+    "baseline_archive_sha256_ok": true,
+    "recovered_tables_checked": 92,
+    "recovered_tables_unchanged_from_sprint_start": 91,
+    "recovered_tables_diff_from_sprint_start": [
+      "company_training.cache"
+    ],
+    "recovered_tables_unchanged_during_final_pass": 92,
+    "recovered_tables_diff_during_final_pass": [],
+    "recovered_migrations_changed": 0,
+    "company_training_staging_diffs": 0
+  }
+}

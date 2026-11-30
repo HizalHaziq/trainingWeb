@@ -1,0 +1,7 @@
+{
+    "database": "company_training_stage1_versioning_testing",
+    "empty_history_rollback": "PASS",
+    "reapply": "PASS",
+    "historical_attributes_unchanged": true,
+    "recovered_schema_changes": false
+}

@@ -1,0 +1,30 @@
+# ==============================================================================
+# Systemd Oneshot Service — MIROS Training Portal Laravel Scheduler
+# Install path: /etc/systemd/system/miros-training-scheduler.service
+# Triggered every minute by miros-training-scheduler.timer.
+# Enable ONLY after MIROS IT authorizes deployment on the target host.
+# ==============================================================================
+
+[Unit]
+Description=MIROS Training Portal Laravel Scheduled Tasks
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=miros-portal
+Group=miros-portal
+WorkingDirectory=/var/www/miros-training-portal/current
+ExecStart=/usr/bin/php8.5 /var/www/miros-training-portal/current/artisan schedule:run --no-interaction
+TimeoutStartSec=300
+
+# Process isolation hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/www/miros-training-portal/shared/storage /var/www/miros-training-portal/current/bootstrap/cache
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=miros-training-scheduler

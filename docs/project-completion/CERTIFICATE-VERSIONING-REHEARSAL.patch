@@ -1,0 +1,638 @@
+diff --git a/app/Enums/CertificateStatus.php b/app/Enums/CertificateStatus.php
+--- a/app/Enums/CertificateStatus.php
++++ b/app/Enums/CertificateStatus.php
+@@ -7,6 +7,7 @@
+     case Valid = 'valid';
+     case Revoked = 'revoked';
+     case Expired = 'expired';
++    case Superseded = 'superseded';
+ 
+     public function label(): string
+     {
+@@ -14,6 +15,7 @@
+             self::Valid => 'Valid',
+             self::Revoked => 'Revoked',
+             self::Expired => 'Expired',
++            self::Superseded => 'Superseded',
+         };
+     }
+ 
+@@ -23,6 +25,7 @@
+             self::Valid => 'success',
+             self::Revoked => 'danger',
+             self::Expired => 'warning',
++            self::Superseded => 'gray',
+         };
+     }
+ }
+diff --git a/app/Filament/Resources/Certificates/CertificateResource.php b/app/Filament/Resources/Certificates/CertificateResource.php
+--- a/app/Filament/Resources/Certificates/CertificateResource.php
++++ b/app/Filament/Resources/Certificates/CertificateResource.php
+@@ -9,9 +9,11 @@
+ use App\Models\Certificate;
+ use App\Services\CertificateEligibilityService;
+ use App\Services\CertificatePdfService;
++use App\Services\CertificateVersionService;
+ use BackedEnum;
+ use Filament\Actions\Action;
+ use Filament\Actions\ViewAction;
++use Filament\Forms\Components\Hidden;
+ use Filament\Forms\Components\Textarea;
+ use Filament\Forms\Components\TextInput;
+ use Filament\Notifications\Notification;
+@@ -22,6 +24,7 @@
+ use Filament\Tables\Columns\TextColumn;
+ use Filament\Tables\Filters\SelectFilter;
+ use Filament\Tables\Table;
++use Illuminate\Support\Str;
+ use UnitEnum;
+ 
+ class CertificateResource extends Resource
+@@ -173,6 +176,25 @@
+             ])
+             ->actions([
+                 ViewAction::make(),
++                Action::make('reissue')
++                    ->label('Reissue')
++                    ->authorize('certificates.manage')
++                    ->databaseTransaction(false)
++                    ->visible(fn (Certificate $record): bool => (bool) $record->is_current && ! $record->isRevoked())
++                    ->schema([
++                        Hidden::make('requestId')->default(fn (): string => (string) Str::uuid()),
++                        Textarea::make('reason')->label('Reason for reissue')->required()->minLength(5)->maxLength(1000),
++                    ])
++                    ->action(function (Certificate $record, array $data): void {
++                        try {
++                            $current = CertificateVersionService::reissue($record, auth()->user(), $data['reason'], $data['requestId']);
++                        } catch (BookingException $exception) {
++                            Notification::make()->title('Certificate was not reissued')->body($exception->getMessage())->danger()->send();
++
++                            return;
++                        }
++                        Notification::make()->title('Certificate reissued')->body($current->number)->success()->send();
++                    }),
+ 
+                 Action::make('downloadPdf')
+                     ->label('PDF')
+diff --git a/app/Http/Controllers/CertificateVerificationController.php b/app/Http/Controllers/CertificateVerificationController.php
+--- a/app/Http/Controllers/CertificateVerificationController.php
++++ b/app/Http/Controllers/CertificateVerificationController.php
+@@ -47,6 +47,8 @@
+         $status = 'valid';
+         if ($certificate->isRevoked()) {
+             $status = 'revoked';
++        } elseif ($certificate->isSuperseded()) {
++            $status = 'superseded';
+         } elseif ($certificate->isExpired()) {
+             $status = 'expired';
+         }
+diff --git a/app/Models/Certificate.php b/app/Models/Certificate.php
+--- a/app/Models/Certificate.php
++++ b/app/Models/Certificate.php
+@@ -26,6 +26,12 @@
+         'revoked_by',
+         'revocation_reason',
+         'previous_certificate_id',
++        'version',
++        'is_current',
++        'reissue_request_id',
++        'superseded_at',
++        'superseded_by',
++        'superseded_by_certificate_id',
+         'reissue_reason',
+         'reissued_by',
+         'reissued_at',
+@@ -38,6 +44,9 @@
+     {
+         return [
+             'status' => CertificateStatus::class,
++            'version' => 'integer',
++            'is_current' => 'boolean',
++            'superseded_at' => 'immutable_datetime',
+             'issued_at' => 'immutable_datetime',
+             'expires_at' => 'immutable_datetime',
+             'revoked_at' => 'immutable_datetime',
+@@ -98,6 +107,11 @@
+         return $this->hasOne(self::class, 'previous_certificate_id');
+     }
+ 
++    public function isSuperseded(): bool
++    {
++        return $this->status === CertificateStatus::Superseded || $this->superseded_at !== null;
++    }
++
+     public function isValid(): bool
+     {
+         if ($this->status === CertificateStatus::Revoked || $this->revoked_at !== null) {
+diff --git a/app/Models/RegistrationParticipant.php b/app/Models/RegistrationParticipant.php
+--- a/app/Models/RegistrationParticipant.php
++++ b/app/Models/RegistrationParticipant.php
+@@ -38,7 +38,7 @@
+ 
+     public function certificate(): HasOne
+     {
+-        return $this->hasOne(Certificate::class);
++        return $this->hasOne(Certificate::class)->where('is_current', true);
+     }
+ 
+     public function completionRecord(): HasOne
+diff --git a/app/Models/TrainingCompletionRecord.php b/app/Models/TrainingCompletionRecord.php
+--- a/app/Models/TrainingCompletionRecord.php
++++ b/app/Models/TrainingCompletionRecord.php
+@@ -73,7 +73,7 @@
+ 
+     public function certificate(): HasOne
+     {
+-        return $this->hasOne(Certificate::class, 'training_completion_record_id');
++        return $this->hasOne(Certificate::class, 'training_completion_record_id')->where('is_current', true);
+     }
+ 
+     public function isApproved(): bool
+diff --git a/app/Services/CertificateEligibilityService.php b/app/Services/CertificateEligibilityService.php
+--- a/app/Services/CertificateEligibilityService.php
++++ b/app/Services/CertificateEligibilityService.php
+@@ -424,6 +424,9 @@
+         try {
+             return DB::transaction(function () use ($certificate, $actor, $reason, &$artifact): Certificate {
+                 $current = Certificate::whereKey($certificate->id)->lockForUpdate()->firstOrFail();
++                if (! $current->is_current) {
++                    throw new BookingException('Historical certificate versions cannot be revoked.');
++                }
+                 if ($current->isRevoked()) {
+                     return $current;
+                 }
+diff --git a/app/Services/CertificateVersionService.php b/app/Services/CertificateVersionService.php
+new file mode 100644
+--- /dev/null
++++ b/app/Services/CertificateVersionService.php
+@@ -0,0 +1,131 @@
++<?php
++
++namespace App\Services;
++
++use App\Enums\CertificateStatus;
++use App\Exceptions\BookingException;
++use App\Models\AuditLog;
++use App\Models\Certificate;
++use App\Models\Registration;
++use App\Models\RegistrationParticipant;
++use App\Models\Training;
++use App\Models\TrainingSession;
++use App\Models\User;
++use Illuminate\Support\Arr;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Gate;
++use Illuminate\Support\Facades\Storage;
++use Illuminate\Support\Str;
++use Throwable;
++
++class CertificateVersionService
++{
++    public static function reissue(Certificate $target, User $actor, string $reason, string $requestId): Certificate
++    {
++        Gate::forUser($actor)->authorize('certificates.manage');
++        $reason = trim($reason);
++        if (mb_strlen($reason) < 5 || mb_strlen($reason) > 1000 || ! Str::isUuid($requestId)) {
++            throw new BookingException('Provide a reissue reason of 5 to 1,000 characters and a valid request ID.');
++        }
++
++        $artifact = null;
++        try {
++            return DB::transaction(function () use ($target, $actor, $reason, $requestId, &$artifact): Certificate {
++                $session = TrainingSession::whereKey($target->training_session_id)->lockForUpdate()->firstOrFail();
++                $training = Training::whereKey($session->training_id)->lockForUpdate()->firstOrFail();
++                $attendee = RegistrationParticipant::with('participant.company')->whereKey($target->registration_participant_id)->lockForUpdate()->firstOrFail();
++                $registration = Registration::with('company')->findOrFail($attendee->registration_id);
++                if ($registration->training_session_id !== $session->id) {
++                    throw new BookingException('The booking does not belong to the certificate session.');
++                }
++                $attendee->setRelation('registration', $registration->setRelation('session', $session->setRelation('training', $training)));
++                $existing = Certificate::where('reissue_request_id', $requestId)->first();
++                if ($existing !== null) {
++                    if ($existing->previous_certificate_id !== $target->id || $existing->reissued_by !== $actor->id
++                        || $existing->reissue_reason !== $reason) {
++                        throw new BookingException('The reissue request ID is already in use.');
++                    }
++
++                    return $existing;
++                }
++
++                $previous = Certificate::whereKey($target->id)->lockForUpdate()->firstOrFail();
++                if (! $previous->is_current || $previous->isRevoked()) {
++                    throw new BookingException('Only the current unrevoked certificate can be reissued.');
++                }
++                $disk = Storage::disk('local');
++                $oldPath = $previous->file_path;
++                if (! $oldPath || ! $disk->exists($oldPath)) {
++                    throw new BookingException('Restore the original PDF before reissuing.');
++                }
++                $priorHash = hash_file('sha256', $disk->path($oldPath));
++                if ($priorHash === false || ! hash_equals($previous->snapshot['pdf_sha256'] ?? $priorHash, $priorHash)) {
++                    throw new BookingException('The original PDF failed its integrity check.');
++                }
++
++                $eligibility = CertificateEligibilityService::evaluate($attendee, allowReissue: true);
++                if (! $eligibility['is_eligible']) {
++                    throw new BookingException('Certificate eligibility must be confirmed before reissue. '.implode('; ', $eligibility['reasons']));
++                }
++
++                $snapshot = Arr::except($previous->snapshot ?? [], ['pdf_sha256', 'pdf_bytes', 'revoked_pdf_path', 'revoked_pdf_sha256']);
++                $snapshot['participant_name'] = $attendee->participant->full_name;
++                $snapshot['participant_id_number'] = $attendee->participant->id_number;
++                $snapshot['participant_email'] = $attendee->participant->email;
++                $snapshot['company_name'] = $attendee->participant->company?->name ?? $registration->company?->name;
++
++                $previous->forceFill([
++                    'is_current' => false,
++                    'status' => CertificateStatus::Superseded,
++                    'superseded_at' => now(),
++                    'superseded_by' => $actor->id,
++                ])->save();
++                $current = Certificate::create([
++                    'registration_participant_id' => $attendee->id,
++                    'training_completion_record_id' => $previous->training_completion_record_id,
++                    'training_session_id' => $session->id,
++                    'training_id' => $training->id,
++                    'participant_id' => $attendee->participant_id,
++                    'approved_by' => $actor->id,
++                    'version' => $previous->version + 1,
++                    'is_current' => true,
++                    'number' => CertificateNumberService::generateNextNumber(),
++                    'previous_certificate_id' => $previous->id,
++                    'reissue_reason' => $reason,
++                    'reissue_request_id' => $requestId,
++                    'reissued_by' => $actor->id,
++                    'reissued_at' => now(),
++                    'status' => CertificateStatus::Valid,
++                    'issued_at' => now(),
++                    'expires_at' => $previous->expires_at,
++                    'snapshot' => $snapshot,
++                    'download_count' => 0,
++                ]);
++                $artifact = CertificatePdfService::storePdf($current);
++                $current->updateQuietly([
++                    'file_path' => $artifact['path'],
++                    'snapshot' => $snapshot + ['pdf_sha256' => $artifact['sha256'], 'pdf_bytes' => $artifact['bytes']],
++                ]);
++                $previous->forceFill(['superseded_by_certificate_id' => $current->id])->save();
++
++                AuditLog::create([
++                    'user_id' => $actor->id,
++                    'event' => 'certificate.reissued',
++                    'subject_type' => Certificate::class,
++                    'subject_id' => $current->id,
++                    'metadata' => ['previous_id' => $previous->id, 'version' => $current->version, 'reason' => $reason,
++                        'previous_pdf_sha256' => $priorHash, 'new_pdf_sha256' => $artifact['sha256']],
++                ]);
++                DB::afterCommit(fn () => NotificationService::sendCertificateIssued($current));
++
++                return $current;
++            });
++        } catch (Throwable $exception) {
++            if ($artifact !== null) {
++                CertificatePdfService::discardUncommittedPdf($artifact);
++            }
++
++            throw $exception;
++        }
++    }
++}
+diff --git a/database/migrations/2026_11_12_150101_stage2a_prepare_certificate_version_history.php b/database/migrations/2026_11_12_150101_stage2a_prepare_certificate_version_history.php
+new file mode 100644
+--- /dev/null
++++ b/database/migrations/2026_11_12_150101_stage2a_prepare_certificate_version_history.php
+@@ -0,0 +1,201 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        $this->assertDisposableDatabase();
++
++        $duplicateParticipants = DB::table('certificates')
++            ->select('registration_participant_id')
++            ->groupBy('registration_participant_id')
++            ->havingRaw('COUNT(*) > 1')
++            ->count();
++
++        if ($duplicateParticipants > 0) {
++            throw new RuntimeException('Cannot prepare certificate version history while duplicate attendee rows already exist.');
++        }
++
++        Schema::table('certificates', function (Blueprint $table): void {
++            if (! Schema::hasColumn('certificates', 'version')) {
++                $table->unsignedInteger('version')->default(1)->after('registration_participant_id');
++            }
++            if (! Schema::hasColumn('certificates', 'is_current')) {
++                $table->boolean('is_current')->default(true)->after('version');
++            }
++            if (! Schema::hasColumn('certificates', 'reissue_request_id')) {
++                $table->char('reissue_request_id', 36)->nullable()->after('reissued_at');
++            }
++            if (! Schema::hasColumn('certificates', 'superseded_at')) {
++                $table->timestamp('superseded_at')->nullable()->after('reissue_request_id');
++            }
++            if (! Schema::hasColumn('certificates', 'superseded_by')) {
++                $table->foreignId('superseded_by')->nullable()->after('superseded_at')->constrained('users')->nullOnDelete();
++            }
++            if (! Schema::hasColumn('certificates', 'superseded_by_certificate_id')) {
++                $table->foreignId('superseded_by_certificate_id')->nullable()->after('superseded_by')->constrained('certificates')->nullOnDelete();
++            }
++        });
++
++        if (! Schema::hasColumn('certificates', 'current_attendee_id')) {
++            DB::statement(
++                'ALTER TABLE certificates ADD COLUMN current_attendee_id BIGINT UNSIGNED '
++                .'GENERATED ALWAYS AS (CASE WHEN is_current = 1 THEN registration_participant_id ELSE NULL END) STORED '
++                .'AFTER registration_participant_id'
++            );
++        }
++
++        // Create replacement indexes BEFORE dropping certificates_registration_participant_id_unique so InnoDB FKs keep a valid index.
++        $this->ensureIndex('certificates', 'certificates_attendee_history_index', function (Blueprint $table): void {
++            $table->index(['registration_participant_id', 'version', 'id'], 'certificates_attendee_history_index');
++        });
++        $this->ensureIndex('certificates', 'certificates_attendee_current_index', function (Blueprint $table): void {
++            $table->index(['registration_participant_id', 'is_current', 'status'], 'certificates_attendee_current_index');
++        });
++        $this->ensureIndex('certificates', 'certificates_current_attendee_unique', function (Blueprint $table): void {
++            $table->unique('current_attendee_id', 'certificates_current_attendee_unique');
++        });
++        $this->ensureIndex('certificates', 'certificates_reissue_request_id_unique', function (Blueprint $table): void {
++            $table->unique('reissue_request_id', 'certificates_reissue_request_id_unique');
++        });
++        // Prevent branched chains (one v1 producing two v2s) at storage engine level while allowing multiple NULLs.
++        $this->ensureIndex('certificates', 'certificates_previous_certificate_id_unique', function (Blueprint $table): void {
++            $table->unique('previous_certificate_id', 'certificates_previous_certificate_id_unique');
++        });
++        $this->ensureIndex('certificates', 'certificates_superseded_by_certificate_id_unique', function (Blueprint $table): void {
++            $table->unique('superseded_by_certificate_id', 'certificates_superseded_by_certificate_id_unique');
++        });
++
++        if ($this->indexExists('certificates', 'certificates_registration_participant_id_unique')) {
++            Schema::table('certificates', function (Blueprint $table): void {
++                $table->dropUnique('certificates_registration_participant_id_unique');
++            });
++        }
++
++        // Enforce positive version numbers (note: MySQL 8.4 disallows CHECK on columns with FK referential actions).
++        $this->ensureCheckConstraint('certificates', 'chk_certificates_version_positive', 'version >= 1');
++    }
++
++    public function down(): void
++    {
++        $this->assertDisposableDatabase();
++
++        $multiVersionAttendees = DB::table('certificates')
++            ->select('registration_participant_id')
++            ->groupBy('registration_participant_id')
++            ->havingRaw('COUNT(*) > 1')
++            ->count();
++
++        $linkedVersions = DB::table('certificates')
++            ->where(function ($query): void {
++                $query->where('version', '>', 1)
++                    ->orWhereNotNull('previous_certificate_id')
++                    ->orWhereNotNull('superseded_by_certificate_id');
++            })
++            ->count();
++
++        if ($multiVersionAttendees > 0 || $linkedVersions > 0) {
++            throw new RuntimeException('Cannot roll back certificate versioning after versioned or linked certificate history exists.');
++        }
++
++        $this->dropCheckConstraintIfExists('certificates', 'chk_certificates_version_positive');
++
++        if (! $this->indexExists('certificates', 'certificates_registration_participant_id_unique')) {
++            Schema::table('certificates', function (Blueprint $table): void {
++                $table->unique('registration_participant_id', 'certificates_registration_participant_id_unique');
++            });
++        }
++
++        // Drop foreign keys BEFORE dropping supporting indexes.
++        Schema::table('certificates', function (Blueprint $table): void {
++            if (Schema::hasColumn('certificates', 'superseded_by_certificate_id')) {
++                $table->dropConstrainedForeignId('superseded_by_certificate_id');
++            }
++            if (Schema::hasColumn('certificates', 'superseded_by')) {
++                $table->dropConstrainedForeignId('superseded_by');
++            }
++        });
++
++        foreach ([
++            'certificates_superseded_by_certificate_id_unique',
++            'certificates_previous_certificate_id_unique',
++            'certificates_reissue_request_id_unique',
++            'certificates_current_attendee_unique',
++            'certificates_attendee_current_index',
++            'certificates_attendee_history_index',
++        ] as $index) {
++            if ($this->indexExists('certificates', $index)) {
++                Schema::table('certificates', function (Blueprint $table) use ($index): void {
++                    $table->dropIndex($index);
++                });
++            }
++        }
++
++        Schema::table('certificates', function (Blueprint $table): void {
++            foreach (['superseded_at', 'reissue_request_id', 'current_attendee_id', 'is_current', 'version'] as $column) {
++                if (Schema::hasColumn('certificates', $column)) {
++                    $table->dropColumn($column);
++                }
++            }
++        });
++    }
++
++    private function assertDisposableDatabase(): void
++    {
++        $connection = DB::connection();
++        if (getenv('PORTAL_SCHEMA_REHEARSAL') !== '1' || base_path() !== '/portal/app'
++            || $connection->getDriverName() !== 'mysql'
++            || $connection->getDatabaseName() !== 'company_training_versions_testing'
++            || $connection->getConfig('unix_socket') !== '/portal/run/mysql.sock'
++            || ! app()->environment('testing')) {
++            throw new RuntimeException('Certificate versioning is restricted to the disposable rehearsal.');
++        }
++        $server = $connection->selectOne('SELECT @@skip_networking AS isolated, @@datadir AS path');
++        if ((int) $server->isolated !== 1 || ! str_ends_with($server->path, '/.runtime/project-completion/qa/mysql/')) {
++            throw new RuntimeException('Certificate versioning refused: unexpected MySQL instance.');
++        }
++    }
++
++    private function indexExists(string $table, string $index): bool
++    {
++        return count(DB::select('SHOW INDEX FROM `'.$table.'` WHERE Key_name = ?', [$index])) > 0;
++    }
++
++    private function ensureIndex(string $table, string $index, callable $callback): void
++    {
++        if (! $this->indexExists($table, $index)) {
++            Schema::table($table, $callback);
++        }
++    }
++
++    private function ensureCheckConstraint(string $table, string $name, string $expression): void
++    {
++        $database = DB::connection()->getDatabaseName();
++        $exists = DB::selectOne(
++            'SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = ? AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?',
++            [$database, $table, $name, 'CHECK']
++        );
++
++        if (! $exists) {
++            DB::statement("ALTER TABLE `{$table}` ADD CONSTRAINT `{$name}` CHECK ({$expression})");
++        }
++    }
++
++    private function dropCheckConstraintIfExists(string $table, string $name): void
++    {
++        $database = DB::connection()->getDatabaseName();
++        $exists = DB::selectOne(
++            'SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = ? AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?',
++            [$database, $table, $name, 'CHECK']
++        );
++
++        if ($exists) {
++            DB::statement("ALTER TABLE `{$table}` DROP CHECK `{$name}`");
++        }
++    }
++};
+diff --git a/resources/views/public/certificate-verify.blade.php b/resources/views/public/certificate-verify.blade.php
+--- a/resources/views/public/certificate-verify.blade.php
++++ b/resources/views/public/certificate-verify.blade.php
+@@ -32,6 +32,11 @@
+                     @endif
+                 </div>
+             </div>
++        @elseif($status === 'superseded')
++            <div class="mb-8 rounded-xl border border-[var(--color-rule)] p-6">
++                <h1 class="text-xl font-bold">Certificate superseded</h1>
++                <p class="mt-2">A newer version replaced this certificate. Ask the holder for their current certificate.</p>
++            </div>
+         @else
+             <div class="mb-8 rounded-2xl border border-[var(--color-warning)] bg-[var(--color-warning-soft)] p-6 text-[var(--color-warning)] flex items-start gap-4">
+                 <div class="shrink-0 text-[var(--color-warning)]">
+@@ -57,6 +62,8 @@
+                         <span class="badge-success text-sm px-3 py-1">Valid and active</span>
+                     @elseif($status === 'revoked')
+                         <span class="badge-danger text-sm px-3 py-1">Revoked</span>
++                    @elseif($status === 'superseded')
++                        <span class="badge-neutral text-sm px-3 py-1">Superseded</span>
+                     @else
+                         <span class="badge-warning text-sm px-3 py-1">Expired</span>
+                     @endif
+diff --git a/tests/Feature/CertificateVersionCandidateTest.php b/tests/Feature/CertificateVersionCandidateTest.php
+new file mode 100644
+--- /dev/null
++++ b/tests/Feature/CertificateVersionCandidateTest.php
+@@ -0,0 +1,104 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Enums\AttendanceStatus;
++use App\Enums\CertificateStatus;
++use App\Enums\StaffRole;
++use App\Exceptions\BookingException;
++use App\Models\AttendanceRecord;
++use App\Models\AuditLog;
++use App\Models\Certificate;
++use App\Models\Participant;
++use App\Models\Registration;
++use App\Models\Training;
++use App\Models\TrainingSession;
++use App\Services\CertificateEligibilityService;
++use App\Services\CertificateVersionService;
++use Illuminate\Auth\Access\AuthorizationException;
++use Illuminate\Foundation\Testing\RefreshDatabase;
++use Illuminate\Support\Facades\Storage;
++use Illuminate\Support\Str;
++use Tests\TestCase;
++
++class CertificateVersionCandidateTest extends TestCase
++{
++    use RefreshDatabase;
++
++    public function test_reissue_is_idempotent_and_preserves_the_original_file_and_verification(): void
++    {
++        [$original, $admin] = $this->certificate();
++        $oldPdf = Storage::disk('local')->get($original->file_path);
++        $requestId = (string) Str::uuid();
++
++        $successor = CertificateVersionService::reissue($original, $admin, 'Correct the recipient spelling', $requestId);
++        $this->assertSame($successor->id, CertificateVersionService::reissue($original, $admin, 'Correct the recipient spelling', $requestId)->id);
++        $this->assertSame(2, $successor->version);
++        $this->assertTrue($successor->is_current);
++        $this->assertNotSame($original->verification_token, $successor->verification_token);
++        $this->assertNotSame($original->file_path, $successor->file_path);
++        $this->assertSame($oldPdf, Storage::disk('local')->get($original->file_path));
++        $this->assertSame(CertificateStatus::Superseded, $original->fresh()->status);
++        $this->assertSame($successor->id, $original->fresh()->superseded_by_certificate_id);
++        $this->assertSame($original->id, $successor->previous_certificate_id);
++        $this->assertSame($successor->id, $original->registrationParticipant->certificate->id);
++        $this->assertSame(1, AuditLog::where('event', 'certificate.reissued')->count());
++        $this->get(route('certificates.verify', $original->verification_token))->assertOk()->assertSee('Certificate superseded')->assertDontSee('Correct the recipient spelling');
++        $this->get(route('certificates.verify', $successor->verification_token))->assertOk()->assertSee('Valid certificate');
++
++        $this->expectException(BookingException::class);
++        CertificateVersionService::reissue($original, $admin, 'A stale second request', (string) Str::uuid());
++    }
++
++    public function test_unauthorized_finance_actor_cannot_replace_the_certificate(): void
++    {
++        [$original] = $this->certificate();
++        $this->expectException(AuthorizationException::class);
++        CertificateVersionService::reissue($original, $this->staff(StaffRole::FinanceStaff), 'Correction made by an unauthorized actor', (string) Str::uuid());
++    }
++
++    public function test_failed_reissue_leaves_the_original_current_and_intact(): void
++    {
++        [$original, $admin] = $this->certificate();
++        $disk = Storage::disk('local');
++        $bytes = $disk->get($original->file_path);
++        $brokenDisk = \Mockery::mock($disk);
++        $brokenDisk->shouldReceive('put')->once()->andReturn(false);
++        Storage::shouldReceive('disk')->with('local')->andReturn($brokenDisk);
++
++        try {
++            CertificateVersionService::reissue($original, $admin, 'Correct a fictional recipient name', (string) Str::uuid());
++            $this->fail('Expected a storage error.');
++        } catch (BookingException $exception) {
++            $this->assertStringContainsString('could not be written', $exception->getMessage());
++        }
++
++        $this->assertTrue($original->fresh()->is_current);
++        $this->assertSame(CertificateStatus::Valid, $original->fresh()->status);
++        $this->assertSame(1, Certificate::where('registration_participant_id', $original->registration_participant_id)->count());
++        $this->assertSame($bytes, $disk->get($original->file_path));
++        $this->assertSame(0, AuditLog::where('event', 'certificate.reissued')->count());
++    }
++
++    private function certificate(): array
++    {
++        Storage::fake('local');
++        $admin = $this->staff();
++        $training = Training::factory()->create(['has_assessment' => false]);
++        $session = TrainingSession::factory()->for($training)->create([
++            'status' => 'completed', 'starts_at' => now()->subDays(2), 'ends_at' => now()->subDay(),
++            'registration_deadline' => now()->subDays(3), 'evaluation_required' => false,
++        ]);
++        $booking = Registration::factory()->for($session, 'session')->create(['status' => 'confirmed']);
++        $attendee = $booking->registrationParticipants()->create([
++            'participant_id' => Participant::factory()->create()->id, 'fee_cents' => 0,
++        ]);
++        AttendanceRecord::create([
++            'training_session_id' => $session->id, 'registration_participant_id' => $attendee->id,
++            'recorded_by' => $admin->id, 'status' => AttendanceStatus::Present,
++            'check_in_method' => 'manual', 'recorded_at' => now()->subDay(),
++        ]);
++
++        return [CertificateEligibilityService::issueCertificate($attendee, $admin), $admin];
++    }
++}

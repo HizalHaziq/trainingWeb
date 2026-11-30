@@ -1,0 +1,19 @@
+services:
+  mysql:
+    image: docker.io/library/mysql:8.4
+    container_name: trainingweb-mysql
+    env_file: .runtime/mysql.env
+    ports:
+      - "127.0.0.1:33060:3306"
+    volumes:
+      - trainingweb-mysql:/var/lib/mysql
+      - ./.runtime/mysql-init:/docker-entrypoint-initdb.d:ro
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  trainingweb-mysql:

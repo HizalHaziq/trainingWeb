@@ -1,0 +1,61 @@
+{
+  "status": "FAILED",
+  "operational_state": "BLOCKED",
+  "all_original_assets_unchanged": false,
+  "write_based_testing_stopped": true,
+  "recovered_business_tables_unchanged": true,
+  "recovered_database_table_counts": {
+    "company_training": 46,
+    "company_training_staging": 46
+  },
+  "initial_checksum_differences": {
+    "company_training": {
+      "cache": {
+        "before": {
+          "count": 17,
+          "checksum": 2712338478
+        },
+        "after": {
+          "count": 17,
+          "checksum": 399073464
+        }
+      }
+    },
+    "company_training_staging": []
+  },
+  "later_schema_and_full_row_sha256_differences": {
+    "company_training": [],
+    "company_training_staging": []
+  },
+  "later_sha256_snapshot_timing": "Captured after application copy; initial pre-copy table checksums remain authoritative for the whole work interval.",
+  "source_storage_hash_comparison": {
+    "before_count": 1477,
+    "after_count": 1477,
+    "differences": [
+      "storage/logs/laravel.log"
+    ],
+    "log_discrepancy": {
+      "baseline_size": 2494980,
+      "final_size": 2496872,
+      "appended_bytes": 1892,
+      "original_prefix_unchanged": true,
+      "delta_sha256": "281479e70477359c267873fb1f569a7da67bf00114af8db3aeeba56f3c22321b",
+      "guard_error_timestamp_utc": "2026-11-13 00:24:52",
+      "guard_error_timestamp_myt": "2026-11-13 08:24:52",
+      "restored_or_truncated": false
+    }
+  },
+  "original_app_key_unchanged": true,
+  "administrator_accounts_unchanged": true,
+  "active_14_migrations_unchanged": true,
+  "stage2a_prototype_unchanged": true,
+  "private_files_unchanged": 253,
+  "public_files_unchanged": 10,
+  "original_certificate_pdfs_unchanged": 6,
+  "historical_held_reservations": {
+    "company_training": 9,
+    "company_training_staging": 1
+  },
+  "no_silent_restoration": true,
+  "database_cache_attribution": "Unproven. Normal Boost schema inspection uses Cache::remember and is a possible source; the initial baseline did not retain per-key values."
+}

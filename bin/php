@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PHP_EXECUTABLE="${PHP_CLI_BINARY:-$(php -r 'echo PHP_BINARY;')}"
+# Enable installed modules per project without changing the host PHP configuration.
+mkdir -p "$PROJECT_ROOT/.runtime/php.d"
+"$PHP_EXECUTABLE" -r 'foreach (["pdo_mysql", "intl", "bcmath", "iconv"] as $extension) { if (!extension_loaded($extension) && is_file(ini_get("extension_dir")."/$extension.so")) { echo "extension=$extension\n"; } }' > "$PROJECT_ROOT/.runtime/php.d/extensions.ini"
+export PHP_INI_SCAN_DIR="${PHP_INI_SCAN_DIR:-:}:$PROJECT_ROOT/.runtime/php.d"
+printf 'upload_max_filesize=8M\npost_max_size=32M\nmax_file_uploads=40\nopcache.revalidate_freq=0\n' > "$PROJECT_ROOT/.runtime/php.d/uploads.ini"
+exec "$PHP_EXECUTABLE" "$@"

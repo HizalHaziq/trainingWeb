@@ -1,0 +1,127 @@
+@theme {
+    --color-miros-gold: #fdb61a;
+    --color-miros-orange: #fb9709;
+    --color-miros-black: #111111;
+    --color-miros-charcoal: #1c1c1c;
+}
+:root {
+    --miros-gold: var(--color-miros-gold);
+    --miros-orange: var(--color-miros-orange);
+    --miros-black: var(--color-miros-black);
+    --miros-charcoal: var(--color-miros-charcoal);
+    --color-print-paper: #ffffff;
+    --color-print-ink: #171a1d;
+    --font-body: 'Source Sans 3', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: var(--font-body);
+    --font-outlier: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+    /* Shared portal light palette. Status colors stay semantic. */
+    --color-paper: #f7f9fa;
+    --color-surface: #ffffff;
+    --color-paper-2: #f0f2f4;
+    --color-paper-3: #e5e7eb;
+    --color-ink: #171a1d;
+    --color-ink-2: #3b424a;
+    --color-muted: #57606b;
+    --color-placeholder: #57606b;
+    --color-rule: #e5e7eb;
+    --color-rule-strong: #828b96;
+    --color-accent: #855400;
+    --color-accent-fill: var(--miros-gold);
+    --color-accent-text: #855400;
+    --color-accent-hover: var(--miros-orange);
+    --color-accent-soft: #fff3d5;
+    --color-accent-ink: var(--miros-black);
+    --color-focus: #855400;
+
+    /* Semantic Status Tokens (Light) */
+    --color-success: #15603e;
+    --color-success-soft: #e6f4ed;
+    --color-warning: #7c4a0a;
+    --color-warning-soft: #fef3c7;
+    --color-error: #9e1c32;
+    --color-error-soft: #fee2e2;
+    --color-info: #1e4e8c;
+    --color-info-soft: #e8f1fd;
+    --color-shadow: #0f172a0d;
+
+    /* Balanced Enterprise Typography Scale (16px Base Root) */
+    --text-xs: 0.875rem;      /* 14px minimum floor */
+    --text-sm: 0.9375rem;     /* 15px nav, labels, table rows */
+    --text-md: 1.03125rem;    /* 16.5px comfortable body */
+    --text-lg: 1.125rem;      /* 18px card titles & lead */
+    --text-xl: 1.25rem;       /* 20px subheadings */
+    --text-2xl: 1.5rem;       /* 24px section headings */
+    --text-3xl: 1.875rem;     /* 30px page headings */
+    --text-body: 1.03125rem;
+    --text-page: clamp(1.75rem, 1.5rem + 0.8vw, 2.125rem);
+    --text-display: clamp(1.875rem, 1.55rem + 1vw, 2.25rem); /* 30px - 36px */
+    --text-section: clamp(1.375rem, 1.2rem + 0.55vw, 1.75rem); /* 22px - 28px */
+    --text-title: 1.125rem;
+    --text-lead: 1.0625rem;
+    --tracking-display: -0.02em;
+
+    /* Layout & Spacing */
+    --container: 1280px;
+    --gutter: clamp(16px, 3vw, 32px);
+    --gap-columns: 24px;
+    --section-gap-s: 36px;
+    --section-gap: 48px;
+    --section-gap-l: 64px;
+    --space-xs: 0.375rem;
+    --space-sm: 0.625rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+    --space-2xl: 2.75rem;
+    --space-3xl: 3.5rem;
+
+    /* Borders & Radii */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-card: 10px;
+    --radius-pill: 999px;
+    --rule-hair: 1px;
+    --shadow-xs: 0 1px 2px var(--color-shadow);
+    --shadow-sm: 0 1px 3px var(--color-shadow);
+    --shadow-md: 0 6px 16px var(--color-shadow);
+    --shadow-card: 0 1px 2px var(--color-shadow);
+    --shadow-card-hover: 0 4px 12px var(--color-shadow);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-micro: 100ms;
+    --dur-short: 150ms;
+    color-scheme: light;
+}
+
+:root.dark {
+    /* Shared portal dark palette. */
+    --color-paper: #151719;
+    --color-surface: #202326;
+    --color-paper-2: #1b1e21;
+    --color-paper-3: #30353b;
+    --color-ink: #f5f6f7;
+    --color-ink-2: #dee2e7;
+    --color-muted: #bfc6cf;
+    --color-placeholder: #bfc6cf;
+    --color-rule: #454c55;
+    --color-rule-strong: #77818e;
+    --color-accent: #fdb61a;
+    --color-accent-fill: var(--miros-gold);
+    --color-accent-text: #ffd373;
+    --color-accent-hover: var(--miros-orange);
+    --color-accent-soft: #3c3019;
+    --color-accent-ink: var(--miros-black);
+    --color-focus: #ffd373;
+
+    /* Semantic Status Tokens (Dark) */
+    --color-success: #86efac;
+    --color-success-soft: #14352a;
+    --color-warning: #fde047;
+    --color-warning-soft: #3b2e16;
+    --color-error: #fda4af;
+    --color-error-soft: #3d1d28;
+    --color-info: #93c5fd;
+    --color-info-soft: #1a304c;
+    --color-shadow: #060b114d;
+    color-scheme: dark;
+}

@@ -1,0 +1,51 @@
+{
+    "baseline_captured_at": "2026-11-12T08:51:05+00:00",
+    "checked_at": "2026-11-12T23:14:39+00:00",
+    "company_training": {
+        "tables_before": 46,
+        "tables_now": 46,
+        "diffs": {
+            "sessions": {
+                "before": {
+                    "count": 19,
+                    "checksum": 3554189817
+                },
+                "after": {
+                    "count": 20,
+                    "checksum": 286319430
+                }
+            }
+        }
+    },
+    "company_training_staging": {
+        "tables_before": 46,
+        "tables_now": 46,
+        "diffs": []
+    },
+    "storage_private": {
+        "files_before": 253,
+        "files_now": 253,
+        "diffs": []
+    },
+    "storage_public": {
+        "files_before": 10,
+        "files_now": 10,
+        "diffs": []
+    },
+    "files": [],
+    "app_key_unchanged": true,
+    "admin_users_digest_unchanged": true,
+    "migration_files_unchanged": true,
+    "stage2a_proposals_unchanged": true,
+    "laravel_log": {
+        "before": {
+            "exists": true,
+            "size": 2491224
+        },
+        "now": {
+            "exists": true,
+            "size": 2491224
+        }
+    },
+    "all_preserved": false
+}

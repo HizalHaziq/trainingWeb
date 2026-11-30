@@ -1,0 +1,18 @@
+{
+  "company_training.sql": {
+    "bytes": 610671,
+    "sha256": "d058b022c5350df033e3dd9d9744d63ae6895b47b85b2279893852b49660923a"
+  },
+  "company_training_staging.sql": {
+    "bytes": 185414,
+    "sha256": "aad47ea29235ef9b3df21c11f7fb8e3bad35d9cd109f23cb29cb8a2480c052f9"
+  },
+  "staging_restore_verified": {
+    "tables": 46,
+    "all_row_digests_match": true
+  },
+  "development_restore_verified": {
+    "tables": 46,
+    "all_row_digests_match": true
+  }
+}

@@ -1,0 +1,29 @@
+# ==============================================================================
+# Logrotate Configuration — MIROS Training Portal
+# Install path: /etc/logrotate.d/miros-training-portal
+# ==============================================================================
+
+/var/www/miros-training-portal/shared/storage/logs/*.log {
+    daily
+    missingok
+    rotate 30
+    compress
+    delaycompress
+    notifempty
+    copytruncate
+    create 0640 miros-portal www-data
+}
+
+/var/log/nginx/miros-training-portal-*.log {
+    daily
+    missingok
+    rotate 30
+    compress
+    delaycompress
+    notifempty
+    sharedscripts
+    create 0640 www-data adm
+    postrotate
+        [ -s /run/nginx.pid ] && kill -USR1 "$(cat /run/nginx.pid)" || true
+    endscript
+}

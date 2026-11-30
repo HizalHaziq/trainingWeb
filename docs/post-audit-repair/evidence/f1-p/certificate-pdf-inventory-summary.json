@@ -1,0 +1,137 @@
+{
+  "generated_by": "Stage F1-P Read-Only Review",
+  "scope": "Sanitized reconciliation of database certificate records and storage PDF inventories (zero PII, zero tokens, zero private filenames)",
+  "database_counts": {
+    "company_training": {
+      "certificates": {
+        "total": 6,
+        "distinct_number_count": 6,
+        "distinct_verification_token_count": 6,
+        "status_valid": 6,
+        "file_path_pattern_certificates_pdf": 6,
+        "with_training_completion_record_id": 6,
+        "with_previous_certificate_id": 0,
+        "download_count_gt_0": 1
+      },
+      "training_completion_records": {
+        "total": 6,
+        "status_completed": 6,
+        "with_assessment_score": 0,
+        "assessment_passed_true": 0,
+        "financial_cleared_true": 6,
+        "is_locked_true": 0,
+        "null_approved_by_or_at": 0,
+        "with_reopened_at_or_exception_reason": 0
+      },
+      "receipts": 6,
+      "brochures": 1
+    },
+    "company_training_staging": {
+      "certificates": {
+        "total": 1,
+        "status_valid": 1,
+        "download_count_gt_0": 1,
+        "file_path_pattern_certificates_pdf": 1,
+        "configured_storage_namespace": "staging",
+        "resolved_staging_storage_root": "storage/app/staging/private",
+        "storage_namespace_directory_exists": true
+      },
+      "training_completion_records": {
+        "total": 1,
+        "status_completed": 1,
+        "with_assessment_score": 0,
+        "financial_cleared_true": 1,
+        "is_locked_true": 0
+      },
+      "receipts": 1
+    }
+  },
+  "storage_inventory": {
+    "storage_app_private": {
+      "total_files": 253,
+      "total_pdf_files": 245,
+      "subdirectories": {
+        "certificates": {
+          "pdf_count": 6,
+          "total_bytes": 62524,
+          "matched_to_company_training_certificates": 6,
+          "missing_from_disk": 0,
+          "unlinked_on_disk": 0
+        },
+        "receipts": {
+          "pdf_count": 237,
+          "total_bytes": 1098331,
+          "matched_db_rows_in_company_training": 6,
+          "unlinked_historical_or_test_pdfs": 231
+        },
+        "trainings": {
+          "pdf_count": 1,
+          "total_bytes": 414
+        },
+        "livewire-tmp": {
+          "total_files": 8,
+          "pdf_count": 1,
+          "webp_count": 1,
+          "json_count": 6
+        },
+        "root_gitignore": 1
+      }
+    },
+    "storage_app_public": {
+      "total_files": 10,
+      "total_pdf_files": 1,
+      "subdirectories": {
+        "certificates": {
+          "pdf_count": 1,
+          "bytes": 10494,
+          "sha256_prefix": "a5756de31c51",
+          "mtime_utc": "2026-10-29T01:58:26Z",
+          "mtime_myt": "2026-10-29T09:58:26+08:00",
+          "status": "orphaned_legacy_public_certificate_pdf_pre_phase8"
+        },
+        "demo": 3,
+        "instructors": 1,
+        "trainings": 4,
+        "root_gitignore": 1
+      }
+    },
+    "storage_app_staging_private": {
+      "total_files": 3,
+      "total_pdf_files": 2,
+      "subdirectories": {
+        "certificates": {
+          "pdf_count": 1,
+          "bytes": 10497,
+          "sha256_prefix": "ef8d8282b2c1",
+          "matched_to_company_training_staging_certificates": 1
+        },
+        "receipts": {
+          "pdf_count": 1,
+          "bytes": 4858,
+          "matched_to_company_training_staging_receipts": 1
+        },
+        "root_gitignore": 1
+      }
+    },
+    "storage_app_staging_public": {
+      "total_files": 5,
+      "total_pdf_files": 1,
+      "subdirectories": {
+        "certificates": {
+          "pdf_count": 1,
+          "bytes": 10494,
+          "sha256_prefix": "a5756de31c51",
+          "status": "orphaned_legacy_public_certificate_pdf_duplicate"
+        },
+        "demo": 3,
+        "root_gitignore": 1
+      }
+    }
+  },
+  "discrepancy_reconciliation": {
+    "figure_6": "True historical certificate PDFs stored under storage/app/private/certificates/*.pdf matching all 6 issued certificate rows in company_training.certificates (0 missing, 0 unlinked). An additional 1 staging certificate PDF resides in storage/app/staging/private/certificates/*.pdf matching the 1 row in company_training_staging.certificates.",
+    "figure_245": "All .pdf files across storage/app/private subdirectories combined (6 certificates + 237 receipts + 1 training brochure + 1 livewire-tmp PDF = 245). Mislabeled as 'Historical Certificate PDFs' in uat-resume-01-preservation-report.md because .runtime/f1-s/f1s_fingerprint.php collected every .pdf across storage/app/private under $certPdfs / certificate_pdf_count.",
+    "figure_253": "Total files of all extensions in storage/app/private (245 PDFs + 1 .webp + 6 .json in livewire-tmp + 1 .gitignore = 253).",
+    "figure_1_public_orphan": "1 orphaned legacy PDF in storage/app/public/certificates/ (10,494 bytes, mtime 2026-10-29T01:58:26Z) plus an identical orphaned copy in storage/app/staging/public/certificates/ (both SHA-256 prefix a5756de31c51) left over from pre-Phase-8 public storage."
+  }
+}

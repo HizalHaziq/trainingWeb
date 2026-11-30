@@ -1,0 +1,5 @@
+
+   INFO  Running migrations.  
+
+  2026_11_12_040101_prepare_certificate_version_history ........ 199.82ms DONE
+

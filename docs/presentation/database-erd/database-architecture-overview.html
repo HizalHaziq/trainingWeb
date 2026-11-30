@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Database Architecture Overview — Company Training System</title>
+<style>
+:root {
+  --gold: #FDB61A;
+  --orange: #FB9709;
+  --black: #111111;
+  --charcoal: #1C1C1C;
+  --white: #FFFFFF;
+  --offwhite: #F7F9FA;
+  --border: #E5E7EB;
+  --text: #1F2937;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--offwhite);
+  color: var(--text);
+  font-family: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.canvas {
+  width: 1920px;
+  height: 1080px;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--offwhite);
+  background-image: radial-gradient(#D1D5DB 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.hdr {
+  background: var(--black);
+  color: var(--white);
+  padding: 16px 40px;
+  border-bottom: 4px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hdr-left { display: flex; align-items: center; gap: 18px; }
+.hdr-bar {
+  width: 10px;
+  height: 46px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--gold), var(--orange));
+}
+.hdr h1 { font-size: 25px; font-weight: 800; letter-spacing: -0.02em; }
+.hdr p { font-size: 13px; color: #D1D5DB; margin-top: 2px; }
+.hdr-badges { display: flex; align-items: center; gap: 10px; }
+.badge {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.b-gold { background: var(--gold); color: var(--black); }
+.b-orange { background: var(--orange); color: var(--black); }
+.b-dark { background: #262626; color: #F9FAFB; border: 1px solid #404040; }
+
+.notice-strip {
+  background: #FFFBEB;
+  border-bottom: 1.5px solid #FCD34D;
+  padding: 8px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #78350F;
+}
+.notice-tag {
+  background: var(--charcoal);
+  color: var(--gold);
+  padding: 2px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-right: 10px;
+}
+
+.diagram-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  width: 1920px;
+}
+svg.flow-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+.group-card {
+  position: absolute;
+  background: var(--white);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(17, 17, 17, 0.07);
+  overflow: hidden;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+}
+.group-card.core-highlight {
+  border-color: var(--gold);
+  box-shadow: 0 12px 30px rgba(253, 182, 26, 0.16);
+}
+.group-card.governance-card {
+  background: #1C1C1C;
+  border-color: #374151;
+  color: var(--white);
+}
+.group-card.governance-card .gc-desc { color: #D1D5DB; }
+.group-card.governance-card .tbl-chip {
+  background: #2D3139;
+  color: #F3F4F6;
+  border-color: #4B5563;
+}
+.gc-hdr {
+  background: var(--charcoal);
+  color: var(--white);
+  padding: 10px 15px;
+  border-bottom: 3px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.group-card.orange-top .gc-hdr { border-bottom-color: var(--orange); }
+.gc-title-row { display: flex; align-items: center; gap: 10px; }
+.gc-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--gold);
+  color: var(--black);
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.group-card.orange-top .gc-num { background: var(--orange); }
+.gc-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; }
+.gc-count {
+  background: rgba(255,255,255,0.12);
+  color: #FDE68A;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.gc-body {
+  padding: 11px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+}
+.gc-desc { font-size: 12px; color: #4B5563; line-height: 1.38; font-weight: 500; }
+.tbl-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.tbl-chip {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.8px;
+  font-weight: 600;
+  background: var(--offwhite);
+  color: #111827;
+  border: 1px solid #E5E7EB;
+  padding: 2.5px 7px;
+  border-radius: 5px;
+}
+.infra-bar {
+  position: absolute;
+  left: 44px;
+  right: 44px;
+  bottom: 14px;
+  height: 70px;
+  background: var(--white);
+  border: 1.5px dashed #9CA3AF;
+  border-radius: 11px;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  z-index: 4;
+}
+.infra-title { font-size: 13px; font-weight: 800; color: var(--charcoal); white-space: nowrap; }
+.infra-sub { font-size: 11px; color: #6B7280; margin-top: 2px; }
+
+.flow-tag {
+  position: absolute;
+  background: var(--white);
+  border: 1.5px solid #CBD5E1;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--charcoal);
+  z-index: 6;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+.flow-tag.logic {
+  background: #FFF7ED;
+  border: 1.5px dashed var(--orange);
+  color: #9A3412;
+}
+.ftr {
+  background: var(--white);
+  border-top: 2px solid var(--border);
+  padding: 10px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+}
+.ftr-legend { display: flex; align-items: center; gap: 22px; }
+.fl-item { display: flex; align-items: center; gap: 8px; }
+.sw-solid { width: 32px; border-top: 3px solid var(--charcoal); }
+.sw-gold { width: 32px; border-top: 3px solid #D97706; }
+.sw-dash { width: 32px; border-top: 3px dashed var(--orange); }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <header class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-bar"></div>
+      <div>
+        <h1>Company Training Registration &amp; Management System</h1>
+        <p>Simplified Conceptual Architecture Derived from Inspected MySQL 8.4.13 Schema (<code style="color:#FDE68A;">company_training</code>)</p>
+      </div>
+    </div>
+    <div class="hdr-badges">
+      <span class="badge b-gold">46 Verified Tables</span>
+      <span class="badge b-orange">58 Enforced FKs</span>
+      <span class="badge b-dark">Staging Parity Verified (46/46)</span>
+    </div>
+  </header>
+
+  <div class="notice-strip">
+    <div><span class="notice-tag">Simplified Architecture View</span>Conceptual domain flow derived from verified MySQL foreign keys — intentionally abstracts table-level columns and is not 1:1 with all 58 individual FK constraints.</div>
+    <div>9 Core Conceptual Groups + 12 Platform Support Tables = 46 Total Tables</div>
+  </div>
+
+  <main class="diagram-wrap">
+    <svg class="flow-svg" viewBox="0 0 1920 900">
+      <defs>
+        <marker id="arr-dark" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+          <path d="M 1 2 L 10 6 L 1 10 z" fill="#1C1C1C" />
+        </marker>
+        <marker id="arr-gold" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+          <path d="M 1 2 L 10 6 L 1 10 z" fill="#D97706" />
+        </marker>
+        <marker id="arr-orange" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+          <path d="M 1 2 L 10 6 L 1 10 z" fill="#FB9709" />
+        </marker>
+      </defs>
+
+      <!-- Row 1 horizontal verified flows (generous wide corridors: 130px+ gaps) -->
+      <!-- 1. Training Programmes (right=374) -> 2. Sessions (left=504) -->
+      <path d="M 374 145 L 502 145" stroke="#1C1C1C" stroke-width="3.2" fill="none" marker-end="url(#arr-dark)" />
+      <!-- 2. Sessions (right=854) -> 4. Registrations (left=1014) -->
+      <path d="M 854 145 L 1012 145" stroke="#1C1C1C" stroke-width="3.2" fill="none" marker-end="url(#arr-dark)" />
+      <!-- 3. Participants & Companies (right=854, midY=368) -> 4. Registrations (left=1014, y=215) -->
+      <path d="M 854 368 L 934 368 L 934 215 L 1012 215" stroke="#1C1C1C" stroke-width="3" fill="none" marker-end="url(#arr-dark)" />
+      <!-- 4. Registrations (right=1404) -> 5. Payments (left=1544) -->
+      <path d="M 1404 155 L 1542 155" stroke="#D97706" stroke-width="3.2" fill="none" marker-end="url(#arr-gold)" />
+
+      <!-- Row 1 -> Row 2 clean obstacle-free orthogonal paths -->
+      <!-- 2. Sessions (left=504, y=215) routed cleanly LEFT of card #3 down to 6. Attendance (top=484, x=550) -->
+      <path d="M 504 215 L 456 215 L 456 484 L 530 484" stroke="#1C1C1C" stroke-width="2.8" fill="none" marker-end="url(#arr-dark)" />
+      <!-- 4. Registrations (bottom=274, x=1160) -> 6. Attendance (top=484, x=750) cleanly in open corridor y=432 -->
+      <path d="M 1160 274 L 1160 432 L 750 432 L 750 482" stroke="#1C1C1C" stroke-width="3" fill="none" marker-end="url(#arr-dark)" />
+
+      <!-- 5. Payments (bottom=274, x=1710) -> 7. Completions (top=484, x=1260) via clear open band y=370 -->
+      <path d="M 1710 274 L 1710 372 L 1260 372 L 1260 482" stroke="#FB9709" stroke-width="2.6" stroke-dasharray="7 5" fill="none" marker-end="url(#arr-orange)" />
+
+      <!-- Row 2 left-to-right Delivery & Certification -->
+      <!-- 6. Attendance (right=890) -> 7. Completions (left=980) -->
+      <path d="M 890 582 L 978 582" stroke="#1C1C1C" stroke-width="3.2" fill="none" marker-end="url(#arr-dark)" />
+      <!-- 7. Completions (right=1370) -> 8. Certificates (left=1490) -->
+      <path d="M 1370 582 L 1488 582" stroke="#D97706" stroke-width="3.4" fill="none" marker-end="url(#arr-gold)" />
+
+      <!-- 9. Users & Roles Governance connectors -->
+      <!-- Solid verified owner/approver FK path into Registrations & Attendance -->
+      <path d="M 394 532 L 434 532 L 434 398 L 1100 398 L 1100 276" stroke="#1C1C1C" stroke-width="2.3" fill="none" marker-end="url(#arr-dark)" />
+      <path d="M 394 582 L 528 582" stroke="#1C1C1C" stroke-width="2.3" fill="none" marker-end="url(#arr-dark)" />
+      <!-- Dashed polymorphic RBAC / audit / session scope cleanly BELOW cards in channel y=742 -->
+      <path d="M 394 742 L 1680 742 L 1680 684" stroke="#FB9709" stroke-width="2.6" stroke-dasharray="7 5" fill="none" marker-end="url(#arr-orange)" />
+    </svg>
+
+    <!-- Centered Corridor Flow Badges (Zero Overlap!) -->
+    <div class="flow-tag" style="left:439px; top:116px;">1:N Schedules</div>
+    <div class="flow-tag" style="left:934px; top:116px;">1:N Enrolls</div>
+    <div class="flow-tag" style="left:934px; top:292px;">Join: Reg Participants</div>
+    <div class="flow-tag" style="left:1474px; top:126px;">1:N Bills</div>
+    <div class="flow-tag" style="left:935px; top:554px;">Verifies</div>
+    <div class="flow-tag" style="left:1430px; top:554px;">Issues</div>
+    <div class="flow-tag logic" style="left:1510px; top:372px;">Financial Clearance Gate</div>
+    <div class="flow-tag logic" style="left:1040px; top:742px;">Staff Approvals (Verified FKs) + Polymorphic RBAC &amp; Audit Logs (No DB FK)</div>
+
+    <!-- 1. Training Programmes -->
+    <section class="group-card core-highlight" style="left:44px; top:42px; width:330px; height:228px;">
+      <div class="gc-hdr">
+        <div class="gc-title-row"><span class="gc-num">1</span><span class="gc-title">Training Programmes</span></div>
+        <span class="gc-count">4 Tables</span>
+      </div>
+      <div class="gc-body">
+        <p class="gc-desc">Course catalog, categories, syllabus images, promotional banners &amp; pass thresholds.</p>
+        <div class="tbl-chips">
+          <span class="tbl-chip">trainings</span>
+          <span class="tbl-chip">training_categories</span>
+          <span class="tbl-chip">training_images</span>
+          <span class="tbl-chip">banners</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Sessions -->
+    <section class="group-card" style="left:504px; top:42px; width:350px; height:228px;">
+      <div class="gc-hdr">
+        <div class="gc-title-row"><span class="gc-num">2</span><span class="gc-title">Sessions</span></div>
+        <span class="gc-count">3 Tables</span>
+      </div>
+      <div class="gc-body">
+        <p class="gc-desc">Scheduled intakes linking courses with venues, instructors, capacity &amp; lock timestamps.</p>
+        <div class="tbl-chips">
+          <span class="tbl-chip">training_sessions</span>
+          <span class="tbl-chip">venues</span>
+          <span class="tbl-chip">instructors</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Participants & Companies -->
+    <section class="group-card orange-top" style="left:504px; top:300px; width:350px; height:136px;">
+      <div class="gc-hdr">
+        <div class="gc-title-row"><span class="gc-num">3</span><span class="gc-title">Participants &amp; Companies</span></div>
+        <span class="gc-count">2 Tables</span>
+      </div>
+      <div class="gc-body">
+        <p class="gc-desc">Individual trainee profiles &amp; sponsoring corporate billing entities.</p>
+        <div class="tbl-chips">
+          <span class="tbl-chip">participants</span>
+          <span class="tbl-chip">companies</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Registrations -->
+    <section class="group-card core-highlight" style="left:1014px; top:42px; width:390px; height:232px;">
+      <div class="gc-hdr">
+        <div class="gc-title-row"><span class="gc-num">4</span><span class="gc-title">Registrations</span></div>
+        <span class="gc-count">5 Tables</span>
+      </div>
+      <div class="gc-body">
+        <p class="gc-desc">Booking headers, participant seat assignments, reservation holds, status history &amp; email tokens.</p>
+        <div class="tbl-chips">
+          <span class="tbl-chip">registrations</span>
+          <span class="tbl-chip">registration_participants</span>
+          <span class="tbl-chip">seat_reservations</span>
+          <span class="tbl-chip">registration_status_histories</span>
+          <span class="tbl-chip">registration_verification_tokens</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Payments -->
+    <section class="group-card orange-top" style="left:1544px; top:42px; width:332px; height:232px;">
+      <div class="gc-hdr">
+        <div class="gc-title-row"><span class="gc-num">5</span><span class="gc-title">Payments</span></div>
+        <span class="gc-count">6 Tables</span>
+      </div>
+      <div class="gc-body">
+        <p class="gc-desc">Payment intents/attempts, immutable event ledger, webhooks, 1:1 receipts &amp; refunds.</p>
+        <div class="tbl-chips">
+          <span class="tbl-chip">payments</span>
+          <span class="tbl-chip">payment_attempts</span>
+          <span class="tbl-chip">payment_transactions</span>
+          <span class="tbl-chip">payment_webhook_events</span>
+          <span class="tbl-chip">receipts</span>
+          <span class="tbl-chip">refunds</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Users & Roles -->
+    <section class="group-card governance-card" style="left:44px; top:484px; width:350px; height:274px;">
+      <div class="gc-hdr">
+        <div class="gc-title-row"><span class="gc-num">9</span><span class="gc-title">Users &amp; Roles</span></div>
+        <span class="gc-count">7 Tables</span>
+      </div>
+      <div class="gc-body">
+        <p class="gc-desc">User accounts, Spatie RBAC roles &amp; permissions, and audit trails anchoring approvals, locks &amp; governance.</p>
+        <div class="tbl-chips">
+          <span class="tbl-chip">users</span>
+          <span class="tbl-chip">roles</span>
+          <span class="tbl-chip">permissions</span>
+          <span class="tbl-chip">role_has_permissions</span>
+          <span class="tbl-chip">model_has_roles</span>
+          <span class="tbl-chip">model_has_permissions</span>
+          <span class="tbl-chip">audit_logs</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Attendance -->
+    <section class="group-card" style="left:530px; top:484px; width:360px; height:198px;">
+      <div class="gc-hdr">
+        <div class="gc-title-row"><span class="gc-num">6</span><span class="gc-title">Attendance</span></div>
+        <span class="gc-count">3 Tables</span>
+      </div>
+      <div class="gc-body">
+        <p class="gc-desc">QR/manual check-in tokens, 1:1 participant session attendance records &amp; status override history.</p>
+        <div class="tbl-chips">
+          <span class="tbl-chip">attendance_records</span>
+          <span class="tbl-chip">attendance_histories</span>
+          <span class="tbl-chip">participant_checkin_tokens</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Completions -->
+    <section class="group-card core-highlight" style="left:980px; top:484px; width:390px; height:198px;">
+      <div class="gc-hdr">
+        <div class="gc-title-row"><span class="gc-num">7</span><span class="gc-title">Completions</span></div>
+        <span class="gc-count">1 Core Table</span>
+      </div>
+      <div class="gc-body">
+        <p class="gc-desc">1:1 eligibility gate combining attendance %, assessment pass/score (recovered schema fields), financial clearance &amp; lock state.</p>
+        <div class="tbl-chips">
+          <span class="tbl-chip">training_completion_records</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Certificates -->
+    <section class="group-card orange-top" style="left:1490px; top:484px; width:386px; height:198px;">
+      <div class="gc-hdr">
+        <div class="gc-title-row"><span class="gc-num">8</span><span class="gc-title">Certificates</span></div>
+        <span class="gc-count">3 Tables</span>
+      </div>
+      <div class="gc-body">
+        <p class="gc-desc">Issued certificate PDFs, verification tokens, reissue/revocation chain, annual sequences &amp; evaluations.</p>
+        <div class="tbl-chips">
+          <span class="tbl-chip">certificates</span>
+          <span class="tbl-chip">certificate_sequences</span>
+          <span class="tbl-chip">training_evaluations</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Supporting Ops & Laravel Infrastructure Summary Strip -->
+    <div class="infra-bar">
+      <div>
+        <div class="infra-title">Supporting Operations &amp; Laravel Framework Infrastructure (12 Tables)</div>
+        <div class="infra-sub">Summary band included to account for all 46 verified tables while preserving Slide 9 readability</div>
+      </div>
+      <div class="tbl-chips" style="justify-content:flex-end;">
+        <span class="tbl-chip">notifications</span>
+        <span class="tbl-chip">notification_outbox</span>
+        <span class="tbl-chip">site_settings</span>
+        <span class="tbl-chip">media_cleanup_candidates</span>
+        <span class="tbl-chip">sessions</span>
+        <span class="tbl-chip">password_reset_tokens</span>
+        <span class="tbl-chip">cache</span>
+        <span class="tbl-chip">cache_locks</span>
+        <span class="tbl-chip">jobs</span>
+        <span class="tbl-chip">job_batches</span>
+        <span class="tbl-chip">failed_jobs</span>
+        <span class="tbl-chip">migrations</span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="ftr">
+    <div class="ftr-legend">
+      <div class="fl-item"><span class="sw-solid"></span> Verified MySQL FK-Backed Domain Flow</div>
+      <div class="fl-item"><span class="sw-gold"></span> Key Financial / Certification Milestone Flow</div>
+      <div class="fl-item"><span class="sw-dash"></span> Conceptual Rule / Polymorphic Morph (No DB FK)</div>
+    </div>
+    <div>Inspected Read-Only via information_schema · MySQL 8.4.13 (hizal-9006:33060)</div>
+  </footer>
+</div>
+</body>
+</html>

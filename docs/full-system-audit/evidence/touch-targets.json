@@ -1,0 +1,338 @@
+[
+  {
+    "origin": "http://127.0.0.1:8000",
+    "status": 200,
+    "small_targets": [
+      {
+        "text": "Appearance (System)",
+        "width": 38,
+        "height": 38,
+        "font": "16.5px"
+      },
+      {
+        "text": "Go to slide 1: Safer workplaces. Stronger teams.",
+        "width": 36,
+        "height": 44,
+        "font": "16.5px"
+      },
+      {
+        "text": "Go to slide 2: Be ready for the moments that matter.",
+        "width": 36,
+        "height": 44,
+        "font": "16.5px"
+      },
+      {
+        "text": "View all courses\n\u2192",
+        "width": 358,
+        "height": 24,
+        "font": "15px"
+      },
+      {
+        "text": "Fire Safety Awareness",
+        "width": 165,
+        "height": 25,
+        "font": "18px"
+      },
+      {
+        "text": "First Aid and CPR",
+        "width": 128,
+        "height": 25,
+        "font": "18px"
+      },
+      {
+        "text": "Fire Safety\n1",
+        "width": 109,
+        "height": 36,
+        "font": "14px"
+      },
+      {
+        "text": "First Aid & Response\n2",
+        "width": 167,
+        "height": 36,
+        "font": "14px"
+      },
+      {
+        "text": "Occupational Safety\n1",
+        "width": 166,
+        "height": 36,
+        "font": "14px"
+      },
+      {
+        "text": "Technical Safety\n1",
+        "width": 143,
+        "height": 36,
+        "font": "14px"
+      },
+      {
+        "text": "Workplace Safety\n2",
+        "width": 150,
+        "height": 36,
+        "font": "14px"
+      },
+      {
+        "text": "See all schedules\n\u2192",
+        "width": 358,
+        "height": 24,
+        "font": "15px"
+      },
+      {
+        "text": "Working at Height Safety Training",
+        "width": 239,
+        "height": 24,
+        "font": "17px"
+      },
+      {
+        "text": "First Aid and CPR",
+        "width": 121,
+        "height": 24,
+        "font": "17px"
+      },
+      {
+        "text": "Fire Safety Awareness",
+        "width": 156,
+        "height": 24,
+        "font": "17px"
+      },
+      {
+        "text": "Occupational Safety and Health",
+        "width": 225,
+        "height": 24,
+        "font": "17px"
+      },
+      {
+        "text": "training@example.test",
+        "width": 300,
+        "height": 24,
+        "font": "15px"
+      },
+      {
+        "text": "+60 3-5555 0199",
+        "width": 300,
+        "height": 24,
+        "font": "15px"
+      },
+      {
+        "text": "Browse training courses",
+        "width": 149,
+        "height": 40,
+        "font": "15px"
+      },
+      {
+        "text": "Upcoming sessions",
+        "width": 120,
+        "height": 40,
+        "font": "15px"
+      },
+      {
+        "text": "Browse by category",
+        "width": 122,
+        "height": 40,
+        "font": "15px"
+      },
+      {
+        "text": "Newest programmes",
+        "width": 130,
+        "height": 40,
+        "font": "15px"
+      },
+      {
+        "text": "Check registration",
+        "width": 113,
+        "height": 40,
+        "font": "15px"
+      },
+      {
+        "text": "My certificates",
+        "width": 90,
+        "height": 40,
+        "font": "15px"
+      },
+      {
+        "text": "training@example.test",
+        "width": 358,
+        "height": 40,
+        "font": "15px"
+      },
+      {
+        "text": "+60 3-5555 0199",
+        "width": 358,
+        "height": 40,
+        "font": "15px"
+      },
+      {
+        "text": "Privacy information",
+        "width": 115,
+        "height": 40,
+        "font": "14px"
+      },
+      {
+        "text": "Terms of use",
+        "width": 74,
+        "height": 40,
+        "font": "14px"
+      },
+      {
+        "text": "Staff workspace",
+        "width": 92,
+        "height": 40,
+        "font": "14px"
+      }
+    ]
+  },
+  {
+    "origin": "http://127.0.0.1:8010",
+    "status": 200,
+    "small_targets": [
+      {
+        "text": "Appearance (System)",
+        "width": 38,
+        "height": 38,
+        "font": "16.5px"
+      },
+      {
+        "text": "Go to slide 1: Fictional audit update a",
+        "width": 36,
+        "height": 44,
+        "font": "16.5px"
+      },
+      {
+        "text": "Go to slide 2: Fictional audit update b",
+        "width": 36,
+        "height": 44,
+        "font": "16.5px"
+      },
+      {
+        "text": "View all courses\n\u2192",
+        "width": 358,
+        "height": 24,
+        "font": "15px"
+      },
+      {
+        "text": "Browse the catalogue",
+        "width": 138,
+        "height": 24,
+        "font": "15px"
+      },
+      {
+        "text": "First Aid & Emergency Response\n1",
+        "width": 236,
+        "height": 36,
+        "font": "14px"
+      },
+      {
+        "text": "Supervisor demonstration (fictional)\n1",
+        "width": 264,
+        "height": 36,
+        "font": "14px"
+      },
+      {
+        "text": "tenetur totam ut\n1",
+        "width": 144,
+        "height": 36,
+        "font": "14px"
+      },
+      {
+        "text": "Workplace Safety & Health\n1",
+        "width": 204,
+        "height": 36,
+        "font": "14px"
+      },
+      {
+        "text": "See all schedules\n\u2192",
+        "width": 358,
+        "height": 24,
+        "font": "15px"
+      },
+      {
+        "text": "Occupational First Aid & CPR (Staging)",
+        "width": 270,
+        "height": 24,
+        "font": "17px"
+      },
+      {
+        "text": "Fictional Audit Training",
+        "width": 165,
+        "height": 24,
+        "font": "17px"
+      },
+      {
+        "text": "training@example.test",
+        "width": 300,
+        "height": 24,
+        "font": "15px"
+      },
+      {
+        "text": "+60 3-5555 0199",
+        "width": 300,
+        "height": 24,
+        "font": "15px"
+      },
+      {
+        "text": "Browse training courses",
+        "width": 149,
+        "height": 40,
+        "font": "15px"
+      },
+      {
+        "text": "Upcoming sessions",
+        "width": 120,
+        "height": 40,
+        "font": "15px"
+      },
+      {
+        "text": "Browse by category",
+        "width": 122,
+        "height": 40,
+        "font": "15px"
+      },
+      {
+        "text": "Newest programmes",
+        "width": 130,
+        "height": 40,
+        "font": "15px"
+      },
+      {
+        "text": "Check registration",
+        "width": 113,
+        "height": 40,
+        "font": "15px"
+      },
+      {
+        "text": "My certificates",
+        "width": 90,
+        "height": 40,
+        "font": "15px"
+      },
+      {
+        "text": "training@example.test",
+        "width": 358,
+        "height": 40,
+        "font": "15px"
+      },
+      {
+        "text": "+60 3-5555 0199",
+        "width": 358,
+        "height": 40,
+        "font": "15px"
+      },
+      {
+        "text": "Privacy information",
+        "width": 115,
+        "height": 40,
+        "font": "14px"
+      },
+      {
+        "text": "Terms of use",
+        "width": 74,
+        "height": 40,
+        "font": "14px"
+      },
+      {
+        "text": "Staff workspace",
+        "width": 92,
+        "height": 40,
+        "font": "14px"
+      }
+    ]
+  }
+]

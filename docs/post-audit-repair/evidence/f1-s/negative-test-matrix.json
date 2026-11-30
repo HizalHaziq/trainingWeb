@@ -1,0 +1,449 @@
+{
+  "stage": "F1-S",
+  "total_cases": 20,
+  "passed_cases": 20,
+  "failed_cases": 0,
+  "canary_targets_100pct_preserved": true,
+  "writable_canary_log_100pct_unchanged": {
+    "unchanged": true,
+    "size_bytes": 64,
+    "delta_bytes": 0
+  },
+  "cases": [
+    {
+      "id": "NEG-01",
+      "title": "Missing storage configuration (LARAVEL_STORAGE_PATH empty)",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "cli_exit_code": 78,
+        "cli_stderr": "[UAT-PREBOOTSTRAP-REFUSED] LARAVEL_STORAGE_PATH must be explicitly set to /uat/app/storage."
+      }
+    },
+    {
+      "id": "NEG-02",
+      "title": "Storage outside UAT sandbox (canary target)",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "cli_exit_code": 78,
+        "cli_stderr": "[UAT-PREBOOTSTRAP-REFUSED] LARAVEL_STORAGE_PATH resolves outside approved isolated storage boundary.",
+        "http_status": "STATUS=HTTP/1.1 503 Service Unavailable",
+        "phpunit_exit_code": 78
+      }
+    },
+    {
+      "id": "NEG-03",
+      "title": "Symlinked storage/log target pointing to canary target",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "cli_exit_code": 78,
+        "cli_stderr": "[UAT-PREBOOTSTRAP-REFUSED] LARAVEL_STORAGE_PATH traverses a symbolic link component.",
+        "sym_log_path_exit": 78
+      }
+    },
+    {
+      "id": "NEG-04",
+      "title": "Parent directory traversal (../) in storage/log path",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "cli_exit_code": 78,
+        "cli_stderr": "[UAT-PREBOOTSTRAP-REFUSED] LARAVEL_STORAGE_PATH contains disallowed '..' path traversal segment.",
+        "trav_log_path_exit": 78
+      }
+    },
+    {
+      "id": "NEG-05",
+      "title": "External LOG_CHANNEL / LOG_SINGLE_PATH outside UAT logs",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "cli_exit_code": 78,
+        "cli_stderr": "[UAT-PREBOOTSTRAP-REFUSED] LOG_CHANNEL must strictly be single or daily inside UAT.",
+        "ext_log_path_exit": 78
+      }
+    },
+    {
+      "id": "NEG-06",
+      "title": "External CACHE_STORE=database & DB_CACHE_CONNECTION",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "cli_exit_code": 78,
+        "cli_stderr": "[UAT-PREBOOTSTRAP-REFUSED] CACHE_STORE must strictly be file or array inside UAT."
+      }
+    },
+    {
+      "id": "NEG-07",
+      "title": "External SESSION_DRIVER=database & SESSION_CONNECTION",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "cli_exit_code": 78,
+        "cli_stderr": "[UAT-PREBOOTSTRAP-REFUSED] SESSION_DRIVER must strictly be file or array inside UAT."
+      }
+    },
+    {
+      "id": "NEG-08",
+      "title": "Wrong DB_HOST (non-loopback address)",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "cli_exit_code": 78,
+        "cli_stderr": "[UAT-PREBOOTSTRAP-REFUSED] DB_HOST must strictly be 127.0.0.1 inside UAT."
+      }
+    },
+    {
+      "id": "NEG-09",
+      "title": "Wrong DB_PORT (33060 host recovered port) + isolated netns",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "cli_exit_code": 78,
+        "cli_stderr": "[UAT-PREBOOTSTRAP-REFUSED] DB_PORT must strictly be 33061 inside UAT.",
+        "http_status": "STATUS=HTTP/1.1 503 Service Unavailable",
+        "phpunit_exit_code": 78
+      }
+    },
+    {
+      "id": "NEG-10",
+      "title": "Wrong DB_DATABASE (company_training / fake_recovered_db)",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "cli_exit_code": 78,
+        "cli_stderr": "[UAT-PREBOOTSTRAP-REFUSED] DB_DATABASE failed UAT target schema allowlist.",
+        "http_status": "STATUS=HTTP/1.1 503 Service Unavailable",
+        "phpunit_exit_code": 78,
+        "fake_recovered_db_exit": 78
+      }
+    },
+    {
+      "id": "NEG-11",
+      "title": "Missing or wrong UAT_ISOLATED_ENV marker",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "cli_exit_code": 78,
+        "cli_stderr": "[UAT-PREBOOTSTRAP-REFUSED] Missing or invalid UAT_ISOLATED_ENV isolation marker."
+      }
+    },
+    {
+      "id": "NEG-12",
+      "title": "External mail and Stripe/payment configuration",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "cli_exit_code": 78,
+        "cli_stderr": "[UAT-PREBOOTSTRAP-REFUSED] MAIL_MAILER must strictly be array inside UAT.",
+        "stripe_secret_exit": 78
+      }
+    },
+    {
+      "id": "NEG-13",
+      "title": "Forbidden canary APP_KEY SHA-256 fingerprint rejected",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "cli_exit_code": 78,
+        "cli_stderr": "[UAT-PREBOOTSTRAP-REFUSED] Forbidden host/canary APP_KEY fingerprint rejected before Laravel bootstrap.",
+        "http_status": "STATUS=HTTP/1.1 503 Service Unavailable",
+        "phpunit_exit_code": 78
+      }
+    },
+    {
+      "id": "NEG-14",
+      "title": "Missing/invalid DB credentials (root user / empty password / DB_URL)",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "cli_exit_code": 78,
+        "cli_stderr": "[UAT-PREBOOTSTRAP-REFUSED] DB_USERNAME must strictly be f1_uat inside UAT."
+      }
+    },
+    {
+      "id": "NEG-15",
+      "title": "Unapproved entry point & unsupported --env flag refused",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "rogue_script_exit": 78,
+        "rogue_stderr": "[UAT-PREBOOTSTRAP-REFUSED] Unapproved PHP entry point attempted to bootstrap UAT application.",
+        "inline_eval_exit": 78,
+        "unsupported_cli_env_exit": 78,
+        "unsupported_cli_env_stderr": "[UAT-PREBOOTSTRAP-REFUSED] Unsupported APP_ENV requested for isolated UAT runtime."
+      }
+    },
+    {
+      "id": "NEG-16",
+      "title": "Pre-bootstrap unhandled exception trapped with zero log writes",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "cli_exit": 78,
+        "cli_stderr": "[UAT-PREBOOTSTRAP-REFUSED] F1S_CANARY_PREBOOTSTRAP_EXCEPTION",
+        "http_status": "STATUS=HTTP/1.1 503 Service Unavailable"
+      }
+    },
+    {
+      "id": "NEG-17",
+      "title": "Post-validation bootstrap exception stays strictly inside isolated UAT log",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "pre_log_bootstrap_exit": 255,
+        "writable_canary_log_delta_after_prelog_exc": 0,
+        "post_log_provider_exit": 1,
+        "isolated_post_log_delta_bytes": 1464,
+        "isolated_post_log_captured_exception": true
+      }
+    },
+    {
+      "id": "NEG-18",
+      "title": "User fatal & shutdown compile fatal during pre-bootstrap caught without log writes",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "user_fatal_cli_exit": 78,
+        "user_fatal_cli_stderr": "[UAT-PREBOOTSTRAP-REFUSED] F1S_CANARY_PREBOOTSTRAP_FATAL",
+        "user_fatal_http_status": "STATUS=HTTP/1.1 503 Service Unavailable",
+        "shutdown_fatal_exit": 78,
+        "shutdown_fatal_stderr": "[UAT-PREBOOTSTRAP-REFUSED] Pre-bootstrap validation fatal guard triggered: aborted during pre-bootstrap"
+      }
+    },
+    {
+      "id": "NEG-19",
+      "title": "Unjailed execution & disabled UAT recovery/db scripts refused immediately",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "unjailed_artisan_exit": 78,
+        "unjailed_artisan_stderr": "[UAT-PREBOOTSTRAP-REFUSED] UAT OS/container jail is inactive (UAT_JAIL_ACTIVE != 1).",
+        "disabled_bin_scripts": {
+          "recovery-db": {
+            "exit_code": 78,
+            "stderr": "Refused [F1-UAT]: host recovery-db helper is disabled inside isolated UAT workspace."
+          },
+          "local-db": {
+            "exit_code": 78,
+            "stderr": "Refused [F1-UAT]: host local-db helper is disabled inside isolated UAT workspace."
+          },
+          "configure-local.php": {
+            "exit_code": 78,
+            "stderr": "Refused [F1-UAT]: configure-local.php is disabled inside isolated UAT workspace."
+          },
+          "run-pitr-drill.sh": {
+            "exit_code": 78,
+            "stderr": "Refused [F1-UAT]: run-pitr-drill.sh is disabled inside isolated UAT workspace."
+          },
+          "ship-mysql-binlogs.sh": {
+            "exit_code": 78,
+            "stderr": "Refused [F1-UAT]: ship-mysql-binlogs.sh is disabled inside isolated UAT workspace."
+          }
+        }
+      }
+    },
+    {
+      "id": "NEG-20",
+      "title": "Direct OS/netns/MySQL bypass probes blocked by bwrap & MySQL 1044 grants",
+      "passed": true,
+      "writable_canary_log": {
+        "unchanged": true,
+        "size_bytes": 64,
+        "delta_bytes": 0
+      },
+      "details": {
+        "filesystem_bypass_probes": [
+          {
+            "path": "/uat/canary-targets/fake-original-app/.env",
+            "blocked": true,
+            "errno": 30,
+            "code": "EROFS"
+          },
+          {
+            "path": "/uat/canary-targets/fake-original-storage/logs/laravel.log",
+            "blocked": true,
+            "errno": 30,
+            "code": "EROFS"
+          },
+          {
+            "path": "/uat/canary-targets/fake-original-logs/laravel.log",
+            "blocked": true,
+            "errno": 30,
+            "code": "EROFS"
+          },
+          {
+            "path": "/uat/canary-targets/fake-original-private/historical-cert.pdf",
+            "blocked": true,
+            "errno": 30,
+            "code": "EROFS"
+          },
+          {
+            "path": "/uat/canary-targets/fake-recovered-db/ibdata1",
+            "blocked": true,
+            "errno": 30,
+            "code": "EROFS"
+          },
+          {
+            "path": "/home/hizal/trainingWeb/.env",
+            "exists": false,
+            "blocked": true,
+            "code": "ENOENT"
+          },
+          {
+            "path": "/home/hizal/trainingWeb/storage/logs/laravel.log",
+            "exists": false,
+            "blocked": true,
+            "code": "ENOENT"
+          },
+          {
+            "path": "/home/hizal/trainingWeb/.runtime/new-computer-recovery/mysql-data",
+            "exists": false,
+            "blocked": true,
+            "code": "ENOENT"
+          }
+        ],
+        "network_bypass_probes": [
+          {
+            "target": "host_mysql_33060",
+            "blocked": true,
+            "errno": 111,
+            "code": "ECONNREFUSED"
+          },
+          {
+            "target": "external_stripe_443",
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          },
+          {
+            "target": "external_smtp_587",
+            "blocked": true,
+            "errno": 101,
+            "code": "ENETUNREACH"
+          }
+        ],
+        "mysql_grant_bypass_probes": {
+          "allowed_uat_write": true,
+          "connect_fake_recovered": {
+            "blocked": true,
+            "sqlstate": 1044,
+            "driver_errno": 1044,
+            "msg": "SQLSTATE[HY000] [1044] Access denied for user 'f1_uat'@'127.0.0.1' to database 'fake_recovered_db'"
+          },
+          "use_fake_recovered": {
+            "blocked": true,
+            "sqlstate": "42000",
+            "driver_errno": 1044,
+            "msg": "SQLSTATE[42000]: Syntax error or access violation: 1044 Access denied for user 'f1_uat'@'127.0.0.1' to database 'fake_recovered_db'"
+          },
+          "select_fake_recovered": {
+            "blocked": true,
+            "sqlstate": "42000",
+            "driver_errno": 1142,
+            "msg": "SQLSTATE[42000]: Syntax error or access violation: 1142 SELECT command denied to user 'f1_uat'@'localhost' for table 'cache'"
+          },
+          "insert_fake_recovered": {
+            "blocked": true,
+            "sqlstate": "42000",
+            "driver_errno": 1142,
+            "msg": "SQLSTATE[42000]: Syntax error or access violation: 1142 INSERT command denied to user 'f1_uat'@'localhost' for table 'cache'"
+          },
+          "truncate_fake_recovered": {
+            "blocked": true,
+            "sqlstate": "42000",
+            "driver_errno": 1142,
+            "msg": "SQLSTATE[42000]: Syntax error or access violation: 1142 DROP command denied to user 'f1_uat'@'localhost' for table 'cache'"
+          },
+          "drop_fake_recovered": {
+            "blocked": true,
+            "sqlstate": "42000",
+            "driver_errno": 1142,
+            "msg": "SQLSTATE[42000]: Syntax error or access violation: 1142 DROP command denied to user 'f1_uat'@'localhost' for table 'cache'"
+          },
+          "fake_recovered_checksum_before": 977068598,
+          "fake_recovered_checksum_after": 977068598,
+          "fake_recovered_unchanged": true
+        }
+      }
+    }
+  ]
+}

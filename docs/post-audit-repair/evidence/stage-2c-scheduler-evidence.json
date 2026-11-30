@@ -1,0 +1,61 @@
+{
+    "executed_at_utc": "2026-11-12T09:05:09+00:00",
+    "executed_at_myt": "2026-11-12T17:05:09+08:00",
+    "runtime_guard": {
+        "app_env": "stage2c-isolated",
+        "database": {
+            "connection": "mysql",
+            "host": "127.0.0.1",
+            "name": "company_training_testing",
+            "user": "training_test"
+        },
+        "storage_root": ".runtime\/stage-2c\/storage",
+        "disks": {
+            "local": ".runtime\/stage-2c\/storage\/app\/private",
+            "public": ".runtime\/stage-2c\/storage\/app\/public"
+        },
+        "mail": "array",
+        "queue": "sync",
+        "cache": "file",
+        "session": "file",
+        "timezone": "UTC",
+        "payment": {
+            "live_enabled": false,
+            "external_payments_enabled": false,
+            "stripe_secret": "inert fixture",
+            "stripe_webhook_secret": "inert fixture"
+        },
+        "guard": "passed"
+    },
+    "steps": {
+        "migrate_fresh_seed": "ok",
+        "schedule_list_lines": 4,
+        "schedule_run_first": "2026-11-12 09:05:17 Running ['artisan' reservations:expire] .. 396.79ms DONE\n \u21c2 '\/usr\/bin\/php' 'artisan' reservations:expire > '\/dev\/null' 2>&1 \n 2026-11-12 09:05:17 Running ['artisan' notifications:retry] .. 388.51ms DONE\n \u21c2 '\/usr\/bin\/php' 'artisan' notifications:retry > '\/dev\/null' 2>&1",
+        "reservations_expire": {
+            "first_exit": 0,
+            "first_output": "Expired 1 seat reservation(s).\nExpired or reconciled 0 stale Stripe test checkout(s).",
+            "second_exit": 0,
+            "second_output": "Expired 0 seat reservation(s).\nExpired or reconciled 0 stale Stripe test checkout(s).",
+            "expired_hold_final_status": "cancelled",
+            "expired_seat_reservation_final_status": "expired",
+            "confirmed_booking_final_status": "confirmed",
+            "confirmed_seat_reservation_final_status": "committed"
+        },
+        "notifications_retry": {
+            "overlap_lock_acquired": true,
+            "overlap_output": "Another notification retry run is already running; skipping to avoid duplicate messages.",
+            "recovery_output": "Scanning for failed notifications (max attempts: 3, limit: 50)..\nSuccessfully redelivered 1 notification(s).",
+            "outbox_final_status": "sent",
+            "outbox_attempts": 2
+        },
+        "payments_reconcile_provider_failure": {
+            "exit_code": 1,
+            "failure_observed_nonzero": true,
+            "output_contains_warning": true,
+            "payment_flagged": true
+        },
+        "heartbeat_recorded": true,
+        "heartbeat_cleaned_up": true
+    },
+    "all_passed": true
+}

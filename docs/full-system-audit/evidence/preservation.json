@@ -1,0 +1,9 @@
+{
+  "original_files_checked": 576,
+  "changed_original_files": [],
+  "original_tables_checked": 92,
+  "changed_business_tables": [],
+  "changed_runtime_tables": [
+    "company_training.sessions"
+  ]
+}

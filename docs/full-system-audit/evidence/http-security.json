@@ -1,0 +1,22 @@
+[
+  {
+    "base": "http://127.0.0.1:8000",
+    "route": "/registration/status/request",
+    "status": 419
+  },
+  {
+    "base": "http://127.0.0.1:8000",
+    "route": "/payments/stripe/webhook",
+    "status": 400
+  },
+  {
+    "base": "http://127.0.0.1:8010",
+    "route": "/registration/status/request",
+    "status": 419
+  },
+  {
+    "base": "http://127.0.0.1:8010",
+    "route": "/payments/stripe/webhook",
+    "status": 400
+  }
+]

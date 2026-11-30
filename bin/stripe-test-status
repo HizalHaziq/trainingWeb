@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
+
+if ! command -v stripe >/dev/null 2>&1 && [[ -x "$HOME/.local/bin/stripe" ]]; then
+    export PATH="$HOME/.local/bin:$PATH"
+fi
+
+echo "=== STRIPE TEST ENVIRONMENT STATUS ==="
+
+# 1. Stripe CLI
+if command -v stripe >/dev/null 2>&1; then
+    CLI_PATH="$(command -v stripe)"
+    CLI_VER="$(stripe version 2>&1 | sed -n '1p')"
+    echo "✓ Stripe CLI: Installed at $CLI_PATH ($CLI_VER)"
+else
+    echo "✗ Stripe CLI: Not installed"
+fi
+
+# 2. Authentication
+if stripe whoami 2>/dev/null | grep -Eq '^Authenticated:[[:space:]]+true[[:space:]]*$'; then
+    echo "✓ Authentication: Connected"
+else
+    echo "✗ Authentication: Not authenticated"
+fi
+
+# 3. Laravel & Environment
+if [ -f .env ]; then
+    LIVE_ENABLED="$(grep -E '^PAYMENT_LIVE_ENABLED=' .env | cut -d= -f2 || echo 'unknown')"
+    STRIPE_MODE="$(grep -E '^STRIPE_MODE=' .env | cut -d= -f2 || echo 'unknown')"
+    PROVIDER="$(grep -E '^PAYMENT_GATEWAY=' .env | cut -d= -f2 || echo 'unknown')"
+    HAS_PK="$(grep -qE '^STRIPE_KEY=pk_test_' .env && echo 'configured' || echo 'missing')"
+    HAS_SK="$(grep -qE '^STRIPE_SECRET=sk_test_' .env && echo 'configured' || echo 'missing')"
+    HAS_WH="$(grep -qE '^STRIPE_WEBHOOK_SECRET=whsec_' .env && echo 'configured' || echo 'missing')"
+
+    echo "✓ Payment Provider: $PROVIDER"
+    echo "✓ Stripe Mode: $STRIPE_MODE (Live Enabled: $LIVE_ENABLED)"
+    echo "✓ Publishable Key: $HAS_PK (test mode)"
+    echo "✓ Secret Key: $HAS_SK (test mode)"
+    echo "✓ Webhook Secret: $HAS_WH"
+else
+    echo "✗ .env file not found"
+fi
+
+# 4. Laravel Server
+if curl --fail --silent --output /dev/null http://127.0.0.1:8000 >/dev/null 2>&1; then
+    echo "✓ Laravel Server: Active on http://127.0.0.1:8000"
+else
+    echo "! Laravel Server: Inactive or not responding on http://127.0.0.1:8000"
+fi
+
+# 5. Listener Process
+if pgrep -f "stripe listen" >/dev/null 2>&1; then
+    PIDS="$(pgrep -f 'stripe listen' | tr '\n' ' ')"
+    echo "✓ Webhook Listener: Active (PID: $PIDS)"
+else
+    echo "! Webhook Listener: Not running (Run ./bin/stripe-test-listen)"
+fi
+echo "========================================"
+

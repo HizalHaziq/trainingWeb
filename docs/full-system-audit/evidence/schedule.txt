@@ -1,0 +1,6 @@
+
+ 0 * * * * php artisan media:cleanup --scan-orphans Next Due: 57 seconds from now
+ * * * * * php artisan reservations:expire . Next Due: 57 seconds from now
+ */5 * * * * php artisan notifications:retry . Next Due: 57 seconds from now
+ 0 2 * * * php artisan payments:reconcile .. Next Due: 23 hours from now
+

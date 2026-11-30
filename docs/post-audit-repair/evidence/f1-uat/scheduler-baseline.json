@@ -1,0 +1,12 @@
+{
+  "schedule_process_count": 0,
+  "crontab": {
+    "available": false,
+    "contains_f1_uat": false
+  },
+  "no_scheduler_installed_by_task": true,
+  "historical_holds": {
+    "company_training": 9,
+    "company_training_staging": 1
+  }
+}

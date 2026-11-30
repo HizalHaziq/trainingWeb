@@ -1,0 +1,374 @@
+{
+  "generated_by": "Stage F1-P Read-Only Review",
+  "normal_root": "/home/hizal/trainingWeb",
+  "uat_root": "/home/hizal/trainingWeb/.runtime/f1-uat-app",
+  "scan_exclusions": [
+    ".git/**",
+    "vendor/**",
+    "node_modules/**",
+    ".runtime/**",
+    "storage/app/**",
+    "storage/framework/**",
+    "storage/logs/**",
+    "bootstrap/cache/**"
+  ],
+  "summary_counts": {
+    "identical_files": 468,
+    "modified_files": 23,
+    "common_files_total": 491,
+    "uat_only_added_files": 13,
+    "host_only_files": 1109,
+    "total_normal_tree_scanned": 1600,
+    "total_uat_tree_scanned": 504
+  },
+  "host_only_top_level_breakdown": {
+    ".agents": 281,
+    ".claude": 99,
+    ".codex": 2,
+    ".grok": 96,
+    ".hallmark": 63,
+    ".impeccable": 147,
+    "docs": 367,
+    "storage": 29,
+    "public": 2,
+    "root_and_env_configs": 23
+  },
+  "modified_files": [
+    {
+      "path": "app/Filament/Pages/ManageTrainingCompletions.php",
+      "host_bytes": 8876,
+      "host_sha256": "f8f3bd2147345d4ede14f2ed41dc0de63a42558bfbd254a7ec0dd6bc09cdfaa8",
+      "uat_bytes": 18770,
+      "uat_sha256": "e05fbeb2014026ff675dcc19ba868a10c25362a8bfde2f2550a30c019d193a1c",
+      "category": "UI change",
+      "promotion_decision": "PROMOTE",
+      "notes": "Adds F1 assessment actions, Defect 9 modalHeading/modalDescription fix, and role-based score hiding."
+    },
+    {
+      "path": "app/Filament/Resources/Trainings/TrainingResource.php",
+      "host_bytes": 11730,
+      "host_sha256": "d54761b888db7b9069f4af84718e54d508e5535e42c0ff3019d15c8a680771e8",
+      "uat_bytes": 12045,
+      "uat_sha256": "14e8f71036e139c72b90fc488ac40aebeaa9fdc813a6d54027f754516da22bad",
+      "category": "Required F1 functionality",
+      "promotion_decision": "PROMOTE",
+      "notes": "Removes implicit passing_score default(60.00), enforces explicit decimal regex and required rule when assessed."
+    },
+    {
+      "path": "app/Models/TrainingCompletionRecord.php",
+      "host_bytes": 2437,
+      "host_sha256": "92b7d36665fff0b7fb70a42707258d04d7c8b54fdcfa02ebf9c5500513a99b2e",
+      "uat_bytes": 4085,
+      "uat_sha256": "8b6ab9ed1ff3077a04f64db26a8c66787766378630e33b016b50297092f0bfbf",
+      "category": "Supporting model/schema change",
+      "promotion_decision": "PROMOTE",
+      "notes": "Adds assessment fillable/cast fields, enum cast, and actor BelongsTo relationships."
+    },
+    {
+      "path": "app/Services/CertificateEligibilityService.php",
+      "host_bytes": 17935,
+      "host_sha256": "36085776c7e572b88b5f44ed5559d4884203c350e14ce89b",
+      "uat_bytes": 20689,
+      "uat_sha256": "254d7f6aa86220b8384e902e7b3e8438f6d6faa837d29f6e80efb72f8c1192b35",
+      "category": "Required security fix",
+      "promotion_decision": "PROMOTE_WITH_RESIDUAL_FIXES",
+      "notes": "Removes ?? 60.00 fallback and boolean/Exempted assessment bypass; locks Training/Registration; wires Defect 10 prepareTempPdf/afterCommit finalizeTempPdf. Residual gap: revokeCertificate() lacks transaction/Gate and uses allowOverwrite: true."
+    },
+    {
+      "path": "app/Services/CertificatePdfService.php",
+      "host_bytes": 16407,
+      "host_sha256": "e33be5354a2f8662cfa8f33a21a3fcbe2a0f3084e7be908f484dc49dc77d935a",
+      "uat_bytes": 18830,
+      "uat_sha256": "6e45de6d2d151153e7a4c217d84065ffed47d7945e3cbeaa1940035a4a330343",
+      "category": "Required PDF safety fix",
+      "promotion_decision": "PROMOTE_WITH_HARDENING",
+      "notes": "Adds Defect 10 prepareTempPdf/finalizeTempPdf staging under certificates/.tmp/. Residual gaps: disks have throw=false so boolean false returns must be checked; finalizeTempPdf omits post-lock final-path existence recheck when allowOverwrite=false."
+    },
+    {
+      "path": "resources/views/filament/pages/manage-completions.blade.php",
+      "host_bytes": 21652,
+      "host_sha256": "df934c7a39fe9596337ccdc62bc95afef9d330d693e213b2d26e67b4821862a5",
+      "uat_bytes": 22666,
+      "uat_sha256": "cc05913bad5c5bbe0c5a8d7fe756e13a06b3a60f8f58bb2c9822e1e9b24504e1",
+      "category": "UI change",
+      "promotion_decision": "PROMOTE",
+      "notes": "Adds min-h-11 touch target sizing and includes assessment-management partial."
+    },
+    {
+      "path": "public/build/manifest.json",
+      "host_bytes": 557,
+      "host_sha256": "fba2dfb1b7396b98809f847d16c166d79cb5af4dd8286e49faa03d9468464ba1",
+      "uat_bytes": 557,
+      "uat_sha256": "1c212c03ef656b1703d14913c81b4cc31c570b0df233e687badaf6922db240b4",
+      "category": "UI change",
+      "promotion_decision": "REBUILD_ON_TARGET",
+      "notes": "Generated Vite manifest reflecting CSS rebuild after Blade utility class changes; regenerate via npm run build on approved target rather than copying binary outputs blindly."
+    },
+    {
+      "path": "tests/Feature/CertificateAndEvaluationTest.php",
+      "host_bytes": 25614,
+      "host_sha256": "4e5a37136c5512bb6599ae7dbb4160e3797f699cda842d73c0ac30071b6e0872",
+      "uat_bytes": 28723,
+      "uat_sha256": "3f323ece433bbd39349bea4543c275b62901e9d2cb276e87b417e312ec08a987",
+      "category": "Test-only change",
+      "promotion_decision": "PROMOTE_TEST",
+      "notes": "Replaces legacy assessment_passed bypass in tests with F1 workflow and adds 3 Defect 10 PDF safety tests."
+    },
+    {
+      "path": "tests/Feature/PostAuditAdministrativeConcurrencyTest.php",
+      "host_bytes": 5971,
+      "host_sha256": "cfd85f4c358a8e93fc8488e21a934648645031c4644b5351479c8044756e6ac3",
+      "uat_bytes": 6294,
+      "uat_sha256": "551976b4bd517b1ab5790f6911e9534e0ea84029f80dee7b0f8a2cfe0702d8c7",
+      "category": "UAT-only isolation code",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "UAT-jail subprocess runner adaptation (artisan tinker --execute and UAT_JAIL_* env forwarding)."
+    },
+    {
+      "path": "tests/Feature/RegistrationLifecycleAndConcurrencyTest.php",
+      "host_bytes": 15457,
+      "host_sha256": "4b5939d74d1356774150d9a66f8464ecb0467d4c905295bc16b9af8ea1302a00",
+      "uat_bytes": 16058,
+      "uat_sha256": "53aec92082b4cceb6f4516b6c8e1e296a2ca622eb6e8f257fb8d1250084daee6",
+      "category": "UAT-only isolation code",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "UAT-jail subprocess runner adaptation (artisan tinker --execute and UAT_JAIL_* env forwarding)."
+    },
+    {
+      "path": ".env",
+      "host_bytes": 2169,
+      "host_sha256": "e9f2a28158f56e9618c42366b1c61db7abcd7f9779376321f13e76faa744a97d",
+      "uat_bytes": 1189,
+      "uat_sha256": "326fe584e6469e454c2afaddc7c9470e88e8e8315464927b7f8c551d1ad27e71",
+      "category": "Environment-specific configuration",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "Disposable UAT environment file and UAT APP_KEY."
+    },
+    {
+      "path": ".env.testing",
+      "host_bytes": 1374,
+      "host_sha256": "39884ade0f22a78291f2bdb0b3dca254477236e829d0db4feeb631cc6076cc2e",
+      "uat_bytes": 1200,
+      "uat_sha256": "baae23c5a407b37acd9158197c72c15a9d076497a4ccbfd073b67f8c85585985",
+      "category": "Environment-specific configuration",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "Disposable UAT PHPUnit environment file."
+    },
+    {
+      "path": ".phpunit.result.cache",
+      "host_bytes": 94994,
+      "host_sha256": "4261421e2e6faff55bf1a8a0d026be97416778b92ede32cdd0abe27f7a0dd07c",
+      "uat_bytes": 67533,
+      "uat_sha256": "3966c59b8eb05dd58bef07342ea11bd63bfaaf6facee4f879139609d838bc94c",
+      "category": "UAT-only isolation code",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "Ephemeral PHPUnit cache file."
+    },
+    {
+      "path": "artisan",
+      "host_bytes": 425,
+      "host_sha256": "f91a517c0c5d3a904c3f390933964a5e08ec1fc68146882730daac4aca4ffcec",
+      "uat_bytes": 530,
+      "uat_sha256": "047d1a576af250f075ba2cf64f616fe69546ad81bb39f72544068f514fceb079",
+      "category": "UAT-only isolation code",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "Injects UatPreBootstrapGuard before autoload."
+    },
+    {
+      "path": "bootstrap/app.php",
+      "host_bytes": 1164,
+      "host_sha256": "f5cce82c997633f4d3a07150b58c01d641b0da89d5a1dc7ce0f8c7fae9fc83e4",
+      "uat_bytes": 1261,
+      "uat_sha256": "6734474c35281e85008632a1033526a8b7c1914dedb0e3c7d83e2f43791aabe8",
+      "category": "UAT-only isolation code",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "Injects UatPreBootstrapGuard enforcement in Application configure."
+    },
+    {
+      "path": "bootstrap/providers.php",
+      "host_bytes": 167,
+      "host_sha256": "b6999bf8a4ae2655f408ee6d49cc9b5bd5da787450db39d9443e38aa68fca8d5",
+      "uat_bytes": 254,
+      "uat_sha256": "da1ad1858b204955450164673ead02819d6b5472d26cd802e99fcd434458adeb",
+      "category": "UAT-only isolation code",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "Registers UatIsolationServiceProvider."
+    },
+    {
+      "path": "phpunit.xml",
+      "host_bytes": 1432,
+      "host_sha256": "a380e6c0999ea587409dcace5a033e58ab68a038565cb7b33b3fe21f32155a5b",
+      "uat_bytes": 1379,
+      "uat_sha256": "17a152a514b04540c83b22c4b2ba9ba02faafc54dd8c0778612c660ac4cb7b34",
+      "category": "UAT-only isolation code",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "Switches bootstrap to uat_phpunit_bootstrap.php and removes host STORAGE_NAMESPACE=testing."
+    },
+    {
+      "path": "public/index.php",
+      "host_bytes": 543,
+      "host_sha256": "eba77cba39695b6bd091fe5211d481f7ebb2ce2d8d26230b5a609465d0a4aff9",
+      "uat_bytes": 648,
+      "uat_sha256": "e64a3f2ab164698dcb19b23032e4ba67eeb72136ef8458d64952bb0c108c093b",
+      "category": "UAT-only isolation code",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "Loads UatPreBootstrapGuard for UAT web requests."
+    },
+    {
+      "path": "bin/configure-local.php",
+      "host_bytes": 1783,
+      "host_sha256": "3e7efe695938a7cc2f46d7b778909ec893fd83fecebc6d4786379728c2e478e2",
+      "uat_bytes": 1897,
+      "uat_sha256": "770f80f9bb0214978d971aac68b7f514a0c008658a6e038a8f8eed5a3d31cbd5",
+      "category": "UAT-only isolation code",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "Fail-closed exit 78 stub inside UAT workspace."
+    },
+    {
+      "path": "bin/local-db",
+      "host_bytes": 1317,
+      "host_sha256": "becea19acba3825e9b3b933fd497be61757946723c44c60cbf46d59ab42701b4",
+      "uat_bytes": 1418,
+      "uat_sha256": "c9050172b63f64940676d0522d11c6df0de16abe28b1ca896fe64f8c12645397",
+      "category": "UAT-only isolation code",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "Fail-closed exit 78 stub inside UAT workspace."
+    },
+    {
+      "path": "bin/recovery-db",
+      "host_bytes": 2459,
+      "host_sha256": "71f6e2eeafb25c5d3e170127b0c041c2d08ae7d4f6ae4730cee1c7de013c1436",
+      "uat_bytes": 2563,
+      "uat_sha256": "871cf2010cdb96ee98c80c2a3e10507a0a5bd3fa7e5544ae3aa7855eda748082",
+      "category": "UAT-only isolation code",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "Fail-closed exit 78 stub inside UAT workspace."
+    },
+    {
+      "path": "bin/run-pitr-drill.sh",
+      "host_bytes": 169,
+      "host_sha256": "7355f2b50a93cb5c330b348b5d4881172f0d85317b3c7bbadf66f72547d16c7c",
+      "uat_bytes": 267,
+      "uat_sha256": "f66f18b8a9d6477fe9ca1c531f0de6e8d4a3e2a234302f2406dff2e7fc67cf08",
+      "category": "UAT-only isolation code",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "Fail-closed exit 78 stub inside UAT workspace."
+    },
+    {
+      "path": "bin/ship-mysql-binlogs.sh",
+      "host_bytes": 168,
+      "host_sha256": "dd80231212b1be9ecc3e45b65c4cb613799bc47b06a8e1568cca7e3339bf5b86",
+      "uat_bytes": 270,
+      "uat_sha256": "ae4e23189876c7241208f2ca6f9fb01af52032a220ab69528537aa74fb525ecc",
+      "category": "UAT-only isolation code",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "Fail-closed exit 78 stub inside UAT workspace."
+    }
+  ],
+  "uat_only_added_files": [
+    {
+      "path": "app/Enums/AssessmentStatus.php",
+      "uat_bytes": 1365,
+      "uat_sha256": "2862a800f348f8e2921c8de0e5104b728ccedc59fb17770d189a45b55d1b4a1f",
+      "category": "Required F1 functionality",
+      "promotion_decision": "PROMOTE",
+      "notes": "Assessment workflow status enum (not_required, draft, submitted, approved, rejected)."
+    },
+    {
+      "path": "app/Services/AssessmentService.php",
+      "uat_bytes": 18971,
+      "uat_sha256": "2fd1e7b4011ae6159dc7e2f615ad85d5f8e58f89154979351136d5385dbf7827",
+      "category": "Required F1 functionality",
+      "promotion_decision": "PROMOTE",
+      "notes": "Core F1 two-person assessment service, audit logging, and stale-revision concurrency guard."
+    },
+    {
+      "path": "resources/views/filament/pages/assessment-history.blade.php",
+      "uat_bytes": 1448,
+      "uat_sha256": "9b536a24b1b6bfe723a9152b8e761bfd43da65dbaede9f7d845d4151e998c06d",
+      "category": "UI change",
+      "promotion_decision": "PROMOTE",
+      "notes": "Assessment audit history modal view."
+    },
+    {
+      "path": "resources/views/filament/pages/assessment-management.blade.php",
+      "uat_bytes": 8571,
+      "uat_sha256": "b1e85f3028cf9a8085b0a5e8956ba38f1bfd2c40029fa1c93672f7a0bae9a154",
+      "category": "UI change",
+      "promotion_decision": "PROMOTE",
+      "notes": "Assessment management UI panel partial rendered inside manage-completions.blade.php."
+    },
+    {
+      "path": "database/migrations/2026_11_13_001741_add_f1_assessment_workflow_to_training_completion_records.php",
+      "uat_bytes": 3950,
+      "uat_sha256": "4f7db7b81e0142ec955973d2be001c9a3165c3a25cf05d14543a457036fba714",
+      "category": "Unresolved or risky change",
+      "promotion_decision": "PROMOTE_AFTER_REMEDIATION",
+      "notes": "Hardcodes assertIsolatedRuntime() (DBs/port 33061/env), sets assessment_status default pending instead of not_required, and uses restrictOnDelete vs Stage 2A nullOnDelete."
+    },
+    {
+      "path": "public/build/assets/app-C7XqjWSb.css",
+      "uat_bytes": 126602,
+      "uat_sha256": "adcc09ea4eee590ea240041114373a9dc7ea24bc4aac479b8af18832806d403e",
+      "category": "UI change",
+      "promotion_decision": "REBUILD_ON_TARGET",
+      "notes": "Compiled Vite CSS bundle for UAT UI changes; regenerate cleanly on target with npm run build."
+    },
+    {
+      "path": "public/build/assets/theme-CDQnki2G.css",
+      "uat_bytes": 733659,
+      "uat_sha256": "ce8ae28cece86058ac764530c3062481d057b7871b7ed0937cec472931d52fc5",
+      "category": "UI change",
+      "promotion_decision": "REBUILD_ON_TARGET",
+      "notes": "Compiled Filament Vite theme CSS for UAT UI changes; regenerate cleanly on target with npm run build."
+    },
+    {
+      "path": "tests/Feature/F1AssessmentIntegrationTest.php",
+      "uat_bytes": 21928,
+      "uat_sha256": "88db0435aa36f509fffdbaf7088df457a6a8c1b3f3f4363704ee5c1dd67bfc4d",
+      "category": "Test-only change",
+      "promotion_decision": "PROMOTE_TEST",
+      "notes": "21 feature/Livewire integration tests for F1 assessment workflow."
+    },
+    {
+      "path": "tests/Feature/F1AssessmentPolicyBoundaryTest.php",
+      "uat_bytes": 11456,
+      "uat_sha256": "76d1b27e1516e5fcf905d420a82564737c0c2fddd19da153dc454537fcbba7ec0",
+      "category": "Test-only change",
+      "promotion_decision": "PROMOTE_TEST",
+      "notes": "9 authorization, boundary, and certificate eligibility tests."
+    },
+    {
+      "path": "tests/Feature/F1AssessmentConcurrencyTest.php",
+      "uat_bytes": 8612,
+      "uat_sha256": "5f7547d2977368b7dd4123b64b87dcb4f26ffef8a178ce7d8a74cc4f4f3be366",
+      "category": "Test-only change",
+      "promotion_decision": "PROMOTE_TEST_AFTER_ENV_ADAPTATION",
+      "notes": "1 MySQL concurrency test; hardcodes port !== 33061 (L45) and UAT_JAIL_* worker env forwarding (L76-78)."
+    },
+    {
+      "path": "app/Providers/UatIsolationServiceProvider.php",
+      "uat_bytes": 3640,
+      "uat_sha256": "947cb90bc4025612151115131d88941420212ec412c5d6c060b555f71be1e96c",
+      "category": "UAT-only isolation code",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "UAT-only service provider."
+    },
+    {
+      "path": "bootstrap/uat_phpunit_bootstrap.php",
+      "uat_bytes": 171,
+      "uat_sha256": "0186322c4db4abce260dabc3c804420d4432e2d99f1c8977cbe6f2e98c7dec24",
+      "category": "UAT-only isolation code",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "UAT-only PHPUnit bootstrap shim."
+    },
+    {
+      "path": "bootstrap/uat_prebootstrap_guard.php",
+      "uat_bytes": 27673,
+      "uat_sha256": "0f8f9bffc7c568f98bb75176153a2cb80efaf593798fa958a4106cd54ca8b1d7",
+      "category": "UAT-only isolation code",
+      "promotion_decision": "DO_NOT_PROMOTE",
+      "notes": "UAT-only pre-bootstrap guard with hardcoded /uat/app paths and DB/key blocklists."
+    }
+  ]
+}

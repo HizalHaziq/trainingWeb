@@ -1,0 +1,20 @@
+{
+    "account": "admin@example.test",
+    "database": "company_training",
+    "owner_approved": true,
+    "password_rotated": true,
+    "old_password_rejected": true,
+    "new_hash_verified": true,
+    "sessions_invalidated": 4,
+    "roles_unchanged": true,
+    "permissions_unchanged": true,
+    "browser_login": "PASS",
+    "authorized_pages": {
+        "\/admin\/trainings": "PASS",
+        "\/admin\/payments": "PASS",
+        "\/admin\/website-settings": "PASS"
+    },
+    "verification_session_logged_out": true,
+    "other_account_count_checked": 15,
+    "other_accounts_unchanged": true
+}

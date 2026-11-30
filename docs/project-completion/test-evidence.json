@@ -1,0 +1,254 @@
+{
+  "date_myt": "2026-11-23",
+  "phpunit": {
+    "main": {
+      "tests": 504,
+      "assertions": 2775,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "f1": {
+      "tests": 57,
+      "assertions": 246,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "certificate_versioning": {
+      "tests": 3,
+      "assertions": 25,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "combined_schema": {
+      "tests": 564,
+      "assertions": 3046,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  },
+  "browser_groups": [
+    {
+      "check": "home 390px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "catalogue 390px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "details 390px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "register 390px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "login 390px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "home 768px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "catalogue 768px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "details 768px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "register 768px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "login 768px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "home 1024px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "catalogue 1024px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "details 1024px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "register 1024px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "login 1024px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "home 1440px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "catalogue 1440px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "details 1440px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "register 1440px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "login 1440px reflow and axe",
+      "pass": true
+    },
+    {
+      "check": "Programme search and details",
+      "pass": true
+    },
+    {
+      "check": "Individual registration and one-time lookup",
+      "pass": true
+    },
+    {
+      "check": "Company-sponsored registration",
+      "pass": true
+    },
+    {
+      "check": "Staff dashboard, resources, role reference and report CSV",
+      "pass": true
+    },
+    {
+      "check": "Ordinary staff cannot manage roles or read audit history",
+      "pass": true
+    },
+    {
+      "check": "Camera denied and manual entry remains available",
+      "pass": true
+    },
+    {
+      "check": "Camera decodes QR, records once and stops",
+      "pass": true
+    },
+    {
+      "check": "Certificate issue, PDF download, guest denial and public QR verification",
+      "pass": true
+    },
+    {
+      "check": "Unavailable checkout and cancellation return",
+      "pass": true
+    },
+    {
+      "check": "Finance views receipt and refund workflow",
+      "pass": true,
+      "result_source": "Targeted retest after login rate-limit cooldown"
+    },
+    {
+      "check": "Login motion, pause and reduced motion",
+      "pass": true
+    },
+    {
+      "check": "desktop login hover",
+      "pass": true
+    },
+    {
+      "check": "sponsored registration staff approval",
+      "pass": true
+    }
+  ],
+  "finance_browser_retest": {
+    "guest_receipt_denied": true,
+    "authorized_receipt_pdf": true,
+    "local_test_refund_request_approved": true
+  },
+  "f1_browser_rehearsal": {
+    "draft": true,
+    "submitted": true,
+    "same_actor_cannot_approve": true,
+    "independent_approval": true
+  },
+  "main_read_only_http_smoke": [
+    {
+      "path": "/up",
+      "status": 200,
+      "final_path": "/up"
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "final_path": "/",
+      "brand": true
+    },
+    {
+      "path": "/trainings",
+      "status": 200,
+      "final_path": "/trainings",
+      "brand": true
+    },
+    {
+      "path": "/admin",
+      "status": 200,
+      "final_path": "/admin/login",
+      "brand": true
+    },
+    {
+      "path": "/admin/login",
+      "status": 200,
+      "final_path": "/admin/login",
+      "brand": true
+    },
+    {
+      "path": "/registration/status",
+      "status": 200,
+      "final_path": "/registration/status",
+      "brand": true
+    },
+    {
+      "path": "/build/assets/theme-BAzsQ9On.css",
+      "status": 200,
+      "final_path": "/build/assets/theme-BAzsQ9On.css"
+    },
+    {
+      "path": "/fonts/source-sans-3-variable.woff2",
+      "status": 200,
+      "final_path": "/fonts/source-sans-3-variable.woff2"
+    }
+  ],
+  "preservation": {
+    "recovered_tables_with_matching_extended_checksums": 92,
+    "recovered_environment_files_preserved_without_byte_changes": 10,
+    "other_private_environment_changes_limited_to_main_display_name": true,
+    "uploaded_storage_files_and_links_matching_verified_archive": 808,
+    "archive_sha256_verified": true,
+    "restore_rehearsal": {
+      "mysql": "8.4.13",
+      "networking_disabled": true,
+      "tables_per_schema": 46,
+      "foreign_keys_per_schema": 58
+    }
+  },
+  "stripe": {
+    "historical_provider_result": {
+      "real_money": false,
+      "rm320_checkout_opened": true,
+      "cancel_return_passed": true,
+      "stripe_success_returned": true,
+      "paid_amount_cents": 32000,
+      "webhook_signature_valid": true,
+      "webhook_processed": true,
+      "receipt_count_after_duplicates": 1
+    },
+    "current_provider_calls": 0,
+    "current_test_class_passed": 39,
+    "current_test_class_assertions": 208
+  }
+}

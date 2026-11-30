@@ -1,0 +1,35 @@
+{
+    "checked_at": "2026-11-12T07:37:51+00:00",
+    "company_training_tables_checked": 46,
+    "company_training_diffs": [],
+    "company_training_staging_tables_checked": 46,
+    "company_training_staging_diffs": [],
+    "storage_private_files_checked": 253,
+    "storage_private_diffs": [],
+    "storage_public_files_checked": 10,
+    "storage_public_diffs": [],
+    "files": {
+        ".env": {
+            "before_sha256": "e9f2a28158f56e9618c42366b1c61db7abcd7f9779376321f13e76faa744a97d",
+            "after_sha256": "e9f2a28158f56e9618c42366b1c61db7abcd7f9779376321f13e76faa744a97d",
+            "unchanged": true
+        },
+        "composer.lock": {
+            "before_sha256": "46ed56d364f59976d15728cb7fd2b1a04d9823b736601ec51cf6924400b66b8d",
+            "after_sha256": "46ed56d364f59976d15728cb7fd2b1a04d9823b736601ec51cf6924400b66b8d",
+            "unchanged": true
+        },
+        "package-lock.json": {
+            "before_sha256": "e873c7824f461ea05a68ff0362d59889a5a626d0d6f1847d3bf7023c12459ae0",
+            "after_sha256": "e873c7824f461ea05a68ff0362d59889a5a626d0d6f1847d3bf7023c12459ae0",
+            "unchanged": true
+        },
+        "PRODUCT.md": {
+            "before_sha256": "9f7d807615e6f4f749ccc59c07bf2987f0e322267246e85366dac6c4d8664b3a",
+            "after_sha256": "f9e6168e142fcc92e1c67a204005b60293cc6959106fd24ee562742e7e36c8a4",
+            "unchanged": false
+        }
+    },
+    "stage_2a_proposal_dir_exists": true,
+    "all_preserved": true
+}

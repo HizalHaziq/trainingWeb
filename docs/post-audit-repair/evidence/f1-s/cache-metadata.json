@@ -1,0 +1,204 @@
+{
+  "conclusion": "ROOT CAUSE UNCONFIRMED - ORIGINAL PER-KEY BASELINE UNAVAILABLE",
+  "f1_window_utc": {
+    "legacy_baseline_at": "2026-11-13T00:16:58+00:00",
+    "legacy_final_at": "2026-11-13T00:26:16+00:00",
+    "legacy_cache_before": {
+      "count": 17,
+      "checksum": 2712338478
+    },
+    "legacy_cache_after": {
+      "count": 17,
+      "checksum": 399073464
+    },
+    "f1_s_cache_rows": 17,
+    "f1_s_cache_checksum": 399073464,
+    "f1_s_unchanged_since_f1_incident": true
+  },
+  "category_counts": {
+    "laravel_boost_mcp": 3,
+    "rate_limiter": 10,
+    "laravel_roster": 3,
+    "spatie_permission": 1
+  },
+  "provenance_observations": [
+    {
+      "type": "laravel_roster",
+      "key_prefix": "company-training-cache-roster:project:v3:...",
+      "key_sha256": "9d2af2a36e635f3f65db99f232865fe95e992d568e28db8add2d8599ff80fedb",
+      "value_bytes": 84956,
+      "ttl_seconds": 3600,
+      "expiration_unix": 1794533021,
+      "expires_at_utc": "2026-11-13 01:23:41",
+      "computed_written_at_utc": "2026-11-13 00:23:41",
+      "payload_base_path": "/home/hizal/trainingWeb/",
+      "note": "Written inside the [00:16:58 UTC, 00:26:16 UTC] F1 window by a process scanning the normal host workspace while CACHE_STORE=database."
+    },
+    {
+      "type": "laravel_boost_mcp",
+      "key_prefix": "company-training-cache-boost:mcp:database-schema:mysql::1:0:0:0",
+      "key_sha256": "eb430ca4bf4f8ab125506bb241d0993b6a64b11975765a6a47a50273274d23b0",
+      "value_bytes": 19959,
+      "ttl_seconds": 20,
+      "expiration_unix": 1794528990,
+      "expires_at_utc": "2026-11-13 00:16:30",
+      "computed_written_at_utc": "2026-11-13 00:16:10",
+      "note": "Written 48 seconds before legacy baseline capture; demonstrates live host Boost MCP background DB cache writes."
+    }
+  ],
+  "rows_metadata_sanitized": [
+    {
+      "key_sha256": "eb430ca4bf4f8ab125506bb241d0993b6a64b11975765a6a47a50273274d23b0",
+      "key_length": 63,
+      "category": "laravel_boost_mcp",
+      "value_sha256": "8a2b4b37773e229a7fc8514e4b849efdf8466393dc125cdc76b0e0f0b40082d8",
+      "value_bytes": 19959,
+      "expiration": 1794528990,
+      "expires_at_utc": "2026-11-13 00:16:30"
+    },
+    {
+      "key_sha256": "e9366c4e53adbd278486f995d33504895a9991aed06c19a0a9098feb9ee90ec5",
+      "key_length": 75,
+      "category": "laravel_boost_mcp",
+      "value_sha256": "d607a09bf9af6d57026481d0ad9ae2d168eecc34a89c8464ad81256ccbbaa35b",
+      "value_bytes": 8027,
+      "expiration": 1794454735,
+      "expires_at_utc": "2026-11-12 03:38:55"
+    },
+    {
+      "key_sha256": "90be12f62b4248d7c2aa49b721e1f4baf6cb8120835e20d38d80dc5f6057e719",
+      "key_length": 88,
+      "category": "laravel_boost_mcp",
+      "value_sha256": "1b71ac6d78d2ddf1fa770fbd0736c2f47f308a960e7bffc6bef04568f03f72b7",
+      "value_bytes": 2041,
+      "expiration": 1794454734,
+      "expires_at_utc": "2026-11-12 03:38:54"
+    },
+    {
+      "key_sha256": "99aadf2dcd7c97477bf12e428941660d717dce8cf14002407e4aeac6f6407e5e",
+      "key_length": 85,
+      "category": "rate_limiter",
+      "value_sha256": "8826e9ef08846971d55caaa0a382c334e672944bc8df8971710f7d1cb496cf8f",
+      "value_bytes": 4,
+      "expiration": 1794455948,
+      "expires_at_utc": "2026-11-12 03:59:08"
+    },
+    {
+      "key_sha256": "089b7f164a42ac78caf13f4d6ad81478af1e4e4b6b0095bad4e7cef3698cff62",
+      "key_length": 91,
+      "category": "rate_limiter",
+      "value_sha256": "f9148652cf94422f826c332b37a5ec357208b22822e807275e1a096d5fa22519",
+      "value_bytes": 13,
+      "expiration": 1794455948,
+      "expires_at_utc": "2026-11-12 03:59:08"
+    },
+    {
+      "key_sha256": "66b0f79163fac092e31f507b35df8548cc619edc64457762a0a74ac1441f9e5d",
+      "key_length": 49,
+      "category": "rate_limiter",
+      "value_sha256": "8826e9ef08846971d55caaa0a382c334e672944bc8df8971710f7d1cb496cf8f",
+      "value_bytes": 4,
+      "expiration": 1793347394,
+      "expires_at_utc": "2026-10-30 08:03:14"
+    },
+    {
+      "key_sha256": "e5a4ff5490764298d807120be3b765a10ba57092d9193dcce3d3591eae1594dd",
+      "key_length": 55,
+      "category": "rate_limiter",
+      "value_sha256": "9065b192efd37fe3c49b1d25306a43095bfa02ee65b5cbb1dc785a1ddcdbf4c4",
+      "value_bytes": 13,
+      "expiration": 1793347394,
+      "expires_at_utc": "2026-10-30 08:03:14"
+    },
+    {
+      "key_sha256": "f2a43e8946fcc4ac2b558bef812c9859531d616f2798472d0d337a652cb1d6f6",
+      "key_length": 56,
+      "category": "rate_limiter",
+      "value_sha256": "d159623f0a17aa92895404af729571399a23731fc7170e724c7258efa458fa32",
+      "value_bytes": 4,
+      "expiration": 1793347393,
+      "expires_at_utc": "2026-10-30 08:03:13"
+    },
+    {
+      "key_sha256": "32e5ad2c79cac18033ce8fca784d885f2b55d2f0e48522b836677d11ea1c8795",
+      "key_length": 62,
+      "category": "rate_limiter",
+      "value_sha256": "802521c1306a0bc7c9f687730b23db5a712be2e784f171cc5eeb8b8862a06ffc",
+      "value_bytes": 13,
+      "expiration": 1793347393,
+      "expires_at_utc": "2026-10-30 08:03:13"
+    },
+    {
+      "key_sha256": "9d2af2a36e635f3f65db99f232865fe95e992d568e28db8add2d8599ff80fedb",
+      "key_length": 73,
+      "category": "laravel_roster",
+      "value_sha256": "2fc2e35ada47513e3f94cd286e98d3b673f3add5534a4e15eccc9584240506d5",
+      "value_bytes": 84956,
+      "expiration": 1794533021,
+      "expires_at_utc": "2026-11-13 01:23:41"
+    },
+    {
+      "key_sha256": "308b76b9aa95fa81e351af5c996abca2086662bdb1eed54a54cbca1a5d54bb5d",
+      "key_length": 73,
+      "category": "laravel_roster",
+      "value_sha256": "48b34064c28398e739894ee5afb34d6cbad60fd3ba0bf34b11cb2b2105c457ce",
+      "value_bytes": 84956,
+      "expiration": 1794276239,
+      "expires_at_utc": "2026-11-10 02:03:59"
+    },
+    {
+      "key_sha256": "c114dc27c5538dd3877d2affaf151bd3a6a359ff6de9b95d70d53de8a60d4052",
+      "key_length": 73,
+      "category": "laravel_roster",
+      "value_sha256": "6849893ebff9f94dd33508a2712f552b0809cbf4c6275f76a613376329a495bd",
+      "value_bytes": 88544,
+      "expiration": 1793585709,
+      "expires_at_utc": "2026-11-02 02:15:09"
+    },
+    {
+      "key_sha256": "b45bb2e84c8f5937fcf4b21526442267877d329b5a3ed80e0d6714e58d758900",
+      "key_length": 46,
+      "category": "spatie_permission",
+      "value_sha256": "62ec5a48c2e2a061ba06b2d8186d33c59fa6c80a82e75f6980d7477e913c2b30",
+      "value_bytes": 3671,
+      "expiration": 1794529659,
+      "expires_at_utc": "2026-11-13 00:27:39"
+    },
+    {
+      "key_sha256": "1283ab9c9dff427ab6a1326749ba8177af4757ae8ec272b73d8196d19212bb3f",
+      "key_length": 107,
+      "category": "rate_limiter",
+      "value_sha256": "8826e9ef08846971d55caaa0a382c334e672944bc8df8971710f7d1cb496cf8f",
+      "value_bytes": 4,
+      "expiration": 1793347440,
+      "expires_at_utc": "2026-10-30 08:04:00"
+    },
+    {
+      "key_sha256": "43f31a218515588b780525a76e0d312a5bc12060fdb8e08b91ed3675d6d19e52",
+      "key_length": 113,
+      "category": "rate_limiter",
+      "value_sha256": "5a7219ea3a111468ce1895687ebb5c61a02817429c3d6b1d8a30891d51ef5137",
+      "value_bytes": 13,
+      "expiration": 1793347440,
+      "expires_at_utc": "2026-10-30 08:04:00"
+    },
+    {
+      "key_sha256": "9b9ee585ccedf51e5940a35aaeb71c11703cebcd17809371c66f5b10c86826b9",
+      "key_length": 102,
+      "category": "rate_limiter",
+      "value_sha256": "8826e9ef08846971d55caaa0a382c334e672944bc8df8971710f7d1cb496cf8f",
+      "value_bytes": 4,
+      "expiration": 1794455948,
+      "expires_at_utc": "2026-11-12 03:59:08"
+    },
+    {
+      "key_sha256": "57bd6f99e5429b81dc55f9f445123adbde0df926c733fcb130f254293fbb4a05",
+      "key_length": 108,
+      "category": "rate_limiter",
+      "value_sha256": "f9148652cf94422f826c332b37a5ec357208b22822e807275e1a096d5fa22519",
+      "value_bytes": 13,
+      "expiration": 1794455948,
+      "expires_at_utc": "2026-11-12 03:59:08"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+    "server_version": "8.4.13",
+    "database_grants": [
+        "GRANT USAGE ON *.* TO `f1_uat`@`127.0.0.1`",
+        "GRANT ALL PRIVILEGES ON `company_training_f1_uat`.* TO `f1_uat`@`127.0.0.1`",
+        "GRANT ALL PRIVILEGES ON `company_training_testing`.* TO `f1_uat`@`127.0.0.1`"
+    ],
+    "visible_schemas": [
+        "company_training_f1_uat",
+        "company_training_testing",
+        "information_schema",
+        "performance_schema"
+    ],
+    "protected_schema_access": {
+        "company_training": "denied_1044",
+        "company_training_staging": "denied_1044"
+    },
+    "recovered_server_credentials_denied": true,
+    "independent_server": true,
+    "app_key_distinct": true,
+    "no_external_credentials": true
+}

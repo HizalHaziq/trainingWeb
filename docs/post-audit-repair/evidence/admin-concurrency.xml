@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="Tests\Feature\PostAuditAdministrativeConcurrencyTest" file="/home/hizal/trainingWeb/tests/Feature/PostAuditAdministrativeConcurrencyTest.php" tests="4" assertions="28" errors="0" failures="0" skipped="0" time="1.992054">
+    <testsuite name="Tests\Feature\PostAuditAdministrativeConcurrencyTest::test_mysql_serializes_concurrent_admin_decisions_using_the_state_each_actor_reviewed" tests="4" assertions="28" errors="0" failures="0" skipped="0" time="1.992054">
+      <testcase name="test_mysql_serializes_concurrent_admin_decisions_using_the_state_each_actor_reviewed with data set #0" file="/home/hizal/trainingWeb/tests/Feature/PostAuditAdministrativeConcurrencyTest.php" line="20" class="Tests\Feature\PostAuditAdministrativeConcurrencyTest" classname="Tests.Feature.PostAuditAdministrativeConcurrencyTest" assertions="7" time="0.729730"/>
+      <testcase name="test_mysql_serializes_concurrent_admin_decisions_using_the_state_each_actor_reviewed with data set #1" file="/home/hizal/trainingWeb/tests/Feature/PostAuditAdministrativeConcurrencyTest.php" line="20" class="Tests\Feature\PostAuditAdministrativeConcurrencyTest" classname="Tests.Feature.PostAuditAdministrativeConcurrencyTest" assertions="7" time="0.418291"/>
+      <testcase name="test_mysql_serializes_concurrent_admin_decisions_using_the_state_each_actor_reviewed with data set #2" file="/home/hizal/trainingWeb/tests/Feature/PostAuditAdministrativeConcurrencyTest.php" line="20" class="Tests\Feature\PostAuditAdministrativeConcurrencyTest" classname="Tests.Feature.PostAuditAdministrativeConcurrencyTest" assertions="7" time="0.409731"/>
+      <testcase name="test_mysql_serializes_concurrent_admin_decisions_using_the_state_each_actor_reviewed with data set #3" file="/home/hizal/trainingWeb/tests/Feature/PostAuditAdministrativeConcurrencyTest.php" line="20" class="Tests\Feature\PostAuditAdministrativeConcurrencyTest" classname="Tests.Feature.PostAuditAdministrativeConcurrencyTest" assertions="7" time="0.434303"/>
+    </testsuite>
+  </testsuite>
+</testsuites>

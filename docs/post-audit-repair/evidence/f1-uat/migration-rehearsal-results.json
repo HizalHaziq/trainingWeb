@@ -1,0 +1,25 @@
+{
+    "legacy_fixture_rows": 2,
+    "legacy_missing_thresholds": 2,
+    "check-up": {
+        "old_fields_unchanged": true,
+        "unapproved_defaults": true,
+        "missing_values_not_backfilled": true
+    },
+    "safe_down": {
+        "workflow_columns_removed": true,
+        "legacy_rows_unchanged": true
+    },
+    "check-reup": {
+        "old_fields_unchanged": true,
+        "unapproved_defaults": true,
+        "missing_values_not_backfilled": true
+    },
+    "foreign_keys": {
+        "nonexistent_actor_denied": true,
+        "actor_deletion_restricted": true
+    },
+    "history_down_refused_and_preserved": true,
+    "certificate_versioning_inactive": true,
+    "assessment_index_present": true
+}

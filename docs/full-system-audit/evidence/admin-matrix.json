@@ -1,0 +1,514 @@
+[
+  {
+    "width": 390,
+    "route": "/admin/",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/trainings",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/training-categories",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/venues",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/instructors",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/registrations",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/participants",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/companies",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/attendance",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/completions",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/certificates",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/training-evaluations",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/payments",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/reports",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/banners",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/trainings",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/training-categories",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/venues",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/instructors",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/registrations",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/participants",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/companies",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/attendance",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/completions",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/certificates",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/training-evaluations",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/payments",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/reports",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/banners",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/trainings",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/training-categories",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/venues",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/instructors",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/registrations",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/participants",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/companies",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/attendance",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/completions",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/certificates",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/training-evaluations",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/payments",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/reports",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/banners",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/trainings",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/training-categories",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/venues",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/instructors",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/registrations",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/participants",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/companies",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/attendance",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/completions",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/certificates",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/training-evaluations",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/payments",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/reports",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/banners",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/website-settings",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/website-settings",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/website-settings",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/website-settings",
+    "status": "PASS",
+    "http": 200,
+    "horizontal_overflow": false,
+    "js_errors": []
+  }
+]

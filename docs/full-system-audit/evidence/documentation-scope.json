@@ -1,0 +1,12 @@
+{
+  "current_tests": 395,
+  "current_assertions": 1981,
+  "product_document_tests": 188,
+  "product_document_assertions": 1155,
+  "documented_but_absent": [
+    "sponsorship authorization upload",
+    "HRD Corp claim processing",
+    "pro-forma company invoice workflow"
+  ],
+  "approved_scope": "not established for these three additional capabilities"
+}

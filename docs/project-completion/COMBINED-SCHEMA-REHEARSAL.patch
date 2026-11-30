@@ -1,0 +1,2954 @@
+diff --git a/app/Enums/AssessmentStatus.php b/app/Enums/AssessmentStatus.php
+new file mode 100644
+index 0000000..c36863b
+--- /dev/null
++++ b/app/Enums/AssessmentStatus.php
+@@ -0,0 +1,48 @@
++<?php
++
++namespace App\Enums;
++
++enum AssessmentStatus: string
++{
++    case NotRequired = 'not_required';
++    case Pending = 'pending';
++    case Draft = 'draft';
++    case Submitted = 'submitted';
++    case Approved = 'approved';
++    case Rejected = 'rejected';
++
++    public function label(): string
++    {
++        return match ($this) {
++            self::NotRequired => 'Not Required',
++            self::Pending => 'Pending Entry',
++            self::Draft => 'Draft',
++            self::Submitted => 'Awaiting Review',
++            self::Approved => 'Approved',
++            self::Rejected => 'Rejected',
++        };
++    }
++
++    public function color(): string
++    {
++        return match ($this) {
++            self::NotRequired, self::Pending => 'gray',
++            self::Draft => 'info',
++            self::Submitted => 'warning',
++            self::Approved => 'success',
++            self::Rejected => 'danger',
++        };
++    }
++
++    public function canTransitionTo(self $next): bool
++    {
++        return in_array($next, match ($this) {
++            self::Pending => [self::Draft],
++            self::Draft => [self::Draft, self::Submitted],
++            self::Submitted => [self::Approved, self::Rejected],
++            self::Rejected => [self::Draft, self::Submitted],
++            self::Approved => [self::Submitted],
++            self::NotRequired => [],
++        }, true);
++    }
++}
+diff --git a/app/Enums/CertificateStatus.php b/app/Enums/CertificateStatus.php
+index 2a02621..7be1df1 100644
+--- a/app/Enums/CertificateStatus.php
++++ b/app/Enums/CertificateStatus.php
+@@ -7,6 +7,7 @@ enum CertificateStatus: string
+     case Valid = 'valid';
+     case Revoked = 'revoked';
+     case Expired = 'expired';
++    case Superseded = 'superseded';
+ 
+     public function label(): string
+     {
+@@ -14,6 +15,7 @@ public function label(): string
+             self::Valid => 'Valid',
+             self::Revoked => 'Revoked',
+             self::Expired => 'Expired',
++            self::Superseded => 'Superseded',
+         };
+     }
+ 
+@@ -23,6 +25,7 @@ public function color(): string
+             self::Valid => 'success',
+             self::Revoked => 'danger',
+             self::Expired => 'warning',
++            self::Superseded => 'gray',
+         };
+     }
+ }
+diff --git a/app/Filament/Pages/ManageTrainingCompletions.php b/app/Filament/Pages/ManageTrainingCompletions.php
+index 8e8f0ad..b0d573b 100644
+--- a/app/Filament/Pages/ManageTrainingCompletions.php
++++ b/app/Filament/Pages/ManageTrainingCompletions.php
+@@ -5,19 +5,28 @@
+ use App\Enums\RegistrationStatus;
+ use App\Enums\SessionStatus;
+ use App\Exceptions\BookingException;
++use App\Models\AuditLog;
+ use App\Models\RegistrationParticipant;
+ use App\Models\TrainingCompletionRecord;
+ use App\Models\TrainingSession;
++use App\Services\AssessmentService;
+ use App\Services\CertificateEligibilityService;
+ use App\Services\CourseEvaluationService;
+ use App\Services\NotificationService;
+ use BackedEnum;
++use Filament\Actions\Action;
++use Filament\Forms\Components\Textarea;
++use Filament\Forms\Components\TextInput;
+ use Filament\Notifications\Notification;
+ use Filament\Pages\Page;
++use Filament\Schemas\Schema;
++use Filament\Support\Components\Attributes\Exposed;
+ use Filament\Support\Icons\Heroicon;
++use Illuminate\Contracts\View\View;
+ use Illuminate\Database\Eloquent\Collection;
+ use Illuminate\Support\Facades\Gate;
+ use Illuminate\Support\Facades\Validator;
++use Livewire\Attributes\Locked;
+ use UnitEnum;
+ 
+ class ManageTrainingCompletions extends Page
+@@ -36,6 +45,18 @@ class ManageTrainingCompletions extends Page
+ 
+     public ?int $sessionId = null;
+ 
++    #[Locked]
++    public ?int $assessmentParticipantId = null;
++
++    #[Locked]
++    public ?int $assessmentSessionId = null;
++
++    #[Locked]
++    public ?int $assessmentActorId = null;
++
++    #[Locked]
++    public int $assessmentRevision = 0;
++
+     public static function canAccess(): bool
+     {
+         return auth()->user()?->can('certificates.view')
+@@ -85,7 +106,7 @@ public function getAttendeesProperty(): Collection
+             return new Collection;
+         }
+ 
+-        return RegistrationParticipant::query()
++        $attendees = RegistrationParticipant::query()
+             ->whereHas('registration', function ($q) use ($session) {
+                 $q->where('training_session_id', $session->id)
+                     ->whereIn('status', [RegistrationStatus::Confirmed, RegistrationStatus::Completed]);
+@@ -95,6 +116,10 @@ public function getAttendeesProperty(): Collection
+                 'registration.company',
+                 'attendance',
+                 'completionRecord',
++                'completionRecord.assessmentEnteredBy',
++                'completionRecord.assessmentSubmittedBy',
++                'completionRecord.assessmentReviewedBy',
++                'completionRecord.assessmentApprovedBy',
+                 'certificate',
+                 'evaluation',
+             ])
+@@ -102,6 +127,22 @@ public function getAttendeesProperty(): Collection
+             ->orderBy('participants.full_name')
+             ->select('registration_participants.*')
+             ->get();
++
++        if (! (auth()->user()?->can('certificates.manage') ?? false)) {
++            $attendees->each(function (RegistrationParticipant $attendee): void {
++                $attendee->completionRecord?->makeHidden([
++                    'assessment_score', 'eligibility_notes', 'exception_reason',
++                    'assessment_entered_by', 'assessment_entered_at',
++                    'assessment_submitted_by', 'assessment_submitted_at',
++                    'assessment_reviewed_by', 'assessment_reviewed_at',
++                    'assessment_approved_by', 'assessment_approved_at',
++                    'assessmentEnteredBy', 'assessmentSubmittedBy',
++                    'assessmentReviewedBy', 'assessmentApprovedBy',
++                ]);
++            });
++        }
++
++        return $attendees;
+     }
+ 
+     public function selectSession(int $id): void
+@@ -120,6 +161,187 @@ public function syncSession(): void
+         CertificateEligibilityService::batchSyncSession($session, auth()->user());
+     }
+ 
++    /**
++     * @param  array<string, mixed>  $arguments
++     * @param  array<string, mixed>  $context
++     */
++    #[Exposed]
++    public function mountAction(string $name, array $arguments = [], array $context = []): mixed
++    {
++        if (in_array($name, ['draftAssessment', 'submitAssessment', 'approveAssessment', 'rejectAssessment', 'amendAssessment', 'assessmentHistory'], true)) {
++            Gate::authorize('certificates.manage');
++        }
++
++        return parent::mountAction($name, $arguments, $context);
++    }
++
++    public function draftAssessmentAction(): Action
++    {
++        return $this->assessmentAction('draftAssessment', 'Enter draft score')
++            ->schema([$this->assessmentScoreField()])
++            ->action(function (array $data): void {
++                $this->performAssessmentTransition('draft', $data);
++            });
++    }
++
++    public function submitAssessmentAction(): Action
++    {
++        return $this->assessmentAction('submitAssessment', 'Submit for review')
++            ->requiresConfirmation()
++            ->action(function (): void {
++                $this->performAssessmentTransition('submit');
++            });
++    }
++
++    public function approveAssessmentAction(): Action
++    {
++        return $this->assessmentAction('approveAssessment', 'Approve assessment')
++            ->requiresConfirmation()
++            ->modalSubmitActionLabel('Approve assessment')
++            ->action(function (): void {
++                $this->performAssessmentTransition('approve');
++            });
++    }
++
++    public function rejectAssessmentAction(): Action
++    {
++        return $this->assessmentAction('rejectAssessment', 'Return for correction')
++            ->schema([$this->assessmentReasonField()])
++            ->action(function (array $data): void {
++                $this->performAssessmentTransition('reject', $data);
++            });
++    }
++
++    public function amendAssessmentAction(): Action
++    {
++        return $this->assessmentAction('amendAssessment', 'Amend approved score')
++            ->schema([
++                $this->assessmentScoreField(),
++                $this->assessmentReasonField()->helperText('The previous score and approval remain in the audit history. A different administrator must approve this correction.'),
++            ])
++            ->action(function (array $data): void {
++                $this->performAssessmentTransition('amend', $data);
++            });
++    }
++
++    public function assessmentHistoryAction(): Action
++    {
++        return $this->assessmentAction('assessmentHistory', 'Assessment history')
++            ->modalContent(function (): View {
++                $attendee = $this->assessmentParticipantFromContext();
++                $record = $attendee->completionRecord;
++                $history = AuditLog::query()
++                    ->with('user')
++                    ->where('subject_type', (new TrainingCompletionRecord)->getMorphClass())
++                    ->where('subject_id', $record?->id ?? 0)
++                    ->where('event', 'like', 'assessment.%')
++                    ->orderBy('id')
++                    ->get();
++
++                return view('filament.pages.assessment-history', compact('attendee', 'history'));
++            })
++            ->modalSubmitAction(false)
++            ->modalCancelActionLabel('Close');
++    }
++
++    protected function assessmentAction(string $name, string $label): Action
++    {
++        return Action::make($name)
++            ->label($label)
++            ->modalHeading($label)
++            ->authorize(fn (): bool => auth()->user()?->can('certificates.manage') ?? false)
++            ->mountUsing(function (array $arguments, ?Schema $schema): void {
++                Gate::authorize('certificates.manage');
++                $attendee = $this->findAssessmentParticipant((int) ($arguments['registration_participant_id'] ?? 0));
++                $this->assessmentParticipantId = $attendee->id;
++                $this->assessmentSessionId = $this->sessionId;
++                $this->assessmentActorId = auth()->id();
++                $this->assessmentRevision = (int) ($attendee->completionRecord?->assessment_revision ?? 0);
++
++                $schema?->fill(['score' => $attendee->completionRecord?->assessment_score]);
++            })
++            ->modalDescription(function (): ?string {
++                if (! $this->assessmentParticipantId || $this->assessmentSessionId !== $this->sessionId || $this->assessmentActorId !== auth()->id()) {
++                    return null;
++                }
++
++                $attendee = $this->assessmentParticipantFromContext();
++                $training = $attendee->registration->session->training;
++                $score = $attendee->completionRecord?->assessment_score;
++
++                return $attendee->participant->full_name.' · '.$training->title
++                    .' · '.($score === null ? 'No score entered' : 'Current score: '.$score.'%')
++                    .' · Acting administrator: '.auth()->user()->name;
++            });
++    }
++
++    protected function assessmentScoreField(): TextInput
++    {
++        return TextInput::make('score')
++            ->label('Assessment score (%)')
++            ->required()
++            ->inputMode('decimal')
++            ->rules(['regex:/^(?:100(?:\.0{1,2})?|(?:[0-9]|[1-9][0-9])(?:\.[0-9]{1,2})?)$/'])
++            ->validationMessages(['regex' => 'Enter a percentage from 0.00 to 100.00 with at most two decimal places.'])
++            ->helperText('Original attempt only. Saving a draft does not approve the result.');
++    }
++
++    protected function assessmentReasonField(): Textarea
++    {
++        return Textarea::make('reason')
++            ->label('Written reason')
++            ->required()
++            ->minLength(5)
++            ->maxLength(1000)
++            ->rows(3);
++    }
++
++    protected function findAssessmentParticipant(int $id): RegistrationParticipant
++    {
++        Gate::authorize('certificates.manage');
++
++        return RegistrationParticipant::query()
++            ->with(['participant', 'completionRecord', 'registration.session.training', 'certificate'])
++            ->whereHas('registration', fn ($query) => $query
++                ->where('training_session_id', $this->sessionId)
++                ->whereIn('status', [RegistrationStatus::Confirmed, RegistrationStatus::Completed]))
++            ->findOrFail($id);
++    }
++
++    protected function assessmentParticipantFromContext(): RegistrationParticipant
++    {
++        Gate::authorize('certificates.manage');
++        abort_unless($this->assessmentSessionId === $this->sessionId && $this->assessmentActorId === auth()->id(), 403, 'Assessment context changed. Open the action again.');
++
++        return $this->findAssessmentParticipant($this->assessmentParticipantId ?? 0);
++    }
++
++    /** @param array<string, mixed> $data */
++    protected function performAssessmentTransition(string $transition, array $data = []): void
++    {
++        $attendee = $this->assessmentParticipantFromContext();
++
++        try {
++            match ($transition) {
++                'draft' => AssessmentService::saveDraftScore($attendee, $data['score'] ?? null, auth()->user(), $this->assessmentRevision),
++                'submit' => AssessmentService::submitForApproval($attendee, auth()->user(), $this->assessmentRevision),
++                'approve' => AssessmentService::approveAssessment($attendee, auth()->user(), $this->assessmentRevision),
++                'reject' => AssessmentService::rejectAssessment($attendee, auth()->user(), (string) ($data['reason'] ?? ''), $this->assessmentRevision),
++                'amend' => AssessmentService::amendApprovedScore($attendee, $data['score'] ?? null, auth()->user(), (string) ($data['reason'] ?? ''), $this->assessmentRevision),
++            };
++
++            Notification::make()->title(match ($transition) {
++                'draft' => 'Assessment draft saved',
++                'submit' => 'Assessment awaiting independent review',
++                'approve' => 'Assessment independently approved',
++                'reject' => 'Assessment returned for correction',
++                'amend' => 'Score amended; independent reapproval required',
++            })->success()->send();
++        } catch (BookingException $exception) {
++            Notification::make()->title('Assessment action refused')->body($exception->getMessage())->danger()->send();
++        }
++    }
++
+     public function issueCertificateAction(int $regPartId): void
+     {
+         if (! (auth()->user()?->can('certificates.manage') ?? false)) {
+diff --git a/app/Filament/Resources/Certificates/CertificateResource.php b/app/Filament/Resources/Certificates/CertificateResource.php
+index 37ca051..b5f4057 100644
+--- a/app/Filament/Resources/Certificates/CertificateResource.php
++++ b/app/Filament/Resources/Certificates/CertificateResource.php
+@@ -9,9 +9,11 @@
+ use App\Models\Certificate;
+ use App\Services\CertificateEligibilityService;
+ use App\Services\CertificatePdfService;
++use App\Services\CertificateVersionService;
+ use BackedEnum;
+ use Filament\Actions\Action;
+ use Filament\Actions\ViewAction;
++use Filament\Forms\Components\Hidden;
+ use Filament\Forms\Components\Textarea;
+ use Filament\Forms\Components\TextInput;
+ use Filament\Notifications\Notification;
+@@ -22,6 +24,7 @@
+ use Filament\Tables\Columns\TextColumn;
+ use Filament\Tables\Filters\SelectFilter;
+ use Filament\Tables\Table;
++use Illuminate\Support\Str;
+ use UnitEnum;
+ 
+ class CertificateResource extends Resource
+@@ -173,6 +176,25 @@ public static function table(Table $table): Table
+             ])
+             ->actions([
+                 ViewAction::make(),
++                Action::make('reissue')
++                    ->label('Reissue')
++                    ->authorize('certificates.manage')
++                    ->databaseTransaction(false)
++                    ->visible(fn (Certificate $record): bool => (bool) $record->is_current && ! $record->isRevoked())
++                    ->schema([
++                        Hidden::make('requestId')->default(fn (): string => (string) Str::uuid()),
++                        Textarea::make('reason')->label('Reason for reissue')->required()->minLength(5)->maxLength(1000),
++                    ])
++                    ->action(function (Certificate $record, array $data): void {
++                        try {
++                            $current = CertificateVersionService::reissue($record, auth()->user(), $data['reason'], $data['requestId']);
++                        } catch (BookingException $exception) {
++                            Notification::make()->title('Certificate was not reissued')->body($exception->getMessage())->danger()->send();
++
++                            return;
++                        }
++                        Notification::make()->title('Certificate reissued')->body($current->number)->success()->send();
++                    }),
+ 
+                 Action::make('downloadPdf')
+                     ->label('PDF')
+diff --git a/app/Http/Controllers/CertificateVerificationController.php b/app/Http/Controllers/CertificateVerificationController.php
+index 3a2012a..6d6031a 100644
+--- a/app/Http/Controllers/CertificateVerificationController.php
++++ b/app/Http/Controllers/CertificateVerificationController.php
+@@ -47,6 +47,8 @@ public function verify(Request $request, string $verificationToken): View
+         $status = 'valid';
+         if ($certificate->isRevoked()) {
+             $status = 'revoked';
++        } elseif ($certificate->isSuperseded()) {
++            $status = 'superseded';
+         } elseif ($certificate->isExpired()) {
+             $status = 'expired';
+         }
+diff --git a/app/Models/Certificate.php b/app/Models/Certificate.php
+index 02c45b5..4948a80 100644
+--- a/app/Models/Certificate.php
++++ b/app/Models/Certificate.php
+@@ -26,6 +26,12 @@ class Certificate extends DomainModel
+         'revoked_by',
+         'revocation_reason',
+         'previous_certificate_id',
++        'version',
++        'is_current',
++        'reissue_request_id',
++        'superseded_at',
++        'superseded_by',
++        'superseded_by_certificate_id',
+         'reissue_reason',
+         'reissued_by',
+         'reissued_at',
+@@ -38,6 +44,9 @@ protected function casts(): array
+     {
+         return [
+             'status' => CertificateStatus::class,
++            'version' => 'integer',
++            'is_current' => 'boolean',
++            'superseded_at' => 'immutable_datetime',
+             'issued_at' => 'immutable_datetime',
+             'expires_at' => 'immutable_datetime',
+             'revoked_at' => 'immutable_datetime',
+@@ -98,6 +107,11 @@ public function reissuedCertificate(): HasOne
+         return $this->hasOne(self::class, 'previous_certificate_id');
+     }
+ 
++    public function isSuperseded(): bool
++    {
++        return $this->status === CertificateStatus::Superseded || $this->superseded_at !== null;
++    }
++
+     public function isValid(): bool
+     {
+         if ($this->status === CertificateStatus::Revoked || $this->revoked_at !== null) {
+diff --git a/app/Models/RegistrationParticipant.php b/app/Models/RegistrationParticipant.php
+index 8b1ddf6..99e3447 100644
+--- a/app/Models/RegistrationParticipant.php
++++ b/app/Models/RegistrationParticipant.php
+@@ -38,7 +38,7 @@ public function checkinToken(): HasOne
+ 
+     public function certificate(): HasOne
+     {
+-        return $this->hasOne(Certificate::class);
++        return $this->hasOne(Certificate::class)->where('is_current', true);
+     }
+ 
+     public function completionRecord(): HasOne
+diff --git a/app/Models/TrainingCompletionRecord.php b/app/Models/TrainingCompletionRecord.php
+index 4454b47..98cfb48 100644
+--- a/app/Models/TrainingCompletionRecord.php
++++ b/app/Models/TrainingCompletionRecord.php
+@@ -2,6 +2,7 @@
+ 
+ namespace App\Models;
+ 
++use App\Enums\AssessmentStatus;
+ use App\Enums\TrainingCompletionStatus;
+ use Illuminate\Database\Eloquent\Relations\BelongsTo;
+ use Illuminate\Database\Eloquent\Relations\HasOne;
+@@ -15,6 +16,18 @@ class TrainingCompletionRecord extends DomainModel
+         'attendance_percentage',
+         'assessment_score',
+         'assessment_passed',
++        'assessment_status',
++        'assessment_attempt',
++        'assessment_revision',
++        'assessment_passing_score',
++        'assessment_entered_by',
++        'assessment_entered_at',
++        'assessment_submitted_by',
++        'assessment_submitted_at',
++        'assessment_reviewed_by',
++        'assessment_reviewed_at',
++        'assessment_approved_by',
++        'assessment_approved_at',
+         'financial_cleared',
+         'clearance_type',
+         'is_eligible_for_certificate',
+@@ -37,6 +50,18 @@ protected function casts(): array
+             'attendance_percentage' => 'decimal:2',
+             'assessment_score' => 'decimal:2',
+             'assessment_passed' => 'boolean',
++            'assessment_status' => AssessmentStatus::class,
++            'assessment_attempt' => 'integer',
++            'assessment_revision' => 'integer',
++            'assessment_passing_score' => 'decimal:2',
++            'assessment_entered_by' => 'integer',
++            'assessment_submitted_by' => 'integer',
++            'assessment_reviewed_by' => 'integer',
++            'assessment_approved_by' => 'integer',
++            'assessment_entered_at' => 'immutable_datetime',
++            'assessment_submitted_at' => 'immutable_datetime',
++            'assessment_reviewed_at' => 'immutable_datetime',
++            'assessment_approved_at' => 'immutable_datetime',
+             'financial_cleared' => 'boolean',
+             'is_eligible_for_certificate' => 'boolean',
+             'is_locked' => 'boolean',
+@@ -61,6 +86,26 @@ public function approvedBy(): BelongsTo
+         return $this->belongsTo(User::class, 'approved_by');
+     }
+ 
++    public function assessmentEnteredBy(): BelongsTo
++    {
++        return $this->belongsTo(User::class, 'assessment_entered_by');
++    }
++
++    public function assessmentSubmittedBy(): BelongsTo
++    {
++        return $this->belongsTo(User::class, 'assessment_submitted_by');
++    }
++
++    public function assessmentReviewedBy(): BelongsTo
++    {
++        return $this->belongsTo(User::class, 'assessment_reviewed_by');
++    }
++
++    public function assessmentApprovedBy(): BelongsTo
++    {
++        return $this->belongsTo(User::class, 'assessment_approved_by');
++    }
++
+     public function lockedBy(): BelongsTo
+     {
+         return $this->belongsTo(User::class, 'locked_by');
+@@ -73,7 +118,7 @@ public function reopenedBy(): BelongsTo
+ 
+     public function certificate(): HasOne
+     {
+-        return $this->hasOne(Certificate::class, 'training_completion_record_id');
++        return $this->hasOne(Certificate::class, 'training_completion_record_id')->where('is_current', true);
+     }
+ 
+     public function isApproved(): bool
+@@ -90,4 +135,20 @@ public function isLocked(): bool
+     {
+         return $this->is_locked;
+     }
++
++    protected static function booted(): void
++    {
++        static::creating(function (self $model): void {
++            if ($model->assessment_status === null && $model->training_session_id !== null) {
++                $hasAssessment = $model->relationLoaded('session') && $model->session?->relationLoaded('training')
++                    ? (bool) $model->session?->training?->has_assessment
++                    : (bool) TrainingSession::query()
++                        ->whereKey($model->training_session_id)
++                        ->join('trainings', 'trainings.id', '=', 'training_sessions.training_id')
++                        ->value('trainings.has_assessment');
++
++                $model->assessment_status = $hasAssessment ? AssessmentStatus::Pending : AssessmentStatus::NotRequired;
++            }
++        });
++    }
+ }
+diff --git a/app/Services/AssessmentService.php b/app/Services/AssessmentService.php
+new file mode 100644
+index 0000000..d7b0672
+--- /dev/null
++++ b/app/Services/AssessmentService.php
+@@ -0,0 +1,390 @@
++<?php
++
++namespace App\Services;
++
++use App\Enums\AssessmentStatus;
++use App\Enums\AttendanceStatus;
++use App\Enums\RegistrationStatus;
++use App\Enums\SessionStatus;
++use App\Enums\TrainingCompletionStatus;
++use App\Exceptions\BookingException;
++use App\Models\AuditLog;
++use App\Models\Certificate;
++use App\Models\Registration;
++use App\Models\RegistrationParticipant;
++use App\Models\Training;
++use App\Models\TrainingCompletionRecord;
++use App\Models\TrainingSession;
++use App\Models\User;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Gate;
++
++class AssessmentService
++{
++    public static function hasValidPassingScore(Training $training): bool
++    {
++        if ($training->passing_score === null) {
++            return false;
++        }
++
++        $score = (float) $training->passing_score;
++
++        return is_finite($score) && $score >= 0 && $score <= 100;
++    }
++
++    public static function isAttendanceFinalizedForSession(TrainingSession $session): bool
++    {
++        return $session->ends_at !== null
++            && $session->ends_at->isPast()
++            && (in_array($session->status, [SessionStatus::Completed, SessionStatus::Closed], true)
++                || $session->completion_finalized_at !== null)
++            && ($session->isAttendanceLocked() || $session->completion_finalized_at !== null);
++    }
++
++    public static function hasApprovedPassingAssessment(
++        Training $training,
++        ?TrainingCompletionRecord $record
++    ): bool {
++        return self::hasValidPassingScore($training)
++            && $record !== null
++            && $record->assessment_status === AssessmentStatus::Approved
++            && $record->assessment_attempt === 1
++            && $record->assessment_passed
++            && $record->assessment_score !== null
++            && (float) $record->assessment_score >= (float) $training->passing_score
++            && (float) $record->assessment_score <= 100
++            && $record->assessment_passing_score !== null
++            && (float) $record->assessment_passing_score === (float) $training->passing_score
++            && $record->assessment_entered_by !== null
++            && $record->assessment_entered_at !== null
++            && $record->assessment_submitted_by !== null
++            && $record->assessment_submitted_at !== null
++            && $record->assessment_approved_by !== null
++            && $record->assessment_approved_at !== null
++            && $record->assessment_approved_by !== $record->assessment_entered_by
++            && $record->assessment_approved_by !== $record->assessment_submitted_by;
++    }
++
++    public static function saveDraftScore(
++        RegistrationParticipant $regPart,
++        mixed $rawScore,
++        User $actor,
++        int $expectedRevision
++    ): TrainingCompletionRecord {
++        Gate::forUser($actor)->authorize('certificates.manage');
++        $score = self::normalizeScore($rawScore);
++
++        return self::mutate($regPart, $actor, $expectedRevision, function (RegistrationParticipant $participant, TrainingCompletionRecord $record) use ($actor, $score): string {
++            self::transition($record, AssessmentStatus::Draft);
++            $record->assessment_score = $score;
++            $record->assessment_attempt = 1;
++            $record->assessment_entered_by = $actor->id;
++            $record->assessment_entered_at = now();
++            $record->assessment_submitted_by = null;
++            $record->assessment_submitted_at = null;
++            $record->assessment_reviewed_by = null;
++            $record->assessment_reviewed_at = null;
++            $record->assessment_passing_score = null;
++            self::clearApproval($record);
++            self::resumeCompletion($record);
++
++            return $record->getOriginal('assessment_score') === null ? 'assessment.draft_saved' : 'assessment.draft_updated';
++        });
++    }
++
++    public static function submitForApproval(
++        RegistrationParticipant $regPart,
++        User $actor,
++        int $expectedRevision
++    ): TrainingCompletionRecord {
++        Gate::forUser($actor)->authorize('certificates.manage');
++
++        return self::mutate($regPart, $actor, $expectedRevision, function (RegistrationParticipant $participant, TrainingCompletionRecord $record) use ($actor): string {
++            self::transition($record, AssessmentStatus::Submitted);
++            if ($record->assessment_score === null || $record->assessment_entered_by === null) {
++                throw new BookingException('Enter and save a valid draft score before submitting for review.');
++            }
++            self::normalizeScore($record->assessment_score);
++            $record->assessment_submitted_by = $actor->id;
++            $record->assessment_submitted_at = now();
++            $record->assessment_passing_score = $participant->registration->session->training->passing_score;
++            $record->assessment_reviewed_by = null;
++            $record->assessment_reviewed_at = null;
++            self::clearApproval($record);
++
++            return 'assessment.submitted';
++        });
++    }
++
++    public static function approveAssessment(
++        RegistrationParticipant $regPart,
++        User $actor,
++        int $expectedRevision
++    ): TrainingCompletionRecord {
++        Gate::forUser($actor)->authorize('certificates.manage');
++
++        return self::mutate($regPart, $actor, $expectedRevision, function (RegistrationParticipant $participant, TrainingCompletionRecord $record) use ($actor): string {
++            self::assertIndependentReviewer($record, $actor);
++            self::transition($record, AssessmentStatus::Approved);
++            $training = $participant->registration->session->training;
++            if ($record->assessment_score === null || $record->assessment_attempt !== 1) {
++                throw new BookingException('A single original assessment score must be submitted before approval.');
++            }
++            if ($record->assessment_passing_score === null
++                || (float) $record->assessment_passing_score !== (float) $training->passing_score) {
++                throw new BookingException('The passing score configuration changed after submission. Return this assessment for correction and resubmission.');
++            }
++            self::assertQualifyingFinalizedAttendance($participant, $record);
++            $passed = (float) self::normalizeScore($record->assessment_score) >= (float) $training->passing_score;
++            $record->assessment_passed = $passed;
++            $record->assessment_reviewed_by = $actor->id;
++            $record->assessment_reviewed_at = now();
++            $record->assessment_approved_by = $actor->id;
++            $record->assessment_approved_at = now();
++            if (! in_array($record->status, [TrainingCompletionStatus::AwaitingReview, TrainingCompletionStatus::NotCompleted, TrainingCompletionStatus::Exempted], true)) {
++                $record->status = $passed ? TrainingCompletionStatus::InProgress : TrainingCompletionStatus::FailedAssessment;
++            }
++
++            return $passed ? 'assessment.approved' : 'assessment.failed_verified';
++        });
++    }
++
++    public static function rejectAssessment(
++        RegistrationParticipant $regPart,
++        User $actor,
++        string $reason,
++        int $expectedRevision
++    ): TrainingCompletionRecord {
++        Gate::forUser($actor)->authorize('certificates.manage');
++        $reason = self::normalizeReason($reason);
++
++        return self::mutate($regPart, $actor, $expectedRevision, function (RegistrationParticipant $participant, TrainingCompletionRecord $record) use ($actor): string {
++            self::assertIndependentReviewer($record, $actor);
++            self::transition($record, AssessmentStatus::Rejected);
++            self::clearApproval($record);
++            $record->assessment_reviewed_by = $actor->id;
++            $record->assessment_reviewed_at = now();
++
++            return 'assessment.rejected';
++        }, $reason);
++    }
++
++    public static function amendApprovedScore(
++        RegistrationParticipant $regPart,
++        mixed $newRawScore,
++        User $actor,
++        string $reason,
++        int $expectedRevision
++    ): TrainingCompletionRecord {
++        Gate::forUser($actor)->authorize('certificates.manage');
++        $score = self::normalizeScore($newRawScore);
++        $reason = self::normalizeReason($reason);
++
++        return self::mutate($regPart, $actor, $expectedRevision, function (RegistrationParticipant $participant, TrainingCompletionRecord $record) use ($actor, $score): string {
++            if ($record->assessment_status !== AssessmentStatus::Approved) {
++                throw new BookingException('Only an approved score can be amended.');
++            }
++            if ($record->assessment_score === $score) {
++                throw new BookingException('Amended score must differ from the current approved score.');
++            }
++            self::transition($record, AssessmentStatus::Submitted);
++            $record->assessment_score = $score;
++            $record->assessment_attempt = 1;
++            $record->assessment_entered_by = $actor->id;
++            $record->assessment_entered_at = now();
++            $record->assessment_submitted_by = $actor->id;
++            $record->assessment_submitted_at = now();
++            $record->assessment_reviewed_by = null;
++            $record->assessment_reviewed_at = null;
++            $record->assessment_passing_score = $participant->registration->session->training->passing_score;
++            self::clearApproval($record);
++            self::resumeCompletion($record);
++
++            return 'assessment.amended';
++        }, $reason);
++    }
++
++    /**
++     * @param  callable(RegistrationParticipant, TrainingCompletionRecord): string  $change
++     */
++    private static function mutate(
++        RegistrationParticipant $participant,
++        User $actor,
++        int $expectedRevision,
++        callable $change,
++        ?string $reason = null
++    ): TrainingCompletionRecord {
++        return DB::transaction(function () use ($participant, $actor, $expectedRevision, $change, $reason): TrainingCompletionRecord {
++            $participant = self::lockParticipantHierarchy($participant);
++            $session = $participant->registration->session;
++            $training = $session->training;
++            if (! in_array($participant->registration->status, [RegistrationStatus::Confirmed, RegistrationStatus::Completed], true)) {
++                throw new BookingException('Assessment operations require a confirmed registration.');
++            }
++            if (! $training->has_assessment) {
++                throw new BookingException('This training does not require an assessment.');
++            }
++            if (! self::hasValidPassingScore($training)) {
++                throw new BookingException('Configure an explicit passing score between 0.00 and 100.00 before assessment operations. No default passing score is applied.');
++            }
++            $record = TrainingCompletionRecord::query()
++                ->where('registration_participant_id', $participant->id)->lockForUpdate()->first()
++                ?? new TrainingCompletionRecord([
++                    'registration_participant_id' => $participant->id,
++                    'training_session_id' => $session->id,
++                    'status' => TrainingCompletionStatus::NotStarted,
++                    'assessment_status' => AssessmentStatus::Pending,
++                    'assessment_revision' => 0,
++                ]);
++            if ($record->assessment_status === AssessmentStatus::NotRequired && (int) $record->assessment_attempt === 0) {
++                $record->assessment_status = AssessmentStatus::Pending;
++            }
++            if ((int) $record->assessment_revision !== $expectedRevision) {
++                throw new BookingException('Assessment changed since you opened it. Refresh and review the current score before continuing.');
++            }
++            if ($record->is_locked) {
++                throw new BookingException('Completion record is locked. Reopen it with an audit reason before assessment operations.');
++            }
++            if (Certificate::where('registration_participant_id', $participant->id)->exists()) {
++                throw new BookingException('A certificate has already been issued. A separate certificate and assessment review is required; no score, certificate or PDF was changed.');
++            }
++            if ($record->assessment_attempt > 1) {
++                throw new BookingException('Reassessment attempts are not authorized. Only the original attempt is permitted.');
++            }
++            $before = self::snapshot($record);
++            $event = $change($participant, $record);
++            $record->assessment_revision = $expectedRevision + 1;
++            $record->is_eligible_for_certificate = false;
++            $record->save();
++            $record = CertificateEligibilityService::syncCompletionRecord($participant, $actor);
++            $after = self::snapshot($record);
++            AuditLog::create([
++                'user_id' => $actor->id,
++                'event' => $event,
++                'subject_type' => TrainingCompletionRecord::class,
++                'subject_id' => $record->id,
++                'metadata' => [
++                    'registration_participant_id' => $participant->id,
++                    'attempt' => 1,
++                    'previous_score' => $before['assessment_score'],
++                    'new_score' => $after['assessment_score'],
++                    'previous_status' => $before['assessment_status'],
++                    'new_status' => $after['assessment_status'],
++                    'previous_approved_by' => $before['assessment_approved_by'],
++                    'previous_approved_at' => $before['assessment_approved_at'],
++                    'revision' => $record->assessment_revision,
++                    'passing_score' => $training->passing_score,
++                    'reason' => $reason,
++                    'before' => $before,
++                    'after' => $after,
++                ],
++            ]);
++
++            return $record->fresh();
++        }, 5);
++    }
++
++    private static function clearApproval(TrainingCompletionRecord $record): void
++    {
++        $record->assessment_passed = false;
++        $record->assessment_approved_by = null;
++        $record->assessment_approved_at = null;
++        $record->is_eligible_for_certificate = false;
++    }
++
++    private static function resumeCompletion(TrainingCompletionRecord $record): void
++    {
++        if (! in_array($record->status, [TrainingCompletionStatus::AwaitingReview, TrainingCompletionStatus::NotCompleted, TrainingCompletionStatus::Exempted], true)) {
++            $record->status = TrainingCompletionStatus::InProgress;
++        }
++    }
++
++    private static function transition(TrainingCompletionRecord $record, AssessmentStatus $next): void
++    {
++        $current = $record->assessment_status ?? AssessmentStatus::Pending;
++        if (! $current->canTransitionTo($next)) {
++            throw new BookingException("Assessment transition from {$current->label()} to {$next->label()} is not permitted.");
++        }
++        $record->assessment_status = $next;
++    }
++
++    private static function assertIndependentReviewer(TrainingCompletionRecord $record, User $actor): void
++    {
++        if ($record->assessment_entered_by === null || $record->assessment_submitted_by === null) {
++            throw new BookingException('A recorded score entrant and submission are required before review.');
++        }
++        if ($actor->id === $record->assessment_entered_by || $actor->id === $record->assessment_submitted_by) {
++            throw new BookingException('Two-person approval requires a different authorized administrator. You cannot approve or reject your own score or submission.');
++        }
++    }
++
++    private static function assertQualifyingFinalizedAttendance(
++        RegistrationParticipant $participant,
++        TrainingCompletionRecord $record
++    ): void {
++        $session = $participant->registration->session;
++        if (! self::isAttendanceFinalizedForSession($session) || $participant->attendance === null) {
++            throw new BookingException('Approval requires an ended training session and recorded, finalized attendance.');
++        }
++        $percentage = match ($participant->attendance->status) {
++            AttendanceStatus::Present => 100.0,
++            AttendanceStatus::Partial => 50.0,
++            default => 0.0,
++        };
++        if ($percentage < (float) ($session->training->min_attendance_percentage ?? 80)) {
++            throw new BookingException('Finalized attendance does not meet the course attendance requirement.');
++        }
++    }
++
++    private static function normalizeScore(mixed $rawScore): string
++    {
++        if ((! is_string($rawScore) && ! is_int($rawScore) && ! is_float($rawScore))
++            || ! preg_match('/^\d+(?:\.\d{1,2})?$/D', trim((string) $rawScore))) {
++            throw new BookingException('Enter a numeric percentage from 0.00 to 100.00 with at most two decimal places.');
++        }
++        $score = (float) $rawScore;
++        if (! is_finite($score) || $score < 0 || $score > 100) {
++            throw new BookingException('Assessment score must be between 0.00 and 100.00.');
++        }
++
++        return number_format($score, 2, '.', '');
++    }
++
++    private static function normalizeReason(string $reason): string
++    {
++        $reason = trim((string) preg_replace('/\s+/u', ' ', $reason));
++        if (mb_strlen($reason) > 1000 || mb_strlen((string) preg_replace('/[^\pL\pN]/u', '', $reason)) < 5) {
++            throw new BookingException('Provide a meaningful written reason containing at least five letters or numbers and no more than 1,000 characters.');
++        }
++
++        return $reason;
++    }
++
++    private static function lockParticipantHierarchy(RegistrationParticipant $participant): RegistrationParticipant
++    {
++        $registration = $participant->registration()->firstOrFail();
++        $session = TrainingSession::whereKey($registration->training_session_id)->lockForUpdate()->firstOrFail();
++        $training = Training::whereKey($session->training_id)->lockForUpdate()->firstOrFail();
++        $session->setRelation('training', $training);
++        $registration = Registration::whereKey($registration->id)->lockForUpdate()->firstOrFail();
++        $registration->setRelation('session', $session);
++        $participant = RegistrationParticipant::with(['attendance', 'certificate', 'evaluation'])
++            ->whereKey($participant->id)->lockForUpdate()->firstOrFail();
++        $participant->setRelation('registration', $registration);
++
++        return $participant;
++    }
++
++    /**
++     * @return array<string, mixed>
++     */
++    private static function snapshot(TrainingCompletionRecord $record): array
++    {
++        return $record->only([
++            'assessment_status', 'assessment_score', 'assessment_passed', 'assessment_attempt',
++            'assessment_revision', 'assessment_passing_score', 'assessment_entered_by', 'assessment_entered_at',
++            'assessment_submitted_by', 'assessment_submitted_at', 'assessment_reviewed_by', 'assessment_reviewed_at',
++            'assessment_approved_by', 'assessment_approved_at',
++        ]);
++    }
++}
+diff --git a/app/Services/CertificateEligibilityService.php b/app/Services/CertificateEligibilityService.php
+index 65afcbb..78d4ac6 100644
+--- a/app/Services/CertificateEligibilityService.php
++++ b/app/Services/CertificateEligibilityService.php
+@@ -2,6 +2,7 @@
+ 
+ namespace App\Services;
+ 
++use App\Enums\AssessmentStatus;
+ use App\Enums\AttendanceStatus;
+ use App\Enums\CertificateStatus;
+ use App\Enums\RegistrationStatus;
+@@ -79,19 +80,21 @@ public static function evaluate(RegistrationParticipant $regPart, bool $allowRei
+         $sessionCompleted = $session->ends_at->isPast() && (in_array($session->status, [SessionStatus::Completed, SessionStatus::Closed], true)
+             || $session->completion_finalized_at !== null);
+ 
+-        $hasAssessment = (bool) $training->has_assessment;
+-        $passingScore = $training->passing_score !== null ? (float) $training->passing_score : null;
++        // 3. Assessment
++        $hasAssessment = (bool) ($training->has_assessment ?? false);
++        $passingScore = AssessmentService::hasValidPassingScore($training) ? (float) $training->passing_score : null;
+         $assessmentScore = $completion?->assessment_score !== null ? (float) $completion->assessment_score : null;
+-        $hasThreshold = $passingScore !== null && $passingScore >= 0 && $passingScore <= 100;
+-        $approvedExemption = $completion?->status === TrainingCompletionStatus::Exempted && $completion->isApproved();
+-        $assessmentPassed = ! $hasAssessment || ($hasThreshold && ($approvedExemption
+-            || ($assessmentScore !== null && $assessmentScore >= $passingScore && $assessmentScore <= 100)));
++        $assessmentFinalized = AssessmentService::isAttendanceFinalizedForSession($session)
++            && ($attendance !== null || ($completion?->is_locked ?? false));
++        $assessmentPassed = ! $hasAssessment || (AssessmentService::hasApprovedPassingAssessment($training, $completion)
++            && $assessmentFinalized);
+         $assessmentDetails = match (true) {
+             ! $hasAssessment => 'No assessment required',
+-            ! $hasThreshold => 'Set an explicit passing score for this programme before issuing a certificate.',
+-            $approvedExemption => 'Staff-approved exemption',
+-            $assessmentScore === null => 'A recorded assessment score is required.',
+-            default => sprintf('Score: %.2f%% (Passing: %.2f%%)', $assessmentScore, $passingScore),
++            $passingScore === null => 'Configuration required: set an explicit passing score from 0.00 to 100.00. No default is applied.',
++            ! $assessmentFinalized => 'Recorded, finalized qualifying attendance is required before assessment approval and certificate issuance.',
++            $completion?->assessment_status !== AssessmentStatus::Approved => 'An independently approved passing assessment is required. Draft or submitted scores do not qualify.',
++            ! $assessmentPassed => 'The approved result does not satisfy the current assessment policy or passing score.',
++            default => sprintf('Independently approved score: %.2f%% (Passing: %.2f%%)', $assessmentScore, $passingScore),
+         };
+ 
+         // 4. Financial Clearance (independent of Billplz sandbox)
+@@ -189,6 +192,9 @@ public static function evaluate(RegistrationParticipant $regPart, bool $allowRei
+             'attendance_percentage' => $attendancePercentage,
+             'assessment_score' => $assessmentScore,
+             'assessment_passed' => $assessmentPassed,
++            'assessment_status' => $hasAssessment ? ($completion?->assessment_status ?? AssessmentStatus::Pending)->value : AssessmentStatus::NotRequired->value,
++            'assessment_attempt' => (int) ($completion?->assessment_attempt ?? 0),
++            'attendance_finalized' => $assessmentFinalized,
+             'financial_cleared' => $financialCleared,
+             'evaluation_submitted' => $evalSubmitted,
+         ];
+@@ -220,6 +226,11 @@ public static function syncCompletionRecord(RegistrationParticipant $regPart, ?U
+             }
+ 
+             $before = $record->exists ? $record->only(['status', 'attendance_percentage', 'is_eligible_for_certificate']) : null;
++            if (! $session->training->has_assessment) {
++                $record->assessment_status = AssessmentStatus::NotRequired;
++            } elseif ($record->assessment_status === null || $record->assessment_status === AssessmentStatus::NotRequired) {
++                $record->assessment_status = AssessmentStatus::Pending;
++            }
+             $record->attendance_percentage = match ($regPart->attendance?->status) {
+                 AttendanceStatus::Present => 100.00,
+                 AttendanceStatus::Partial => 50.00,
+@@ -424,6 +435,9 @@ public static function revokeCertificate(Certificate $certificate, User $actor,
+         try {
+             return DB::transaction(function () use ($certificate, $actor, $reason, &$artifact): Certificate {
+                 $current = Certificate::whereKey($certificate->id)->lockForUpdate()->firstOrFail();
++                if (! $current->is_current) {
++                    throw new BookingException('Historical certificate versions cannot be revoked.');
++                }
+                 if ($current->isRevoked()) {
+                     return $current;
+                 }
+diff --git a/app/Services/CertificateVersionService.php b/app/Services/CertificateVersionService.php
+new file mode 100644
+index 0000000..69f83d0
+--- /dev/null
++++ b/app/Services/CertificateVersionService.php
+@@ -0,0 +1,131 @@
++<?php
++
++namespace App\Services;
++
++use App\Enums\CertificateStatus;
++use App\Exceptions\BookingException;
++use App\Models\AuditLog;
++use App\Models\Certificate;
++use App\Models\Registration;
++use App\Models\RegistrationParticipant;
++use App\Models\Training;
++use App\Models\TrainingSession;
++use App\Models\User;
++use Illuminate\Support\Arr;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Gate;
++use Illuminate\Support\Facades\Storage;
++use Illuminate\Support\Str;
++use Throwable;
++
++class CertificateVersionService
++{
++    public static function reissue(Certificate $target, User $actor, string $reason, string $requestId): Certificate
++    {
++        Gate::forUser($actor)->authorize('certificates.manage');
++        $reason = trim($reason);
++        if (mb_strlen($reason) < 5 || mb_strlen($reason) > 1000 || ! Str::isUuid($requestId)) {
++            throw new BookingException('Provide a reissue reason of 5 to 1,000 characters and a valid request ID.');
++        }
++
++        $artifact = null;
++        try {
++            return DB::transaction(function () use ($target, $actor, $reason, $requestId, &$artifact): Certificate {
++                $session = TrainingSession::whereKey($target->training_session_id)->lockForUpdate()->firstOrFail();
++                $training = Training::whereKey($session->training_id)->lockForUpdate()->firstOrFail();
++                $attendee = RegistrationParticipant::with('participant.company')->whereKey($target->registration_participant_id)->lockForUpdate()->firstOrFail();
++                $registration = Registration::with('company')->findOrFail($attendee->registration_id);
++                if ($registration->training_session_id !== $session->id) {
++                    throw new BookingException('The booking does not belong to the certificate session.');
++                }
++                $attendee->setRelation('registration', $registration->setRelation('session', $session->setRelation('training', $training)));
++                $existing = Certificate::where('reissue_request_id', $requestId)->first();
++                if ($existing !== null) {
++                    if ($existing->previous_certificate_id !== $target->id || $existing->reissued_by !== $actor->id
++                        || $existing->reissue_reason !== $reason) {
++                        throw new BookingException('The reissue request ID is already in use.');
++                    }
++
++                    return $existing;
++                }
++
++                $previous = Certificate::whereKey($target->id)->lockForUpdate()->firstOrFail();
++                if (! $previous->is_current || $previous->isRevoked()) {
++                    throw new BookingException('Only the current unrevoked certificate can be reissued.');
++                }
++                $disk = Storage::disk('local');
++                $oldPath = $previous->file_path;
++                if (! $oldPath || ! $disk->exists($oldPath)) {
++                    throw new BookingException('Restore the original PDF before reissuing.');
++                }
++                $priorHash = hash_file('sha256', $disk->path($oldPath));
++                if ($priorHash === false || ! hash_equals($previous->snapshot['pdf_sha256'] ?? $priorHash, $priorHash)) {
++                    throw new BookingException('The original PDF failed its integrity check.');
++                }
++
++                $eligibility = CertificateEligibilityService::evaluate($attendee, allowReissue: true);
++                if (! $eligibility['is_eligible']) {
++                    throw new BookingException('Certificate eligibility must be confirmed before reissue. '.implode('; ', $eligibility['reasons']));
++                }
++
++                $snapshot = Arr::except($previous->snapshot ?? [], ['pdf_sha256', 'pdf_bytes', 'revoked_pdf_path', 'revoked_pdf_sha256']);
++                $snapshot['participant_name'] = $attendee->participant->full_name;
++                $snapshot['participant_id_number'] = $attendee->participant->id_number;
++                $snapshot['participant_email'] = $attendee->participant->email;
++                $snapshot['company_name'] = $attendee->participant->company?->name ?? $registration->company?->name;
++
++                $previous->forceFill([
++                    'is_current' => false,
++                    'status' => CertificateStatus::Superseded,
++                    'superseded_at' => now(),
++                    'superseded_by' => $actor->id,
++                ])->save();
++                $current = Certificate::create([
++                    'registration_participant_id' => $attendee->id,
++                    'training_completion_record_id' => $previous->training_completion_record_id,
++                    'training_session_id' => $session->id,
++                    'training_id' => $training->id,
++                    'participant_id' => $attendee->participant_id,
++                    'approved_by' => $actor->id,
++                    'version' => $previous->version + 1,
++                    'is_current' => true,
++                    'number' => CertificateNumberService::generateNextNumber(),
++                    'previous_certificate_id' => $previous->id,
++                    'reissue_reason' => $reason,
++                    'reissue_request_id' => $requestId,
++                    'reissued_by' => $actor->id,
++                    'reissued_at' => now(),
++                    'status' => CertificateStatus::Valid,
++                    'issued_at' => now(),
++                    'expires_at' => $previous->expires_at,
++                    'snapshot' => $snapshot,
++                    'download_count' => 0,
++                ]);
++                $artifact = CertificatePdfService::storePdf($current);
++                $current->updateQuietly([
++                    'file_path' => $artifact['path'],
++                    'snapshot' => $snapshot + ['pdf_sha256' => $artifact['sha256'], 'pdf_bytes' => $artifact['bytes']],
++                ]);
++                $previous->forceFill(['superseded_by_certificate_id' => $current->id])->save();
++
++                AuditLog::create([
++                    'user_id' => $actor->id,
++                    'event' => 'certificate.reissued',
++                    'subject_type' => Certificate::class,
++                    'subject_id' => $current->id,
++                    'metadata' => ['previous_id' => $previous->id, 'version' => $current->version, 'reason' => $reason,
++                        'previous_pdf_sha256' => $priorHash, 'new_pdf_sha256' => $artifact['sha256']],
++                ]);
++                DB::afterCommit(fn () => NotificationService::sendCertificateIssued($current));
++
++                return $current;
++            });
++        } catch (Throwable $exception) {
++            if ($artifact !== null) {
++                CertificatePdfService::discardUncommittedPdf($artifact);
++            }
++
++            throw $exception;
++        }
++    }
++}
+diff --git a/database/migrations/2026_11_12_150101_stage2a_prepare_certificate_version_history.php b/database/migrations/2026_11_12_150101_stage2a_prepare_certificate_version_history.php
+new file mode 100644
+index 0000000..b6738e2
+--- /dev/null
++++ b/database/migrations/2026_11_12_150101_stage2a_prepare_certificate_version_history.php
+@@ -0,0 +1,201 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        $this->assertDisposableDatabase();
++
++        $duplicateParticipants = DB::table('certificates')
++            ->select('registration_participant_id')
++            ->groupBy('registration_participant_id')
++            ->havingRaw('COUNT(*) > 1')
++            ->count();
++
++        if ($duplicateParticipants > 0) {
++            throw new RuntimeException('Cannot prepare certificate version history while duplicate attendee rows already exist.');
++        }
++
++        Schema::table('certificates', function (Blueprint $table): void {
++            if (! Schema::hasColumn('certificates', 'version')) {
++                $table->unsignedInteger('version')->default(1)->after('registration_participant_id');
++            }
++            if (! Schema::hasColumn('certificates', 'is_current')) {
++                $table->boolean('is_current')->default(true)->after('version');
++            }
++            if (! Schema::hasColumn('certificates', 'reissue_request_id')) {
++                $table->char('reissue_request_id', 36)->nullable()->after('reissued_at');
++            }
++            if (! Schema::hasColumn('certificates', 'superseded_at')) {
++                $table->timestamp('superseded_at')->nullable()->after('reissue_request_id');
++            }
++            if (! Schema::hasColumn('certificates', 'superseded_by')) {
++                $table->foreignId('superseded_by')->nullable()->after('superseded_at')->constrained('users')->nullOnDelete();
++            }
++            if (! Schema::hasColumn('certificates', 'superseded_by_certificate_id')) {
++                $table->foreignId('superseded_by_certificate_id')->nullable()->after('superseded_by')->constrained('certificates')->nullOnDelete();
++            }
++        });
++
++        if (! Schema::hasColumn('certificates', 'current_attendee_id')) {
++            DB::statement(
++                'ALTER TABLE certificates ADD COLUMN current_attendee_id BIGINT UNSIGNED '
++                .'GENERATED ALWAYS AS (CASE WHEN is_current = 1 THEN registration_participant_id ELSE NULL END) STORED '
++                .'AFTER registration_participant_id'
++            );
++        }
++
++        // Create replacement indexes BEFORE dropping certificates_registration_participant_id_unique so InnoDB FKs keep a valid index.
++        $this->ensureIndex('certificates', 'certificates_attendee_history_index', function (Blueprint $table): void {
++            $table->index(['registration_participant_id', 'version', 'id'], 'certificates_attendee_history_index');
++        });
++        $this->ensureIndex('certificates', 'certificates_attendee_current_index', function (Blueprint $table): void {
++            $table->index(['registration_participant_id', 'is_current', 'status'], 'certificates_attendee_current_index');
++        });
++        $this->ensureIndex('certificates', 'certificates_current_attendee_unique', function (Blueprint $table): void {
++            $table->unique('current_attendee_id', 'certificates_current_attendee_unique');
++        });
++        $this->ensureIndex('certificates', 'certificates_reissue_request_id_unique', function (Blueprint $table): void {
++            $table->unique('reissue_request_id', 'certificates_reissue_request_id_unique');
++        });
++        // Prevent branched chains (one v1 producing two v2s) at storage engine level while allowing multiple NULLs.
++        $this->ensureIndex('certificates', 'certificates_previous_certificate_id_unique', function (Blueprint $table): void {
++            $table->unique('previous_certificate_id', 'certificates_previous_certificate_id_unique');
++        });
++        $this->ensureIndex('certificates', 'certificates_superseded_by_certificate_id_unique', function (Blueprint $table): void {
++            $table->unique('superseded_by_certificate_id', 'certificates_superseded_by_certificate_id_unique');
++        });
++
++        if ($this->indexExists('certificates', 'certificates_registration_participant_id_unique')) {
++            Schema::table('certificates', function (Blueprint $table): void {
++                $table->dropUnique('certificates_registration_participant_id_unique');
++            });
++        }
++
++        // Enforce positive version numbers (note: MySQL 8.4 disallows CHECK on columns with FK referential actions).
++        $this->ensureCheckConstraint('certificates', 'chk_certificates_version_positive', 'version >= 1');
++    }
++
++    public function down(): void
++    {
++        $this->assertDisposableDatabase();
++
++        $multiVersionAttendees = DB::table('certificates')
++            ->select('registration_participant_id')
++            ->groupBy('registration_participant_id')
++            ->havingRaw('COUNT(*) > 1')
++            ->count();
++
++        $linkedVersions = DB::table('certificates')
++            ->where(function ($query): void {
++                $query->where('version', '>', 1)
++                    ->orWhereNotNull('previous_certificate_id')
++                    ->orWhereNotNull('superseded_by_certificate_id');
++            })
++            ->count();
++
++        if ($multiVersionAttendees > 0 || $linkedVersions > 0) {
++            throw new RuntimeException('Cannot roll back certificate versioning after versioned or linked certificate history exists.');
++        }
++
++        $this->dropCheckConstraintIfExists('certificates', 'chk_certificates_version_positive');
++
++        if (! $this->indexExists('certificates', 'certificates_registration_participant_id_unique')) {
++            Schema::table('certificates', function (Blueprint $table): void {
++                $table->unique('registration_participant_id', 'certificates_registration_participant_id_unique');
++            });
++        }
++
++        // Drop foreign keys BEFORE dropping supporting indexes.
++        Schema::table('certificates', function (Blueprint $table): void {
++            if (Schema::hasColumn('certificates', 'superseded_by_certificate_id')) {
++                $table->dropConstrainedForeignId('superseded_by_certificate_id');
++            }
++            if (Schema::hasColumn('certificates', 'superseded_by')) {
++                $table->dropConstrainedForeignId('superseded_by');
++            }
++        });
++
++        foreach ([
++            'certificates_superseded_by_certificate_id_unique',
++            'certificates_previous_certificate_id_unique',
++            'certificates_reissue_request_id_unique',
++            'certificates_current_attendee_unique',
++            'certificates_attendee_current_index',
++            'certificates_attendee_history_index',
++        ] as $index) {
++            if ($this->indexExists('certificates', $index)) {
++                Schema::table('certificates', function (Blueprint $table) use ($index): void {
++                    $table->dropIndex($index);
++                });
++            }
++        }
++
++        Schema::table('certificates', function (Blueprint $table): void {
++            foreach (['superseded_at', 'reissue_request_id', 'current_attendee_id', 'is_current', 'version'] as $column) {
++                if (Schema::hasColumn('certificates', $column)) {
++                    $table->dropColumn($column);
++                }
++            }
++        });
++    }
++
++    private function assertDisposableDatabase(): void
++    {
++        $connection = DB::connection();
++        if (getenv('PORTAL_SCHEMA_REHEARSAL') !== '1' || base_path() !== '/portal/app'
++            || $connection->getDriverName() !== 'mysql'
++            || $connection->getDatabaseName() !== 'company_training_combined_testing'
++            || $connection->getConfig('unix_socket') !== '/portal/run/mysql.sock'
++            || ! app()->environment('testing')) {
++            throw new RuntimeException('Certificate versioning is restricted to the disposable rehearsal.');
++        }
++        $server = $connection->selectOne('SELECT @@skip_networking AS isolated, @@datadir AS path');
++        if ((int) $server->isolated !== 1 || ! str_ends_with($server->path, '/.runtime/project-completion/qa/mysql/')) {
++            throw new RuntimeException('Certificate versioning refused: unexpected MySQL instance.');
++        }
++    }
++
++    private function indexExists(string $table, string $index): bool
++    {
++        return count(DB::select('SHOW INDEX FROM `'.$table.'` WHERE Key_name = ?', [$index])) > 0;
++    }
++
++    private function ensureIndex(string $table, string $index, callable $callback): void
++    {
++        if (! $this->indexExists($table, $index)) {
++            Schema::table($table, $callback);
++        }
++    }
++
++    private function ensureCheckConstraint(string $table, string $name, string $expression): void
++    {
++        $database = DB::connection()->getDatabaseName();
++        $exists = DB::selectOne(
++            'SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = ? AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?',
++            [$database, $table, $name, 'CHECK']
++        );
++
++        if (! $exists) {
++            DB::statement("ALTER TABLE `{$table}` ADD CONSTRAINT `{$name}` CHECK ({$expression})");
++        }
++    }
++
++    private function dropCheckConstraintIfExists(string $table, string $name): void
++    {
++        $database = DB::connection()->getDatabaseName();
++        $exists = DB::selectOne(
++            'SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = ? AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?',
++            [$database, $table, $name, 'CHECK']
++        );
++
++        if ($exists) {
++            DB::statement("ALTER TABLE `{$table}` DROP CHECK `{$name}`");
++        }
++    }
++};
+diff --git a/database/migrations/2026_11_13_001741_add_f1_assessment_workflow_to_training_completion_records.php b/database/migrations/2026_11_13_001741_add_f1_assessment_workflow_to_training_completion_records.php
+new file mode 100644
+index 0000000..75daf45
+--- /dev/null
++++ b/database/migrations/2026_11_13_001741_add_f1_assessment_workflow_to_training_completion_records.php
+@@ -0,0 +1,121 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Schema;
++
++/**
++ * Isolated UAT migration for AUD-005 / F1 Assessment Workflow.
++ *
++ * GOVERNANCE NOTE (F1.10 Pending Company Decision):
++ * The foreign-key deletion strategy on assessment actor columns (assessment_entered_by,
++ * assessment_submitted_by, assessment_reviewed_by, assessment_approved_by) remains an
++ * open company policy decision (F1.10: restrictOnDelete vs nullOnDelete vs user soft-delete).
++ * In isolated UAT, restrictOnDelete() is the default unratified UAT test assumption, while
++ * the dedicated disposable schema company_training_f1_fk_setnull tests nullOnDelete() for
++ * comparative rehearsal evidence only.
++ */
++return new class extends Migration
++{
++    public function up(): void
++    {
++        $this->assertIsolatedRuntime();
++
++        if (Schema::hasColumn('training_completion_records', 'assessment_status')) {
++            return;
++        }
++
++        $useNullOnDelete = DB::connection()->getDatabaseName() === 'company_training_f1_fk_setnull'
++            || config('database.f1_rehearsal_fk_mode') === 'nullOnDelete';
++
++        Schema::table('training_completion_records', function (Blueprint $table) use ($useNullOnDelete): void {
++            $table->string('assessment_status', 32)->default('not_required');
++            $table->unsignedTinyInteger('assessment_attempt')->default(0);
++            $table->unsignedInteger('assessment_revision')->default(0);
++            $table->decimal('assessment_passing_score', 5, 2)->nullable();
++
++            foreach ([
++                ['assessment_entered_by', 'assessment_entered_at'],
++                ['assessment_submitted_by', 'assessment_submitted_at'],
++                ['assessment_reviewed_by', 'assessment_reviewed_at'],
++                ['assessment_approved_by', 'assessment_approved_at'],
++            ] as [$actorCol, $timeCol]) {
++                $fk = $table->foreignId($actorCol)->nullable()->constrained('users');
++                if ($useNullOnDelete) {
++                    $fk->nullOnDelete();
++                } else {
++                    $fk->restrictOnDelete();
++                }
++                $table->timestamp($timeCol)->nullable();
++            }
++
++            $table->index(['training_session_id', 'assessment_status'], 'completion_session_assessment_status_index');
++        });
++
++        // Explicitly transition only existing completion records belonging to assessed trainings to 'pending',
++        // preserving 'not_required' for all non-assessed trainings and never approving legacy booleans or scores.
++        DB::table('training_completion_records')
++            ->join('training_sessions', 'training_sessions.id', '=', 'training_completion_records.training_session_id')
++            ->join('trainings', 'trainings.id', '=', 'training_sessions.training_id')
++            ->where('trainings.has_assessment', true)
++            ->where('training_completion_records.assessment_status', 'not_required')
++            ->update(['training_completion_records.assessment_status' => 'pending']);
++    }
++
++    public function down(): void
++    {
++        $this->assertIsolatedRuntime();
++
++        if (! Schema::hasColumn('training_completion_records', 'assessment_status')) {
++            return;
++        }
++
++        $hasHistory = DB::table('training_completion_records')
++            ->where('assessment_attempt', '>', 0)
++            ->orWhere('assessment_revision', '>', 0)
++            ->orWhereNotIn('assessment_status', ['pending', 'not_required'])
++            ->orWhereNotNull('assessment_passing_score')
++            ->orWhereNotNull('assessment_entered_by')
++            ->orWhereNotNull('assessment_submitted_by')
++            ->orWhereNotNull('assessment_reviewed_by')
++            ->orWhereNotNull('assessment_approved_by')
++            ->orWhereNotNull('assessment_entered_at')
++            ->orWhereNotNull('assessment_submitted_at')
++            ->orWhereNotNull('assessment_reviewed_at')
++            ->orWhereNotNull('assessment_approved_at')
++            ->exists();
++        $hasAudit = DB::table('audit_logs')->where('event', 'like', 'assessment.%')->exists();
++        if ($hasHistory || $hasAudit) {
++            throw new RuntimeException('Assessment history exists. Rollback refused to preserve scores and audit history; use a reviewed forward migration.');
++        }
++
++        Schema::table('training_completion_records', function (Blueprint $table): void {
++            $table->dropIndex('completion_session_assessment_status_index');
++            foreach (['assessment_entered_by', 'assessment_submitted_by', 'assessment_reviewed_by', 'assessment_approved_by'] as $column) {
++                $table->dropConstrainedForeignId($column);
++            }
++            $table->dropColumn([
++                'assessment_status', 'assessment_attempt', 'assessment_revision', 'assessment_passing_score',
++                'assessment_entered_at', 'assessment_submitted_at', 'assessment_reviewed_at', 'assessment_approved_at',
++            ]);
++        });
++    }
++
++    private function assertIsolatedRuntime(): void
++    {
++        $connection = DB::connection();
++        if (getenv('PORTAL_SCHEMA_REHEARSAL') !== '1' || base_path() !== '/portal/app'
++            || $connection->getDriverName() !== 'mysql'
++            || $connection->getDatabaseName() !== 'company_training_combined_testing'
++            || $connection->getConfig('unix_socket') !== '/portal/run/mysql.sock'
++            || ! app()->environment('testing')) {
++            throw new RuntimeException('F1 migration is restricted to the disposable rehearsal.');
++        }
++
++        $server = $connection->selectOne('SELECT @@skip_networking AS isolated, @@datadir AS path');
++        if ((int) $server->isolated !== 1 || ! str_ends_with($server->path, '/.runtime/project-completion/qa/mysql/')) {
++            throw new RuntimeException('F1 migration refused: unexpected MySQL instance.');
++        }
++    }
++};
+diff --git a/resources/views/filament/pages/assessment-history.blade.php b/resources/views/filament/pages/assessment-history.blade.php
+new file mode 100644
+index 0000000..d0c7ade
+--- /dev/null
++++ b/resources/views/filament/pages/assessment-history.blade.php
+@@ -0,0 +1,22 @@
++<div class="space-y-4 text-sm">
++    <p class="font-semibold">{{ $attendee->participant->full_name }} · {{ $attendee->registration->session->training->title }}</p>
++    <ol class="space-y-4" aria-label="Assessment audit history">
++        @forelse($history as $entry)
++            <li class="space-y-1 border-b border-[var(--color-rule)] pb-3 last:border-0">
++                <p class="font-semibold">{{ \Illuminate\Support\Str::headline(\Illuminate\Support\Str::after($entry->event, 'assessment.')) }}</p>
++                <p>{{ $entry->user?->name ?? 'Recorded administrator' }} · {{ $entry->created_at->timezone(config('training.display_timezone'))->format('d M Y, H:i:s') }}</p>
++                @if(array_key_exists('previous_score', $entry->metadata) || array_key_exists('new_score', $entry->metadata))
++                    <p>Score: {{ $entry->metadata['previous_score'] ?? 'None' }} → {{ $entry->metadata['new_score'] ?? 'None' }}</p>
++                @endif
++                @if(! empty($entry->metadata['reason']))
++                    <p class="break-words">Reason: {{ $entry->metadata['reason'] }}</p>
++                @endif
++                @if(isset($entry->metadata['revision']))
++                    <p class="text-[var(--color-muted)]">Revision {{ $entry->metadata['revision'] }}</p>
++                @endif
++            </li>
++        @empty
++            <li>No assessment changes have been recorded.</li>
++        @endforelse
++    </ol>
++</div>
+diff --git a/resources/views/filament/pages/assessment-management.blade.php b/resources/views/filament/pages/assessment-management.blade.php
+new file mode 100644
+index 0000000..3384f5a
+--- /dev/null
++++ b/resources/views/filament/pages/assessment-management.blade.php
+@@ -0,0 +1,101 @@
++<x-filament::section heading="Assessment management" description="Enter the original assessment score, then ask a different authorized administrator to review it. No reassessments are permitted.">
++    <div class="space-y-5">
++        <p class="text-sm text-[var(--color-muted)]">
++            {{ $session->training->title }} · {{ $session->starts_at->timezone(config('training.display_timezone'))->format('d M Y') }}
++            · Acting administrator: <span class="font-semibold text-[var(--color-ink)]">{{ auth()->user()->name }}</span>
++        </p>
++
++        @if(! \App\Services\AssessmentService::hasValidPassingScore($session->training))
++            <div role="alert" class="rounded-lg border border-[var(--color-warning)] bg-[var(--color-warning-soft)] p-3 text-sm text-[var(--color-warning)]">
++                <p class="font-semibold">Assessment configuration incomplete</p>
++                <p>Set an explicit passing score from 0.00 to 100.00 in the training programme settings. Assessment approval and certificate issuance are blocked. There is no default passing percentage.</p>
++            </div>
++        @else
++            <p class="text-sm">Passing mark: <strong>{{ $session->training->passing_score }}%</strong>. Scores equal to this mark pass.</p>
++        @endif
++
++        @if(! \App\Services\AssessmentService::isAttendanceFinalizedForSession($session))
++            <p role="status" class="text-sm text-[var(--color-warning)]">Assessment approval requires an ended session and finalized qualifying attendance. Finalize attendance through Attendance management before review.</p>
++        @endif
++
++        <div class="divide-y divide-[var(--color-rule)]">
++            @forelse($attendees as $attendee)
++                @php
++                    $assessmentRecord = $attendee->completionRecord;
++                    $assessmentState = $assessmentRecord?->assessment_status?->value ?? 'pending';
++                    $assessmentEvaluation = \App\Services\CertificateEligibilityService::evaluate($attendee);
++                    $canChangeScore = ! $assessmentRecord?->is_locked && ! $attendee->certificate;
++                    $hasThreshold = \App\Services\AssessmentService::hasValidPassingScore($session->training);
++                    $isEntrant = (int) $assessmentRecord?->assessment_entered_by === auth()->id()
++                        || (int) $assessmentRecord?->assessment_submitted_by === auth()->id();
++                @endphp
++                <div wire:key="assessment-{{ $attendee->id }}" data-assessment-participant="{{ $attendee->id }}" class="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
++                    <div class="flex flex-wrap items-start justify-between gap-3">
++                        <div class="min-w-0 space-y-1">
++                            <h3 class="break-words text-sm font-semibold text-[var(--color-ink)]">{{ $attendee->participant->full_name }}</h3>
++                            <p class="break-words text-sm text-[var(--color-muted)]">{{ $attendee->participant->email }}</p>
++                            <p class="text-sm font-semibold">
++                                {{ match($assessmentState) {
++                                    'draft' => 'Draft',
++                                    'submitted' => 'Awaiting Review',
++                                    'approved' => $assessmentRecord->assessment_passed ? 'Approved — Passed' : 'Approved — Failed',
++                                    'rejected' => 'Rejected',
++                                    'not_required' => 'Not Required',
++                                    default => 'Pending',
++                                } }}
++                                @if($assessmentRecord?->assessment_score !== null)
++                                    · <span class="tabular-nums">{{ $assessmentRecord->assessment_score }}%</span>
++                                @endif
++                            </p>
++                            @if($assessmentRecord?->assessmentEnteredBy)
++                                <p class="text-sm text-[var(--color-muted)]">Score entered by {{ $assessmentRecord->assessmentEnteredBy->name }}</p>
++                            @endif
++                            @if($assessmentRecord?->assessmentReviewedBy)
++                                <p class="text-sm text-[var(--color-muted)]">Reviewed by {{ $assessmentRecord->assessmentReviewedBy->name }}</p>
++                            @endif
++                            @if($assessmentState === 'submitted' && $isEntrant)
++                                <p class="text-sm text-[var(--color-warning)]">A different administrator must approve or return your submission.</p>
++                            @endif
++                        </div>
++                        <div class="flex flex-wrap gap-2">
++                            @if($canChangeScore && $hasThreshold && in_array($assessmentState, ['pending', 'draft', 'rejected', 'not_required'], true))
++                                <x-filament::button color="gray" size="sm" class="!min-h-11" style="min-height: 44px;" wire:click="mountAction('draftAssessment', { registration_participant_id: {{ $attendee->id }} })">
++                                    {{ $assessmentState === 'draft' || $assessmentState === 'rejected' ? 'Edit draft score' : 'Enter draft score' }}
++                                </x-filament::button>
++                            @endif
++                            @if($canChangeScore && $hasThreshold && $assessmentState === 'draft')
++                                <x-filament::button size="sm" class="!min-h-11" style="min-height: 44px;" wire:click="mountAction('submitAssessment', { registration_participant_id: {{ $attendee->id }} })">Submit for review</x-filament::button>
++                            @endif
++                            @if($canChangeScore && $assessmentState === 'submitted' && ! $isEntrant)
++                                @if($hasThreshold)
++                                    <x-filament::button size="sm" class="!min-h-11" style="min-height: 44px;" wire:click="mountAction('approveAssessment', { registration_participant_id: {{ $attendee->id }} })">Approve assessment</x-filament::button>
++                                @endif
++                                <x-filament::button color="gray" size="sm" class="!min-h-11" style="min-height: 44px;" wire:click="mountAction('rejectAssessment', { registration_participant_id: {{ $attendee->id }} })">Return for correction</x-filament::button>
++                            @endif
++                            @if($canChangeScore && $hasThreshold && $assessmentState === 'approved')
++                                <x-filament::button color="gray" size="sm" class="!min-h-11" style="min-height: 44px;" wire:click="mountAction('amendAssessment', { registration_participant_id: {{ $attendee->id }} })">Amend approved score</x-filament::button>
++                            @endif
++                            @if($assessmentRecord)
++                                <x-filament::button color="gray" size="sm" class="!min-h-11" style="min-height: 44px;" wire:click="mountAction('assessmentHistory', { registration_participant_id: {{ $attendee->id }} })">Assessment history</x-filament::button>
++                            @endif
++                        </div>
++                    </div>
++                    @if(! $assessmentEvaluation['is_eligible'] && ! $attendee->certificate)
++                        <ul class="list-inside list-disc space-y-1 text-sm text-[var(--color-muted)]" aria-label="Certificate eligibility requirements">
++                            @foreach($assessmentEvaluation['reasons'] as $eligibilityReason)
++                                <li>{{ $eligibilityReason }}</li>
++                            @endforeach
++                        </ul>
++                    @endif
++                    @if($attendee->certificate)
++                        <p class="text-sm text-[var(--color-warning)]">A certificate already exists. Later assessment corrections require a separate certificate review; replacement and reissue are disabled.</p>
++                    @elseif($assessmentRecord?->is_locked)
++                        <p class="text-sm text-[var(--color-muted)]">The completion record is locked. Reopen completions with an administrative reason before making an assessment correction.</p>
++                    @endif
++                </div>
++            @empty
++                <p class="text-sm text-[var(--color-muted)]">No confirmed attendees are available for assessment in this session.</p>
++            @endforelse
++        </div>
++    </div>
++</x-filament::section>
+diff --git a/resources/views/filament/pages/manage-completions.blade.php b/resources/views/filament/pages/manage-completions.blade.php
+index 9ef5db3..c43f44c 100644
+--- a/resources/views/filament/pages/manage-completions.blade.php
++++ b/resources/views/filament/pages/manage-completions.blade.php
+@@ -7,7 +7,7 @@
+                     <label for="session-select" class="block text-sm font-medium text-[var(--color-ink)] dark:text-[var(--color-ink-2)]">
+                         Select training session
+                     </label>
+-                    <select id="session-select" wire:model.live="sessionId" class="w-full rounded-lg border border-[var(--color-rule)] dark:border-[var(--color-rule)] bg-[var(--color-surface)] dark:bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-ink)] dark:text-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-focus)] focus:outline-none">
++                    <select id="session-select" wire:model.live="sessionId" class="w-full rounded-lg border border-[var(--color-rule)] dark:border-[var(--color-rule)] bg-[var(--color-surface)] dark:bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-ink)] dark:text-[var(--color-ink)] focus:ring-2 focus:ring-teal-600 focus:outline-none">
+                         @foreach($this->sessions as $s)
+                             <option value="{{ $s->id }}">
+                                 {{ $s->training->title }} — {{ $s->starts_at->timezone(config('training.display_timezone'))->format('d M Y') }} ({{ ucfirst($s->status->value) }})
+@@ -19,13 +19,13 @@
+                     @if($this->session)
+                         @if($this->session->completion_finalized_at)
+                             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--color-success-soft)] text-[var(--color-success)] border border-[var(--color-success)]">
+-                                <svg aria-hidden="true" class="w-4 h-4 text-[var(--color-success)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+-                                Completion records locked
++                                <svg class="w-4 h-4 text-[var(--color-success)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
++                                Completions Finalized & Sealed
+                             </span>
+                         @else
+                             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--color-info-soft)] text-[var(--color-info)] border border-[var(--color-info)]">
+-                                <svg aria-hidden="true" class="w-4 h-4 text-[var(--color-info)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+-                                Completion review open
++                                <svg class="w-4 h-4 text-[var(--color-info)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
++                                Completion Review Open
+                             </span>
+                         @endif
+                     @endif
+@@ -42,15 +42,15 @@
+                 @endphp
+                 <div class="mt-4 pt-4 border-t border-[var(--color-rule)] dark:border-[var(--color-rule)] grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3 text-xs">
+                     <div class="p-2.5 rounded-lg bg-[var(--color-paper-2)] dark:bg-[var(--color-surface)] border border-[var(--color-rule)] dark:border-[var(--color-rule)]">
+-                        <span class="text-[var(--color-muted)] block">Confirmed participants</span>
++                        <span class="text-[var(--color-muted)] block">Total Confirmed</span>
+                         <span class="font-bold text-[var(--color-ink)] dark:text-[var(--color-ink-2)] text-sm">{{ $totalCount }} participants</span>
+                     </div>
+                     <div class="p-2.5 rounded-lg bg-[var(--color-paper-2)] dark:bg-[var(--color-surface)] border border-[var(--color-rule)] dark:border-[var(--color-rule)]">
+-                        <span class="text-[var(--color-muted)] block">Minimum attendance</span>
++                        <span class="text-[var(--color-muted)] block">Min. Attendance</span>
+                         <span class="font-bold text-[var(--color-ink)] dark:text-[var(--color-ink-2)] text-sm">{{ $this->session->training->min_attendance_percentage ?? 80 }}% required</span>
+                     </div>
+                     <div class="p-2.5 rounded-lg bg-[var(--color-success-soft)] dark:bg-[var(--color-success-soft)] border border-[var(--color-success)] text-[var(--color-success)]">
+-                        <span class="text-[var(--color-success)] block">Completed</span>
++                        <span class="text-[var(--color-success)] block">Marked Completed</span>
+                         <span class="font-bold text-sm">{{ $completedCount }} / {{ $totalCount }}</span>
+                     </div>
+                     <div class="p-2.5 rounded-lg bg-[var(--color-accent-soft)] dark:bg-[var(--color-accent-soft)] border border-[var(--color-rule)] text-[var(--color-accent)]">
+@@ -67,16 +67,16 @@
+                 <!-- Action Toolbar -->
+                 <div class="mt-5 pt-4 border-t border-[var(--color-rule)] dark:border-[var(--color-rule)] flex flex-wrap items-center justify-between gap-3">
+                     <div class="flex flex-wrap items-center gap-2">
+-                        <button type="button" wire:click="syncSession" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--color-paper-2)] hover:bg-[var(--color-paper-3)] text-[var(--color-ink)] border border-[var(--color-rule)] transition-colors">
+-                            <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
++                        <button type="button" wire:click="syncSession" class="inline-flex items-center min-h-11 gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--color-paper-2)] hover:bg-[var(--color-paper-3)] text-[var(--color-ink)] border border-[var(--color-rule)] transition-colors">
++                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                             Re-Evaluate Criteria
+                         </button>
+-                        <button type="button" wire:click="batchIssueEligible" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--color-accent-fill)] hover:bg-[var(--color-accent-hover)] text-[var(--color-accent-ink)] shadow-xs transition-colors">
+-                            <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
++                        <button type="button" wire:click="batchIssueEligible" class="inline-flex items-center min-h-11 gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--color-accent)] hover:bg-[var(--color-accent)] text-[var(--color-accent-ink)] shadow-xs transition-colors">
++                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                             Batch Issue Eligible Certificates
+                         </button>
+-                        <button type="button" wire:click="sendFeedbackInvites" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--color-paper-2)] hover:bg-[var(--color-paper-3)] text-[var(--color-ink)] border border-[var(--color-rule)] transition-colors">
+-                            <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
++                        <button type="button" wire:click="sendFeedbackInvites" class="inline-flex items-center min-h-11 gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--color-paper-2)] hover:bg-[var(--color-paper-3)] text-[var(--color-ink)] border border-[var(--color-rule)] transition-colors">
++                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                             Dispatch Feedback Invites
+                         </button>
+                     </div>
+@@ -92,9 +92,9 @@
+                                         $wire.reopenCompletions(reason.trim());
+                                     }
+                                 "
+-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--color-warning-soft)] text-[var(--color-warning)] border border-[var(--color-warning)] hover:bg-[var(--color-warning-soft)] transition-colors"
++                                class="inline-flex items-center min-h-11 gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--color-warning-soft)] text-[var(--color-warning)] border border-[var(--color-warning)] hover:bg-[var(--color-warning-soft)] transition-colors"
+                             >
+-                                <svg aria-hidden="true" class="w-4 h-4 text-[var(--color-warning)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
++                                <svg class="w-4 h-4 text-[var(--color-warning)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
+                                 Reopen Completions
+                             </button>
+                         @else
+@@ -102,9 +102,9 @@ class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounde
+                                 type="button"
+                                 wire:click="lockCompletions"
+                                 wire:confirm="Are you sure you want to finalize and lock all completions for this session? This seals the session record."
+-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--color-accent-fill)] text-[var(--color-accent-ink)] hover:bg-[var(--color-accent-hover)] shadow-xs transition-colors"
++                                class="inline-flex items-center min-h-11 gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--color-accent)] text-[var(--color-accent-ink)] hover:bg-[var(--color-accent-hover)] shadow-xs transition-colors"
+                             >
+-                                <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
++                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                 Finalize & Lock Completions
+                             </button>
+                         @endif
+@@ -114,6 +114,12 @@ class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounde
+             @endif
+         </x-filament::section>
+ 
++        @can('certificates.manage')
++            @if($this->session && $this->session->training->has_assessment)
++                @include('filament.pages.assessment-management', ['session' => $this->session, 'attendees' => $this->attendees])
++            @endif
++        @endcan
++
+         <!-- Attendee Completion Roster Table -->
+         <x-filament::section>
+             @if($this->attendees->isEmpty())
+@@ -125,14 +131,14 @@ class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounde
+                     <table class="w-full text-left text-xs">
+                         <thead class="border-b border-[var(--color-rule)] dark:border-[var(--color-rule)] text-[var(--color-muted)] r font-semibold">
+                             <tr>
+-                                <th scope="col" class="py-3 px-3">Participant</th>
+-                                <th scope="col" class="py-3 px-3">Attendance</th>
+-                                <th scope="col" class="py-3 px-3">Assessment</th>
+-                                <th scope="col" class="py-3 px-3">Clearance</th>
+-                                <th scope="col" class="py-3 px-3">Feedback</th>
+-                                <th scope="col" class="py-3 px-3">Status</th>
+-                                <th scope="col" class="py-3 px-3">Certificate</th>
+-                                <th scope="col" class="py-3 px-3 text-right">Actions</th>
++                                <th class="py-3 px-3">Participant</th>
++                                <th class="py-3 px-3">Attendance</th>
++                                <th class="py-3 px-3">Assessment</th>
++                                <th class="py-3 px-3">Clearance</th>
++                                <th class="py-3 px-3">Feedback</th>
++                                <th class="py-3 px-3">Status</th>
++                                <th class="py-3 px-3">Certificate</th>
++                                <th class="py-3 px-3 text-right">Actions</th>
+                             </tr>
+                         </thead>
+                         <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+@@ -164,9 +170,26 @@ class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounde
+                                         </span>
+                                     </td>
+                                     <td class="py-3 px-3">
+-                                        <span class="text-sm text-[var(--color-ink-2)]">
+-                                            {{ $evalResult['criteria']['assessment']['details'] }}
+-                                        </span>
++                                        @if($this->session->training->has_assessment)
++                                            @can('certificates.manage')
++                                                <span class="font-semibold text-sm">
++                                                    {{ match($record?->assessment_status?->value) {
++                                                        'draft' => 'Draft',
++                                                        'submitted' => 'Awaiting Review',
++                                                        'approved' => $record->assessment_passed ? 'Approved — Passed' : 'Approved — Failed',
++                                                        'rejected' => 'Rejected',
++                                                        default => 'Pending',
++                                                    } }}
++                                                </span>
++                                                @if($record?->assessment_score !== null)
++                                                    <span class="block text-sm">{{ $record->assessment_score }}%</span>
++                                                @endif
++                                            @else
++                                                <span class="text-[var(--color-muted)] text-sm">Restricted to assessment administrators</span>
++                                            @endcan
++                                        @else
++                                            <span class="text-[var(--color-muted)] text-sm">Not Required</span>
++                                        @endif
+                                     </td>
+                                     <td class="py-3 px-3">
+                                         @if($record && $record->financial_cleared)
+@@ -201,7 +224,7 @@ class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounde
+                                                 {{ $record->status->label() }}
+                                             </span>
+                                         @else
+-                                            <span class="text-[var(--color-muted)] text-sm">Awaiting review</span>
++                                            <span class="text-[var(--color-muted)] text-sm">Unsynced</span>
+                                         @endif
+                                     </td>
+                                     <td class="py-3 px-3">
+@@ -214,18 +237,18 @@ class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounde
+                                                 Eligible
+                                             </span>
+                                         @else
+-                                            <span class="inline-flex items-center rounded-full bg-[var(--color-paper-2)] px-2 py-0.5 text-sm font-medium text-[var(--color-ink-2)]" title="{{ implode('; ', $evalResult['reasons']) }}">
++                                            <span class="inline-flex items-center rounded-full bg-[var(--color-paper-2)] px-2 py-0.5 text-sm font-medium text-[var(--color-ink-2)]" title="{{ auth()->user()?->can('certificates.manage') ? implode('; ', $evalResult['reasons']) : 'Completion requirements pending' }}">
+                                                 Ineligible
+                                             </span>
+                                         @endif
+                                     </td>
+                                     <td class="py-3 px-3 text-right">
+                                         @if($cert && $cert->isValid())
+-                                            <a href="{{ route('certificates.download', ['number' => $cert->number]) }}" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--color-paper-2)] hover:bg-[var(--color-paper-3)] text-[var(--color-ink)] transition-colors">
++                                            <a href="{{ route('certificates.download', ['number' => $cert->number]) }}" class="inline-flex items-center min-h-11 gap-1 px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--color-paper-2)] hover:bg-[var(--color-paper-3)] text-[var(--color-ink)] transition-colors">
+                                                 Download PDF
+                                             </a>
+                                         @elseif($evalResult['is_eligible'])
+-                                            <button type="button" wire:click="issueCertificateAction({{ $att->id }})" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--color-accent-fill)] hover:bg-[var(--color-accent-hover)] text-[var(--color-accent-ink)] transition-colors">
++                                            <button type="button" wire:click="issueCertificateAction({{ $att->id }})" class="inline-flex items-center min-h-11 gap-1 px-2.5 py-1 text-xs font-semibold rounded-md bg-[var(--color-accent)] hover:bg-[var(--color-accent)] text-[var(--color-accent-ink)] transition-colors">
+                                                 Issue Certificate
+                                             </button>
+                                         @else
+diff --git a/resources/views/public/certificate-verify.blade.php b/resources/views/public/certificate-verify.blade.php
+index 25a5bbb..c4a4b7b 100644
+--- a/resources/views/public/certificate-verify.blade.php
++++ b/resources/views/public/certificate-verify.blade.php
+@@ -32,6 +32,11 @@
+                     @endif
+                 </div>
+             </div>
++        @elseif($status === 'superseded')
++            <div class="mb-8 rounded-xl border border-[var(--color-rule)] p-6">
++                <h1 class="text-xl font-bold">Certificate superseded</h1>
++                <p class="mt-2">A newer version replaced this certificate. Ask the holder for their current certificate.</p>
++            </div>
+         @else
+             <div class="mb-8 rounded-2xl border border-[var(--color-warning)] bg-[var(--color-warning-soft)] p-6 text-[var(--color-warning)] flex items-start gap-4">
+                 <div class="shrink-0 text-[var(--color-warning)]">
+@@ -57,6 +62,8 @@
+                         <span class="badge-success text-sm px-3 py-1">Valid and active</span>
+                     @elseif($status === 'revoked')
+                         <span class="badge-danger text-sm px-3 py-1">Revoked</span>
++                    @elseif($status === 'superseded')
++                        <span class="badge-neutral text-sm px-3 py-1">Superseded</span>
+                     @else
+                         <span class="badge-warning text-sm px-3 py-1">Expired</span>
+                     @endif
+diff --git a/tests/Feature/CertificateAndEvaluationTest.php b/tests/Feature/CertificateAndEvaluationTest.php
+index 471fac8..e29ee3f 100644
+--- a/tests/Feature/CertificateAndEvaluationTest.php
++++ b/tests/Feature/CertificateAndEvaluationTest.php
+@@ -18,6 +18,7 @@
+ use App\Models\TrainingCompletionRecord;
+ use App\Models\TrainingSession;
+ use App\Models\User;
++use App\Services\AssessmentService;
+ use App\Services\CertificateEligibilityService;
+ use App\Services\CertificateNumberService;
+ use App\Services\CertificatePdfService;
+@@ -171,18 +172,13 @@ public function test_attendance_exemption_overrides_attendance_threshold(): void
+     // 5. Assessment passing score verification
+     public function test_assessment_passing_score_verification(): void
+     {
+-        [$regPart] = $this->createAttendee([
++        [$regPart, $session] = $this->createAttendee([
+             'has_assessment' => true,
+             'passing_score' => 70.00,
+             'attendance_status' => AttendanceStatus::Present,
+         ]);
+ 
+-        $record = CertificateEligibilityService::syncCompletionRecord($regPart);
+-        $record->update([
+-            'assessment_score' => 85.00,
+-            'assessment_passed' => true,
+-            'status' => TrainingCompletionStatus::Completed,
+-        ]);
++        $this->recordIndependentlyApprovedScore($regPart, $session, '85.00');
+ 
+         $eval = CertificateEligibilityService::evaluate($regPart->fresh());
+         $this->assertTrue($eval['criteria']['assessment']['passed']);
+@@ -192,14 +188,13 @@ public function test_assessment_passing_score_verification(): void
+     // 6. Assessment failing score blocks issuance
+     public function test_assessment_failing_score_blocks_issuance(): void
+     {
+-        [$regPart] = $this->createAttendee([
++        [$regPart, $session] = $this->createAttendee([
+             'has_assessment' => true,
+             'passing_score' => 70.00,
+             'attendance_status' => AttendanceStatus::Present,
+         ]);
+ 
+-        $record = CertificateEligibilityService::syncCompletionRecord($regPart);
+-        $record->update(['assessment_score' => 50.00, 'assessment_passed' => false]);
++        $this->recordIndependentlyApprovedScore($regPart, $session, '50.00');
+ 
+         $eval = CertificateEligibilityService::evaluate($regPart->fresh());
+         $this->assertFalse($eval['criteria']['assessment']['passed']);
+@@ -210,6 +205,15 @@ public function test_assessment_failing_score_blocks_issuance(): void
+         CertificateEligibilityService::issueCertificate($regPart->fresh(), $staff);
+     }
+ 
++    private function recordIndependentlyApprovedScore(RegistrationParticipant $attendee, TrainingSession $session, string $score): void
++    {
++        $entrant = $this->staff();
++        $session->update(['attendance_locked_at' => now(), 'attendance_locked_by' => $entrant->id]);
++        AssessmentService::saveDraftScore($attendee, $score, $entrant, 0);
++        AssessmentService::submitForApproval($attendee, $entrant, 1);
++        AssessmentService::approveAssessment($attendee, $this->staff(), 2);
++    }
++
+     // 7. Financial clearance requirement for certification
+     public function test_financial_clearance_requirement_for_certification(): void
+     {
+@@ -589,7 +593,7 @@ public function test_missing_threshold_and_legacy_flag_alone_cannot_establish_el
+ 
+         $training->update(['passing_score' => 75]);
+         $record->update(['assessment_score' => null]);
+-        $this->assertStringContainsString('recorded assessment score', implode(' ', CertificateEligibilityService::evaluate($attendee->fresh())['reasons']));
++        $this->assertStringContainsString('independently approved passing assessment', implode(' ', CertificateEligibilityService::evaluate($attendee->fresh())['reasons']));
+     }
+ 
+     public function test_partial_certificate_write_rolls_back_issuance_and_removes_staged_file(): void
+diff --git a/tests/Feature/CertificateVersionCandidateTest.php b/tests/Feature/CertificateVersionCandidateTest.php
+new file mode 100644
+index 0000000..95b97be
+--- /dev/null
++++ b/tests/Feature/CertificateVersionCandidateTest.php
+@@ -0,0 +1,104 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Enums\AttendanceStatus;
++use App\Enums\CertificateStatus;
++use App\Enums\StaffRole;
++use App\Exceptions\BookingException;
++use App\Models\AttendanceRecord;
++use App\Models\AuditLog;
++use App\Models\Certificate;
++use App\Models\Participant;
++use App\Models\Registration;
++use App\Models\Training;
++use App\Models\TrainingSession;
++use App\Services\CertificateEligibilityService;
++use App\Services\CertificateVersionService;
++use Illuminate\Auth\Access\AuthorizationException;
++use Illuminate\Foundation\Testing\RefreshDatabase;
++use Illuminate\Support\Facades\Storage;
++use Illuminate\Support\Str;
++use Tests\TestCase;
++
++class CertificateVersionCandidateTest extends TestCase
++{
++    use RefreshDatabase;
++
++    public function test_reissue_is_idempotent_and_preserves_the_original_file_and_verification(): void
++    {
++        [$original, $admin] = $this->certificate();
++        $oldPdf = Storage::disk('local')->get($original->file_path);
++        $requestId = (string) Str::uuid();
++
++        $successor = CertificateVersionService::reissue($original, $admin, 'Correct the recipient spelling', $requestId);
++        $this->assertSame($successor->id, CertificateVersionService::reissue($original, $admin, 'Correct the recipient spelling', $requestId)->id);
++        $this->assertSame(2, $successor->version);
++        $this->assertTrue($successor->is_current);
++        $this->assertNotSame($original->verification_token, $successor->verification_token);
++        $this->assertNotSame($original->file_path, $successor->file_path);
++        $this->assertSame($oldPdf, Storage::disk('local')->get($original->file_path));
++        $this->assertSame(CertificateStatus::Superseded, $original->fresh()->status);
++        $this->assertSame($successor->id, $original->fresh()->superseded_by_certificate_id);
++        $this->assertSame($original->id, $successor->previous_certificate_id);
++        $this->assertSame($successor->id, $original->registrationParticipant->certificate->id);
++        $this->assertSame(1, AuditLog::where('event', 'certificate.reissued')->count());
++        $this->get(route('certificates.verify', $original->verification_token))->assertOk()->assertSee('Certificate superseded')->assertDontSee('Correct the recipient spelling');
++        $this->get(route('certificates.verify', $successor->verification_token))->assertOk()->assertSee('Valid certificate');
++
++        $this->expectException(BookingException::class);
++        CertificateVersionService::reissue($original, $admin, 'A stale second request', (string) Str::uuid());
++    }
++
++    public function test_unauthorized_finance_actor_cannot_replace_the_certificate(): void
++    {
++        [$original] = $this->certificate();
++        $this->expectException(AuthorizationException::class);
++        CertificateVersionService::reissue($original, $this->staff(StaffRole::FinanceStaff), 'Correction made by an unauthorized actor', (string) Str::uuid());
++    }
++
++    public function test_failed_reissue_leaves_the_original_current_and_intact(): void
++    {
++        [$original, $admin] = $this->certificate();
++        $disk = Storage::disk('local');
++        $bytes = $disk->get($original->file_path);
++        $brokenDisk = \Mockery::mock($disk);
++        $brokenDisk->shouldReceive('put')->once()->andReturn(false);
++        Storage::shouldReceive('disk')->with('local')->andReturn($brokenDisk);
++
++        try {
++            CertificateVersionService::reissue($original, $admin, 'Correct a fictional recipient name', (string) Str::uuid());
++            $this->fail('Expected a storage error.');
++        } catch (BookingException $exception) {
++            $this->assertStringContainsString('could not be written', $exception->getMessage());
++        }
++
++        $this->assertTrue($original->fresh()->is_current);
++        $this->assertSame(CertificateStatus::Valid, $original->fresh()->status);
++        $this->assertSame(1, Certificate::where('registration_participant_id', $original->registration_participant_id)->count());
++        $this->assertSame($bytes, $disk->get($original->file_path));
++        $this->assertSame(0, AuditLog::where('event', 'certificate.reissued')->count());
++    }
++
++    private function certificate(): array
++    {
++        Storage::fake('local');
++        $admin = $this->staff();
++        $training = Training::factory()->create(['has_assessment' => false]);
++        $session = TrainingSession::factory()->for($training)->create([
++            'status' => 'completed', 'starts_at' => now()->subDays(2), 'ends_at' => now()->subDay(),
++            'registration_deadline' => now()->subDays(3), 'evaluation_required' => false,
++        ]);
++        $booking = Registration::factory()->for($session, 'session')->create(['status' => 'confirmed']);
++        $attendee = $booking->registrationParticipants()->create([
++            'participant_id' => Participant::factory()->create()->id, 'fee_cents' => 0,
++        ]);
++        AttendanceRecord::create([
++            'training_session_id' => $session->id, 'registration_participant_id' => $attendee->id,
++            'recorded_by' => $admin->id, 'status' => AttendanceStatus::Present,
++            'check_in_method' => 'manual', 'recorded_at' => now()->subDay(),
++        ]);
++
++        return [CertificateEligibilityService::issueCertificate($attendee, $admin), $admin];
++    }
++}
+diff --git a/tests/Feature/F1AssessmentConcurrencyTest.php b/tests/Feature/F1AssessmentConcurrencyTest.php
+new file mode 100644
+index 0000000..c4144b9
+--- /dev/null
++++ b/tests/Feature/F1AssessmentConcurrencyTest.php
+@@ -0,0 +1,156 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Enums\AssessmentStatus;
++use App\Enums\AttendanceStatus;
++use App\Models\AttendanceRecord;
++use App\Models\AuditLog;
++use App\Models\Participant;
++use App\Models\Registration;
++use App\Models\RegistrationParticipant;
++use App\Models\Training;
++use App\Models\TrainingCompletionRecord;
++use App\Models\TrainingSession;
++use App\Services\AssessmentService;
++use Illuminate\Foundation\Testing\DatabaseTransactions;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Str;
++use Symfony\Component\Process\Process;
++use Tests\TestCase;
++
++class F1AssessmentConcurrencyTest extends TestCase
++{
++    use DatabaseTransactions;
++
++    public function test_simultaneous_independent_reviewers_produce_one_approval_and_one_stale_refusal(): void
++    {
++        $entry = $this->staff();
++        $reviewers = [$this->staff(), $this->staff()];
++        $training = Training::factory()->create(['has_assessment' => true, 'passing_score' => 75, 'min_attendance_percentage' => 80]);
++        $session = TrainingSession::factory()->for($training)->create(['status' => 'completed', 'starts_at' => now()->subDays(3), 'ends_at' => now()->subDay(), 'registration_deadline' => now()->subDays(4), 'evaluation_required' => false]);
++        $registration = Registration::factory()->for($session, 'session')->create(['status' => 'confirmed']);
++        $participant = Participant::factory()->create();
++        $attendee = RegistrationParticipant::create(['registration_id' => $registration->id, 'participant_id' => $participant->id, 'fee_cents' => 0]);
++        AttendanceRecord::create(['training_session_id' => $session->id, 'registration_participant_id' => $attendee->id, 'recorded_by' => $entry->id, 'status' => AttendanceStatus::Present, 'check_in_method' => 'manual', 'recorded_at' => now()]);
++        AssessmentService::saveDraftScore($attendee, '88.00', $entry, 0);
++        $record = AssessmentService::submitForApproval($attendee, $entry, 1);
++        $directory = storage_path('framework/testing/f1-review-'.Str::uuid());
++        mkdir($directory, 0700, true);
++        $script = <<<'WORKER'
++<?php
++require getenv('F1_UAT_ROOT').'/vendor/autoload.php';
++$app = require getenv('F1_UAT_ROOT').'/bootstrap/app.php';
++$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
++if (! app()->environment('testing') || config('database.connections.mysql.database') !== 'company_training_combined_testing' || config('database.connections.mysql.unix_socket') !== '/portal/run/mysql.sock') { exit(2); }
++Illuminate\Support\Facades\Http::preventStrayRequests();
++Illuminate\Support\Facades\Mail::fake();
++$participant = App\Models\RegistrationParticipant::findOrFail((int) $argv[1]);
++$actor = App\Models\User::findOrFail((int) $argv[2]);
++$revision = (int) $participant->completionRecord->assessment_revision;
++file_put_contents($argv[3].'/ready-'.$argv[4], 'ready');
++$deadline = microtime(true) + 10;
++while (! is_file($argv[3].'/go')) { if (microtime(true) > $deadline) { exit(3); } usleep(1000); }
++try { App\Services\AssessmentService::approveAssessment($participant, $actor, $revision); echo 'APPLIED'; }
++catch (App\Exceptions\BookingException $exception) {
++    if (! str_contains($exception->getMessage(), 'changed since')) { fwrite(STDERR, $exception->getMessage()); exit(4); }
++    echo 'REJECTED_STALE';
++}
++WORKER;
++        file_put_contents($directory.'/worker.php', $script);
++        $connection = config('database.connections.mysql');
++        $phpBinary = is_executable(base_path('bin/php')) ? base_path('bin/php') : PHP_BINARY;
++        $environment = [
++            'APP_ENV' => 'testing',
++            'F1_UAT_ROOT' => base_path(),
++            'DB_CONNECTION' => 'mysql',
++            'DB_DATABASE' => 'company_training_combined_testing',
++            'DB_HOST' => $connection['host'],
++            'DB_PORT' => (string) $connection['port'],
++            'DB_USERNAME' => $connection['username'],
++            'DB_PASSWORD' => $connection['password'],
++            'MAIL_MAILER' => 'array',
++            'LARAVEL_STORAGE_PATH' => storage_path(),
++            'PHP_INI_SCAN_DIR' => getenv('PHP_INI_SCAN_DIR') ?: '::'.base_path('.runtime/php.d'),
++            'PATH' => getenv('PATH') ?: '/usr/local/bin:/usr/bin:/bin',
++            'UAT_JAIL_ACTIVE' => '1',
++            'UAT_JAIL_APP_ROOT' => '/uat/app',
++            'UAT_JAIL_RUNTIME' => '/uat/runtime',
++        ];
++        $processes = [];
++        DB::commit();
++        try {
++            foreach ($reviewers as $index => $reviewer) {
++                $code = sprintf(
++                    'Illuminate\Support\Facades\Http::preventStrayRequests(); Illuminate\Support\Facades\Mail::fake(); $participant = App\Models\RegistrationParticipant::findOrFail(%d); $actor = App\Models\User::findOrFail(%d); $revision = (int) $participant->completionRecord->assessment_revision; file_put_contents("%s/ready-%d", "ready"); $deadline = microtime(true) + 10; while (! is_file("%s/go")) { if (microtime(true) > $deadline) { exit(3); } usleep(1000); } try { App\Services\AssessmentService::approveAssessment($participant, $actor, $revision); echo "APPLIED"; } catch (App\Exceptions\BookingException $exception) { if (! str_contains($exception->getMessage(), "changed since")) { fwrite(STDERR, $exception->getMessage()); exit(4); } echo "REJECTED_STALE"; }',
++                    $attendee->id,
++                    $reviewer->id,
++                    $directory,
++                    $index,
++                    $directory
++                );
++                $process = new Process([$phpBinary, base_path('artisan'), 'tinker', '--execute', $code], base_path(), $environment);
++                $process->setTimeout(15);
++                $process->start();
++                $processes[] = $process;
++            }
++            $deadline = microtime(true) + 10;
++            while (! is_file($directory.'/ready-0') || ! is_file($directory.'/ready-1')) {
++                if (microtime(true) > $deadline) {
++                    $errors = [];
++                    foreach ($processes as $i => $p) {
++                        $errors[] = "Process $i exit=".$p->getExitCode().' out='.$p->getOutput().' err='.$p->getErrorOutput();
++                    }
++                    $this->fail("Independent reviewers did not both reach the reviewed-revision barrier:\n".implode("\n", $errors));
++                }
++                usleep(1000);
++            }
++            file_put_contents($directory.'/go', 'go');
++            foreach ($processes as $process) {
++                $process->wait();
++                $this->assertSame(0, $process->getExitCode(), $process->getErrorOutput());
++            }
++            $results = array_map(fn (Process $process): string => trim($process->getOutput()), $processes);
++            sort($results);
++
++            $this->assertSame(['APPLIED', 'REJECTED_STALE'], $results);
++            $record->refresh();
++            $this->assertSame(AssessmentStatus::Approved, $record->assessment_status);
++            $this->assertSame(3, $record->assessment_revision);
++            $this->assertSame(1, $record->assessment_attempt);
++            $this->assertTrue($record->assessment_passed);
++            $this->assertContains($record->assessment_approved_by, array_map(fn ($user): int => $user->id, $reviewers));
++            $this->assertNotSame($entry->id, $record->assessment_approved_by);
++            $this->assertSame(1, AuditLog::where('subject_type', TrainingCompletionRecord::class)->where('subject_id', $record->id)->where('event', 'assessment.approved')->count());
++        } finally {
++            foreach ($processes as $process) {
++                if ($process->isRunning()) {
++                    $process->stop();
++                }
++            }
++            AuditLog::where('subject_type', TrainingCompletionRecord::class)->where('subject_id', $record->id)->delete();
++            $record->delete();
++            AttendanceRecord::where('registration_participant_id', $attendee->id)->delete();
++            $attendee->delete();
++            $registration->delete();
++            $category = $training->category;
++            $venue = $session->venue;
++            $session->forceDelete();
++            $training->forceDelete();
++            $venue?->forceDelete();
++            $category?->forceDelete();
++            $participant->delete();
++            $participant->user?->delete();
++            $registration->user?->delete();
++            $entry->delete();
++            foreach ($reviewers as $reviewer) {
++                $reviewer->delete();
++            }
++            foreach (glob($directory.'/*') as $file) {
++                unlink($file);
++            }
++            rmdir($directory);
++            DB::beginTransaction();
++        }
++    }
++}
+diff --git a/tests/Feature/F1AssessmentIntegrationTest.php b/tests/Feature/F1AssessmentIntegrationTest.php
+new file mode 100644
+index 0000000..83c20dd
+--- /dev/null
++++ b/tests/Feature/F1AssessmentIntegrationTest.php
+@@ -0,0 +1,428 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Enums\AssessmentStatus;
++use App\Enums\AttendanceStatus;
++use App\Enums\StaffRole;
++use App\Enums\TrainingCompletionStatus;
++use App\Exceptions\BookingException;
++use App\Filament\Pages\ManageTrainingCompletions;
++use App\Filament\Resources\Trainings\Pages\EditTraining;
++use App\Models\AttendanceRecord;
++use App\Models\AuditLog;
++use App\Models\Certificate;
++use App\Models\Participant;
++use App\Models\Registration;
++use App\Models\RegistrationParticipant;
++use App\Models\Training;
++use App\Models\TrainingCompletionRecord;
++use App\Models\TrainingSession;
++use App\Services\AssessmentService;
++use App\Services\CertificateEligibilityService;
++use Illuminate\Auth\Access\AuthorizationException;
++use Illuminate\Foundation\Testing\DatabaseTransactions;
++use Illuminate\Support\Facades\Storage;
++use Livewire\Livewire;
++use PHPUnit\Framework\Attributes\DataProvider;
++use PHPUnit\Framework\Attributes\TestWith;
++use Tests\TestCase;
++
++class F1AssessmentIntegrationTest extends TestCase
++{
++    use DatabaseTransactions;
++
++    public static function invalidScores(): array
++    {
++        return ['negative' => ['-0.01'], 'too high' => ['100.01'], 'precision' => ['75.001'], 'exponent' => ['1e2'], 'trailing dot' => ['75.'], 'boolean' => [true], 'null' => [null], 'empty' => [''], 'text' => ['score'], 'array' => [[]]];
++    }
++
++    #[DataProvider('invalidScores')]
++    public function test_invalid_score_cannot_create_a_draft_or_audit(mixed $score): void
++    {
++        $actor = $this->staff();
++        $part = $this->attendee();
++        $before = AuditLog::count();
++        try {
++            AssessmentService::saveDraftScore($part, $score, $actor, 0);
++            $this->fail('Invalid percentage accepted.');
++        } catch (BookingException $exception) {
++            $this->assertNotEmpty($exception->getMessage());
++        }
++        $this->assertNull($part->fresh()->completionRecord);
++        $this->assertSame($before, AuditLog::count());
++    }
++
++    #[TestWith(['0.00', false])]
++    #[TestWith(['74.99', false])]
++    #[TestWith(['75.00', true])]
++    #[TestWith(['100.00', true])]
++    public function test_approved_score_respects_exact_threshold(string $score, bool $passed): void
++    {
++        $entry = $this->staff(StaffRole::TrainingAdministrator);
++        $reviewer = $this->staff();
++        $part = $this->attendee();
++        AssessmentService::saveDraftScore($part, $score, $entry, 0);
++        AssessmentService::submitForApproval($part, $entry, 1);
++        $this->assertFalse(CertificateEligibilityService::evaluate($part->fresh())['is_eligible']);
++        $record = AssessmentService::approveAssessment($part, $reviewer, 2);
++        $this->assertSame(AssessmentStatus::Approved, $record->assessment_status);
++        $this->assertSame($passed, $record->assessment_passed);
++        $this->assertSame($score, $record->assessment_score);
++        $this->assertSame($passed, CertificateEligibilityService::evaluate($part->fresh())['is_eligible']);
++        $this->assertSame($entry->id, $record->assessment_entered_by);
++        $this->assertSame($reviewer->id, $record->assessment_approved_by);
++        $this->assertSame(1, $record->assessment_attempt);
++        $this->assertSame($passed ? TrainingCompletionStatus::Completed : TrainingCompletionStatus::FailedAssessment, $record->status);
++    }
++
++    #[TestWith([null])]
++    #[TestWith(['-0.01'])]
++    #[TestWith(['100.01'])]
++    public function test_invalid_threshold_blocks_approval_entry_and_eligibility(?string $threshold): void
++    {
++        $entry = $this->staff();
++        $reviewer = $this->staff();
++        $part = $this->attendee();
++        AssessmentService::saveDraftScore($part, '99.00', $entry, 0);
++        AssessmentService::submitForApproval($part, $entry, 1);
++        $part->registration->session->training->update(['passing_score' => $threshold]);
++        $this->assertFalse(CertificateEligibilityService::evaluate($part->fresh())['is_eligible']);
++        $before = $part->fresh()->completionRecord->getRawOriginal();
++        try {
++            AssessmentService::approveAssessment($part, $reviewer, 2);
++            $this->fail('Unconfigured threshold approved.');
++        } catch (BookingException) {
++            $this->assertSame($before, $part->fresh()->completionRecord->getRawOriginal());
++        }
++        $other = $this->attendee($threshold);
++        $this->expectException(BookingException::class);
++        AssessmentService::saveDraftScore($other, '99.00', $entry, 0);
++    }
++
++    #[TestWith(['approve'])]
++    #[TestWith(['reject'])]
++    public function test_score_entrant_cannot_review_own_submission(string $action): void
++    {
++        $actor = $this->staff();
++        $part = $this->attendee();
++        AssessmentService::saveDraftScore($part, '90.00', $actor, 0);
++        $record = AssessmentService::submitForApproval($part, $actor, 1);
++        $before = $record->getRawOriginal();
++        $audits = AuditLog::count();
++        try {
++            if ($action === 'approve') {
++                AssessmentService::approveAssessment($part, $actor, 2);
++            } else {
++                AssessmentService::rejectAssessment($part, $actor, 'Return for checking', 2);
++            }
++            $this->fail('Self-review accepted.');
++        } catch (BookingException) {
++            $this->assertSame($before, $record->fresh()->getRawOriginal());
++            $this->assertSame($audits, AuditLog::count());
++        }
++    }
++
++    public function test_reject_correction_and_resubmission_keep_one_original_attempt(): void
++    {
++        $entry = $this->staff();
++        $reviewer = $this->staff();
++        $part = $this->attendee();
++        AssessmentService::saveDraftScore($part, '65.00', $entry, 0);
++        AssessmentService::submitForApproval($part, $entry, 1);
++        $record = AssessmentService::rejectAssessment($part, $reviewer, 'Please check the marking sheet', 2);
++        $this->assertSame(AssessmentStatus::Rejected, $record->assessment_status);
++        AssessmentService::saveDraftScore($part, '85.00', $entry, 3);
++        AssessmentService::submitForApproval($part, $entry, 4);
++        $record = AssessmentService::approveAssessment($part, $reviewer, 5);
++        $this->assertTrue($record->assessment_passed);
++        $this->assertSame(1, $record->assessment_attempt);
++        $this->assertDatabaseHas('audit_logs', ['subject_id' => $record->id, 'event' => 'assessment.rejected', 'user_id' => $reviewer->id]);
++    }
++
++    public function test_amendment_preserves_old_values_and_requires_independent_reapproval(): void
++    {
++        $entry = $this->staff();
++        $reviewer = $this->staff();
++        $part = $this->attendee();
++        AssessmentService::saveDraftScore($part, '85.00', $entry, 0);
++        AssessmentService::submitForApproval($part, $entry, 1);
++        AssessmentService::approveAssessment($part, $reviewer, 2);
++        $record = AssessmentService::amendApprovedScore($part, '88.50', $reviewer, 'Transcription corrected from original paper', 3);
++        $this->assertSame(AssessmentStatus::Submitted, $record->assessment_status);
++        $this->assertFalse($record->assessment_passed);
++        $this->assertNull($record->assessment_approved_by);
++        $this->assertFalse(CertificateEligibilityService::evaluate($part->fresh())['is_eligible']);
++        $audit = AuditLog::where('event', 'assessment.amended')->where('subject_id', $record->id)->sole();
++        $this->assertStringContainsString('85.00', json_encode($audit->metadata));
++        $this->assertStringContainsString('88.50', json_encode($audit->metadata));
++        $this->assertStringContainsString('Transcription corrected', json_encode($audit->metadata));
++        try {
++            AssessmentService::approveAssessment($part, $reviewer, 4);
++            $this->fail('Amender approved their correction.');
++        } catch (BookingException) {
++            $this->assertSame(4, $record->fresh()->assessment_revision);
++        }
++        $this->assertTrue(AssessmentService::approveAssessment($part, $entry, 4)->assessment_passed);
++    }
++
++    #[TestWith([''])]
++    #[TestWith(['bad'])]
++    #[TestWith(['     '])]
++    public function test_amendment_requires_meaningful_reason(string $reason): void
++    {
++        $entry = $this->staff();
++        $reviewer = $this->staff();
++        $part = $this->attendee();
++        AssessmentService::saveDraftScore($part, '85.00', $entry, 0);
++        AssessmentService::submitForApproval($part, $entry, 1);
++        $record = AssessmentService::approveAssessment($part, $reviewer, 2);
++        $before = $record->getRawOriginal();
++        try {
++            AssessmentService::amendApprovedScore($part, '86.00', $entry, $reason, 3);
++            $this->fail('Amendment accepted without reason.');
++        } catch (BookingException) {
++            $this->assertSame($before, $record->fresh()->getRawOriginal());
++        }
++    }
++
++    #[TestWith(['registration_staff'])]
++    #[TestWith(['finance_staff'])]
++    #[TestWith(['participant'])]
++    public function test_unauthorized_roles_cannot_enter_scores(string $role): void
++    {
++        $actor = $this->staff(StaffRole::from($role));
++        $part = $this->attendee();
++        try {
++            AssessmentService::saveDraftScore($part, '85.00', $actor, 0);
++            $this->fail('Unauthorized role entered a score.');
++        } catch (AuthorizationException) {
++            $this->assertNull($part->fresh()->completionRecord);
++        }
++        $this->assertNull($part->fresh()->completionRecord);
++    }
++
++    public function test_registration_staff_forged_assessment_action_is_forbidden(): void
++    {
++        $part = $this->attendee();
++        Livewire::actingAs($this->staff(StaffRole::RegistrationStaff))->test(ManageTrainingCompletions::class)
++            ->set('sessionId', $part->registration->training_session_id)
++            ->call('mountAction', 'draftAssessment', ['registration_participant_id' => $part->id])
++            ->assertForbidden();
++        $this->assertNull($part->fresh()->completionRecord);
++    }
++
++    public function test_anonymous_completion_access_redirects_to_login(): void
++    {
++        $this->get('/admin/completions')->assertRedirect('/admin/login');
++    }
++
++    #[TestWith(['open'])]
++    #[TestWith(['future'])]
++    #[TestWith(['partial'])]
++    #[TestWith(['missing'])]
++    public function test_approval_requires_finalized_qualifying_attendance(string $condition): void
++    {
++        $entry = $this->staff();
++        $reviewer = $this->staff();
++        $part = $this->attendee();
++        if ($condition === 'open') {
++            $part->registration->session->update(['status' => 'closed', 'attendance_locked_at' => null]);
++        } elseif ($condition === 'future') {
++            $part->registration->session->update(['ends_at' => now()->addDay()]);
++        } elseif ($condition === 'partial') {
++            $part->attendance->update(['status' => AttendanceStatus::Partial]);
++        } else {
++            $part->attendance()->delete();
++        }
++        AssessmentService::saveDraftScore($part, '85.00', $entry, 0);
++        $record = AssessmentService::submitForApproval($part, $entry, 1);
++        try {
++            AssessmentService::approveAssessment($part, $reviewer, 2);
++            $this->fail('Attendance gate bypassed.');
++        } catch (BookingException) {
++            $this->assertSame(AssessmentStatus::Submitted, $record->fresh()->assessment_status);
++            $this->assertFalse(CertificateEligibilityService::evaluate($part->fresh())['is_eligible']);
++        }
++    }
++
++    public function test_stale_approval_cannot_approve_corrected_submission(): void
++    {
++        $entry = $this->staff();
++        $reviewer = $this->staff();
++        $part = $this->attendee();
++        AssessmentService::saveDraftScore($part, '85.00', $entry, 0);
++        AssessmentService::submitForApproval($part, $entry, 1);
++        AssessmentService::rejectAssessment($part, $reviewer, 'Recheck original score', 2);
++        AssessmentService::saveDraftScore($part, '74.99', $entry, 3);
++        $record = AssessmentService::submitForApproval($part, $entry, 4);
++        try {
++            AssessmentService::approveAssessment($part, $reviewer, 2);
++            $this->fail('Stale revision accepted.');
++        } catch (BookingException) {
++            $this->assertSame(5, $record->fresh()->assessment_revision);
++            $this->assertFalse($record->fresh()->assessment_passed);
++            $this->assertSame(AssessmentStatus::Submitted, $record->fresh()->assessment_status);
++        }
++    }
++
++    public function test_unapproved_boolean_and_exemption_cannot_bypass_assessment(): void
++    {
++        $part = $this->attendee();
++        $record = TrainingCompletionRecord::create(['training_session_id' => $part->registration->training_session_id,
++            'registration_participant_id' => $part->id, 'status' => TrainingCompletionStatus::Exempted,
++            'assessment_score' => '100.00', 'assessment_passed' => true]);
++        $this->assertFalse(CertificateEligibilityService::evaluate($part->fresh())['is_eligible']);
++        $record->update(['assessment_status' => AssessmentStatus::Approved, 'assessment_approved_by' => $this->staff()->id, 'assessment_approved_at' => now()]);
++        $this->assertFalse(CertificateEligibilityService::evaluate($part->fresh())['criteria']['assessment']['passed']);
++    }
++
++    public function test_first_certificate_is_private_verifiable_and_cannot_be_reissued_or_amended(): void
++    {
++        Storage::fake('local');
++        $entry = $this->staff();
++        $reviewer = $this->staff();
++        $part = $this->attendee();
++        AssessmentService::saveDraftScore($part, '88.50', $entry, 0);
++        AssessmentService::submitForApproval($part, $entry, 1);
++        AssessmentService::approveAssessment($part, $reviewer, 2);
++        $certificate = CertificateEligibilityService::issueCertificate($part->fresh(), $reviewer)->fresh();
++        $this->assertNotEmpty($certificate->number);
++        Storage::disk('local')->assertExists($certificate->file_path);
++        $hash = hash('sha256', Storage::disk('local')->get($certificate->file_path));
++        $this->get(route('certificates.verify', $certificate->verification_token))->assertOk()->assertSee('Valid certificate')
++            ->assertDontSee('88.50')->assertDontSee($part->participant->id_number)->assertDontSee($part->participant->phone);
++        $this->get(route('certificates.download', $certificate->number))->assertNotFound();
++        try {
++            CertificateEligibilityService::issueCertificate($part->fresh(), $reviewer, ['allow_reissue' => true]);
++            $this->fail('Reissue activated.');
++        } catch (BookingException $exception) {
++            $this->assertStringContainsString('versioning', $exception->getMessage());
++        }
++        try {
++            AssessmentService::amendApprovedScore($part, '90.00', $entry, 'Correction after certificate issued', 3);
++            $this->fail('Issued assessment silently amended.');
++        } catch (BookingException) {
++            $this->assertSame('88.50', $part->fresh()->completionRecord->assessment_score);
++        }
++        $this->assertSame($hash, hash('sha256', Storage::disk('local')->get($certificate->file_path)));
++        $this->assertSame(1, Certificate::where('registration_participant_id', $part->id)->count());
++    }
++
++    public function test_non_assessed_course_issues_without_assessment(): void
++    {
++        Storage::fake('local');
++        $actor = $this->staff();
++        $part = $this->attendee(null, false);
++        $record = CertificateEligibilityService::syncCompletionRecord($part, $actor);
++        $certificate = CertificateEligibilityService::issueCertificate($part->fresh(), $actor);
++        $this->assertTrue($record->is_eligible_for_certificate);
++        $this->assertNull($record->assessment_score);
++        $this->assertModelExists($certificate);
++    }
++
++    public function test_programme_editor_requires_explicit_threshold_without_changing_existing_value(): void
++    {
++        $actor = $this->staff();
++        $training = $this->attendee()->registration->session->training;
++        Livewire::actingAs($actor)->test(EditTraining::class, ['record' => $training->getRouteKey()])
++            ->fillForm(['has_assessment' => true, 'passing_score' => null])->call('save')
++            ->assertHasFormErrors(['passing_score' => 'required']);
++        $this->assertSame('75.00', $training->fresh()->passing_score);
++    }
++
++    public function test_real_filament_actions_save_submit_and_independently_approve(): void
++    {
++        $entry = $this->staff(StaffRole::TrainingAdministrator);
++        $reviewer = $this->staff();
++        $part = $this->attendee();
++        $arguments = ['registration_participant_id' => $part->id];
++
++        Livewire::actingAs($entry)->test(ManageTrainingCompletions::class)
++            ->set('sessionId', $part->registration->training_session_id)
++            ->callAction('draftAssessment', data: ['score' => '82.50'], arguments: $arguments)
++            ->assertHasNoFormErrors()
++            ->callAction('submitAssessment', arguments: $arguments);
++
++        $this->assertSame(AssessmentStatus::Submitted, $part->fresh()->completionRecord->assessment_status);
++        Livewire::actingAs($reviewer)->test(ManageTrainingCompletions::class)
++            ->set('sessionId', $part->registration->training_session_id)
++            ->callAction('approveAssessment', arguments: $arguments);
++        $this->assertTrue($part->fresh()->completionRecord->assessment_passed);
++        $this->assertTrue(CertificateEligibilityService::evaluate($part->fresh())['is_eligible']);
++    }
++
++    public function test_real_filament_score_form_rejects_invalid_precision(): void
++    {
++        $part = $this->attendee();
++        $testable = Livewire::actingAs($this->staff())->test(ManageTrainingCompletions::class)
++            ->set('sessionId', $part->registration->training_session_id)
++            ->callAction('draftAssessment', data: ['score' => '80.999'], arguments: ['registration_participant_id' => $part->id])
++            ->assertHasFormErrors(['score' => 'regex']);
++        $this->assertContains(
++            'Enter a percentage from 0.00 to 100.00 with at most two decimal places.',
++            $testable->errors()->all()
++        );
++        $this->assertNull($part->fresh()->completionRecord);
++    }
++
++    public function test_filament_stale_modal_refuses_changed_submission(): void
++    {
++        $entry = $this->staff();
++        $reviewer = $this->staff();
++        $part = $this->attendee();
++        AssessmentService::saveDraftScore($part, '85.00', $entry, 0);
++        AssessmentService::submitForApproval($part, $entry, 1);
++        $page = Livewire::actingAs($reviewer)->test(ManageTrainingCompletions::class)
++            ->set('sessionId', $part->registration->training_session_id)
++            ->mountAction('approveAssessment', ['registration_participant_id' => $part->id]);
++        AssessmentService::rejectAssessment($part, $reviewer, 'Review original paper', 2);
++        AssessmentService::saveDraftScore($part, '74.99', $entry, 3);
++        AssessmentService::submitForApproval($part, $entry, 4);
++
++        $page->callMountedAction()->assertNotified('Assessment action refused');
++        $this->assertSame(AssessmentStatus::Submitted, $part->fresh()->completionRecord->assessment_status);
++        $this->assertSame(5, $part->fresh()->completionRecord->assessment_revision);
++    }
++
++    public function test_filament_self_approval_forgery_is_refused_without_audit_mutation(): void
++    {
++        $actor = $this->staff();
++        $part = $this->attendee();
++        AssessmentService::saveDraftScore($part, '85.00', $actor, 0);
++        AssessmentService::submitForApproval($part, $actor, 1);
++        $before = AuditLog::count();
++
++        Livewire::actingAs($actor)->test(ManageTrainingCompletions::class)
++            ->set('sessionId', $part->registration->training_session_id)
++            ->callAction('approveAssessment', arguments: ['registration_participant_id' => $part->id])
++            ->assertNotified('Assessment action refused');
++        $this->assertSame($before, AuditLog::count());
++        $this->assertFalse($part->fresh()->completionRecord->assessment_passed);
++    }
++
++    public function test_filament_rejects_participant_from_another_selected_session(): void
++    {
++        $part = $this->attendee();
++        $other = $this->attendee();
++        Livewire::actingAs($this->staff())->test(ManageTrainingCompletions::class)
++            ->set('sessionId', $other->registration->training_session_id)
++            ->call('mountAction', 'draftAssessment', ['registration_participant_id' => $part->id])
++            ->assertNotFound();
++        $this->assertNull($part->fresh()->completionRecord);
++    }
++
++    private function attendee(?string $passingScore = '75.00', bool $assessed = true): RegistrationParticipant
++    {
++        $training = Training::factory()->create(['has_assessment' => $assessed, 'passing_score' => $passingScore, 'min_attendance_percentage' => 80]);
++        $session = TrainingSession::factory()->for($training)->create(['status' => 'completed', 'starts_at' => now()->subDays(3),
++            'ends_at' => now()->subDay(), 'registration_deadline' => now()->subDays(4), 'evaluation_required' => false]);
++        $registration = Registration::factory()->for($session, 'session')->create(['status' => 'confirmed']);
++        $participant = Participant::factory()->create(['email' => 'f1-'.fake()->uuid().'@example.test', 'phone' => '019-000-1234', 'id_number' => 'SYNTHETIC-F1-'.fake()->uuid()]);
++        $part = RegistrationParticipant::create(['registration_id' => $registration->id, 'participant_id' => $participant->id, 'fee_cents' => 0]);
++        AttendanceRecord::create(['training_session_id' => $session->id, 'registration_participant_id' => $part->id,
++            'recorded_by' => $registration->user_id, 'status' => AttendanceStatus::Present, 'check_in_method' => 'manual', 'recorded_at' => now()]);
++
++        return $part;
++    }
++}
+diff --git a/tests/Feature/F1AssessmentPolicyBoundaryTest.php b/tests/Feature/F1AssessmentPolicyBoundaryTest.php
+new file mode 100644
+index 0000000..1be0606
+--- /dev/null
++++ b/tests/Feature/F1AssessmentPolicyBoundaryTest.php
+@@ -0,0 +1,233 @@
++<?php
++
++namespace Tests\Feature;
++
++use App\Enums\AssessmentStatus;
++use App\Enums\AttendanceStatus;
++use App\Enums\TrainingCompletionStatus;
++use App\Exceptions\BookingException;
++use App\Models\AttendanceRecord;
++use App\Models\AuditLog;
++use App\Models\Participant;
++use App\Models\Registration;
++use App\Models\RegistrationParticipant;
++use App\Models\Training;
++use App\Models\TrainingSession;
++use App\Services\AssessmentService;
++use App\Services\CertificateEligibilityService;
++use Illuminate\Foundation\Testing\DatabaseTransactions;
++use PHPUnit\Framework\Attributes\TestWith;
++use Tests\TestCase;
++
++class F1AssessmentPolicyBoundaryTest extends TestCase
++{
++    use DatabaseTransactions;
++
++    #[TestWith(['awaiting_review'])]
++    #[TestWith(['not_completed'])]
++    public function test_assessment_approval_preserves_separate_manual_completion_review(string $status): void
++    {
++        $entry = $this->staff();
++        $reviewer = $this->staff();
++        $participant = $this->attendee();
++        AssessmentService::saveDraftScore($participant, '88.00', $entry, 0);
++        $record = AssessmentService::submitForApproval($participant, $entry, 1);
++        $record->update(['status' => $status, 'approved_by' => null, 'approved_at' => null]);
++
++        $record = AssessmentService::approveAssessment($participant, $reviewer, 2);
++
++        $this->assertSame(AssessmentStatus::Approved, $record->assessment_status);
++        $this->assertSame(TrainingCompletionStatus::from($status), $record->status);
++        $this->assertNull($record->approved_by);
++        $this->assertNull($record->approved_at);
++        $evaluation = CertificateEligibilityService::evaluate($participant->fresh());
++        $this->assertTrue($evaluation['assessment_passed']);
++        $this->assertFalse($evaluation['criteria']['completion']['passed']);
++        $this->assertFalse($evaluation['is_eligible']);
++    }
++
++    public function test_registration_and_payment_regression_block_certificate_despite_prior_assessment_approval(): void
++    {
++        $entry = $this->staff();
++        $reviewer = $this->staff();
++        $participant = $this->attendee();
++        AssessmentService::saveDraftScore($participant, '88.00', $entry, 0);
++        AssessmentService::submitForApproval($participant, $entry, 1);
++        $record = AssessmentService::approveAssessment($participant, $reviewer, 2);
++        $record->update(['financial_cleared' => false]);
++        $participant->registration->update(['status' => 'awaiting_payment', 'sponsorship' => 'self']);
++
++        $evaluation = CertificateEligibilityService::evaluate($participant->fresh());
++
++        $this->assertTrue($evaluation['assessment_passed']);
++        $this->assertFalse($evaluation['criteria']['registration']['passed']);
++        $this->assertFalse($evaluation['criteria']['financial']['passed']);
++        $this->assertFalse($evaluation['is_eligible']);
++        $this->expectException(BookingException::class);
++        CertificateEligibilityService::issueCertificate($participant->fresh(), $reviewer);
++    }
++
++    public function test_a_locked_completion_cannot_have_its_score_changed(): void
++    {
++        $actor = $this->staff();
++        $participant = $this->attendee();
++        $record = AssessmentService::saveDraftScore($participant, '88.00', $actor, 0);
++        $record->update(['is_locked' => true, 'locked_by' => $actor->id, 'locked_at' => now()]);
++        $record->refresh();
++        $before = $record->getRawOriginal();
++        $auditCount = AuditLog::count();
++
++        try {
++            AssessmentService::saveDraftScore($participant, '91.00', $actor, 1);
++            $this->fail('A locked score was changed.');
++        } catch (BookingException $exception) {
++            $this->assertStringContainsString('locked', $exception->getMessage());
++        }
++
++        $this->assertSame($before, $record->fresh()->getRawOriginal());
++        $this->assertSame($auditCount, AuditLog::count());
++    }
++
++    public function test_non_assessed_training_rejects_score_entry_without_creating_a_record(): void
++    {
++        $actor = $this->staff();
++        $participant = $this->attendee();
++        $participant->registration->session->training->update(['has_assessment' => false, 'passing_score' => null]);
++
++        try {
++            AssessmentService::saveDraftScore($participant, '88.00', $actor, 0);
++            $this->fail('A non-assessed programme accepted a score.');
++        } catch (BookingException $exception) {
++            $this->assertStringContainsString('does not require', $exception->getMessage());
++        }
++
++        $this->assertNull($participant->fresh()->completionRecord);
++        $this->assertTrue(CertificateEligibilityService::evaluate($participant->fresh())['assessment_passed']);
++    }
++
++    public function test_attempts_above_one_cannot_be_approved(): void
++    {
++        $entry = $this->staff();
++        $reviewer = $this->staff();
++        $participant = $this->attendee();
++        AssessmentService::saveDraftScore($participant, '88.00', $entry, 0);
++        $record = AssessmentService::submitForApproval($participant, $entry, 1);
++        $record->update(['assessment_attempt' => 2]);
++        $before = $record->getRawOriginal();
++
++        try {
++            AssessmentService::approveAssessment($participant, $reviewer, 2);
++            $this->fail('An unauthorized reassessment was approved.');
++        } catch (BookingException $exception) {
++            $this->assertStringContainsString('original attempt', $exception->getMessage());
++        }
++
++        $this->assertSame($before, $record->fresh()->getRawOriginal());
++        $this->assertFalse(CertificateEligibilityService::evaluate($participant->fresh())['is_eligible']);
++    }
++
++    public function test_approved_score_cannot_be_overwritten_as_a_draft(): void
++    {
++        $entry = $this->staff();
++        $reviewer = $this->staff();
++        $participant = $this->attendee();
++        AssessmentService::saveDraftScore($participant, '88.00', $entry, 0);
++        AssessmentService::submitForApproval($participant, $entry, 1);
++        $record = AssessmentService::approveAssessment($participant, $reviewer, 2);
++        $before = $record->getRawOriginal();
++        $auditCount = AuditLog::count();
++
++        try {
++            AssessmentService::saveDraftScore($participant, '99.00', $entry, 3);
++            $this->fail('An approved score was overwritten without an amendment.');
++        } catch (BookingException $exception) {
++            $this->assertStringContainsString('not permitted', $exception->getMessage());
++        }
++
++        $this->assertSame($before, $record->fresh()->getRawOriginal());
++        $this->assertSame($auditCount, AuditLog::count());
++    }
++
++    public function test_threshold_change_after_submission_requires_return_and_resubmission(): void
++    {
++        $entry = $this->staff();
++        $reviewer = $this->staff();
++        $participant = $this->attendee();
++        AssessmentService::saveDraftScore($participant, '88.00', $entry, 0);
++        $record = AssessmentService::submitForApproval($participant, $entry, 1);
++        $participant->registration->session->training->update(['passing_score' => 80]);
++
++        try {
++            AssessmentService::approveAssessment($participant, $reviewer, 2);
++            $this->fail('A reviewer approved against an outdated threshold.');
++        } catch (BookingException $exception) {
++            $this->assertStringContainsString('configuration changed', $exception->getMessage());
++        }
++
++        $this->assertSame(AssessmentStatus::Submitted, $record->fresh()->assessment_status);
++        $this->assertSame(2, $record->fresh()->assessment_revision);
++        $this->assertFalse(CertificateEligibilityService::evaluate($participant->fresh())['is_eligible']);
++        AssessmentService::rejectAssessment($participant, $reviewer, 'Course threshold changed; please reconfirm', 2);
++        AssessmentService::submitForApproval($participant, $entry, 3);
++        $this->assertTrue(AssessmentService::approveAssessment($participant, $reviewer, 4)->assessment_passed);
++    }
++
++    public function test_threshold_change_after_approval_blocks_certificate_until_separate_review(): void
++    {
++        $entry = $this->staff();
++        $reviewer = $this->staff();
++        $participant = $this->attendee();
++        AssessmentService::saveDraftScore($participant, '88.00', $entry, 0);
++        AssessmentService::submitForApproval($participant, $entry, 1);
++        AssessmentService::approveAssessment($participant, $reviewer, 2);
++        $participant->registration->session->training->update(['passing_score' => 90]);
++
++        $this->assertFalse(CertificateEligibilityService::evaluate($participant->fresh())['assessment_passed']);
++        $this->expectException(BookingException::class);
++        CertificateEligibilityService::issueCertificate($participant->fresh(), $reviewer);
++    }
++
++    #[TestWith(['entry', 'approve'])]
++    #[TestWith(['entry', 'reject'])]
++    #[TestWith(['submitter', 'approve'])]
++    #[TestWith(['submitter', 'reject'])]
++    public function test_a_different_submitter_does_not_allow_entrant_or_submitter_to_review(string $actorType, string $action): void
++    {
++        $entry = $this->staff();
++        $submitter = $this->staff();
++        $participant = $this->attendee();
++        AssessmentService::saveDraftScore($participant, '88.00', $entry, 0);
++        $record = AssessmentService::submitForApproval($participant, $submitter, 1);
++        $actor = $actorType === 'entry' ? $entry : $submitter;
++        $auditCount = AuditLog::count();
++
++        try {
++            if ($action === 'approve') {
++                AssessmentService::approveAssessment($participant, $actor, 2);
++            } else {
++                AssessmentService::rejectAssessment($participant, $actor, 'Independent marking check required', 2);
++            }
++            $this->fail('Independent review was bypassed through a different submitter.');
++        } catch (BookingException $exception) {
++            $this->assertStringContainsString('Two-person', $exception->getMessage());
++        }
++
++        $this->assertSame($entry->id, $record->fresh()->assessment_entered_by);
++        $this->assertSame($submitter->id, $record->fresh()->assessment_submitted_by);
++        $this->assertSame(AssessmentStatus::Submitted, $record->fresh()->assessment_status);
++        $this->assertSame(2, $record->fresh()->assessment_revision);
++        $this->assertSame($auditCount, AuditLog::count());
++    }
++
++    private function attendee(): RegistrationParticipant
++    {
++        $training = Training::factory()->create(['has_assessment' => true, 'passing_score' => 75, 'min_attendance_percentage' => 80]);
++        $session = TrainingSession::factory()->for($training)->create(['status' => 'completed', 'starts_at' => now()->subDays(3), 'ends_at' => now()->subDay(), 'registration_deadline' => now()->subDays(4), 'evaluation_required' => false]);
++        $registration = Registration::factory()->for($session, 'session')->create(['status' => 'confirmed']);
++        $participant = Participant::factory()->create();
++        $attendee = RegistrationParticipant::create(['registration_id' => $registration->id, 'participant_id' => $participant->id, 'fee_cents' => 0]);
++        AttendanceRecord::create(['training_session_id' => $session->id, 'registration_participant_id' => $attendee->id, 'recorded_by' => $registration->user_id, 'status' => AttendanceStatus::Present, 'check_in_method' => 'manual', 'recorded_at' => now()]);
++
++        return $attendee;
++    }
++}
+diff --git a/tests/Feature/PostAuditAdministrativeConcurrencyTest.php b/tests/Feature/PostAuditAdministrativeConcurrencyTest.php
+index 7b9d82b..8dd1869 100644
+--- a/tests/Feature/PostAuditAdministrativeConcurrencyTest.php
++++ b/tests/Feature/PostAuditAdministrativeConcurrencyTest.php
+@@ -43,7 +43,7 @@ public function test_mysql_serializes_concurrent_admin_decisions_using_the_state
+ require getenv('STAGE1_ROOT').'/vendor/autoload.php';
+ $app = require getenv('STAGE1_ROOT').'/bootstrap/app.php';
+ $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+-if (! app()->environment('testing') || config('database.connections.mysql.database') !== 'company_training_testing') { exit(2); }
++if (! app()->environment('testing') || config('database.connections.mysql.database') !== 'company_training_combined_testing') { exit(2); }
+ Illuminate\Support\Facades\Http::preventStrayRequests();
+ Illuminate\Support\Facades\Mail::fake();
+ $registration = App\Models\Registration::findOrFail((int) $argv[1]);
+@@ -56,7 +56,7 @@ public function test_mysql_serializes_concurrent_admin_decisions_using_the_state
+ WORKER;
+         file_put_contents($directory.'/worker.php', $script);
+         $connection = config('database.connections.mysql');
+-        $environment = ['APP_ENV' => 'testing', 'STAGE1_ROOT' => base_path(), 'DB_CONNECTION' => 'mysql', 'DB_DATABASE' => 'company_training_testing', 'DB_HOST' => $connection['host'], 'DB_PORT' => (string) $connection['port'], 'DB_USERNAME' => $connection['username'], 'DB_PASSWORD' => $connection['password'], 'MAIL_MAILER' => 'array', 'LARAVEL_STORAGE_PATH' => storage_path()];
++        $environment = ['APP_ENV' => 'testing', 'STAGE1_ROOT' => base_path(), 'DB_CONNECTION' => 'mysql', 'DB_DATABASE' => 'company_training_combined_testing', 'DB_HOST' => $connection['host'], 'DB_PORT' => (string) $connection['port'], 'DB_USERNAME' => $connection['username'], 'DB_PASSWORD' => $connection['password'], 'MAIL_MAILER' => 'array', 'LARAVEL_STORAGE_PATH' => storage_path()];
+         $processes = [];
+         DB::commit();
+         try {
+diff --git a/tests/Feature/RegistrationLifecycleAndConcurrencyTest.php b/tests/Feature/RegistrationLifecycleAndConcurrencyTest.php
+index 59bed64..c4eadeb 100644
+--- a/tests/Feature/RegistrationLifecycleAndConcurrencyTest.php
++++ b/tests/Feature/RegistrationLifecycleAndConcurrencyTest.php
+@@ -293,11 +293,11 @@ public function test_simultaneous_last_seat_registration_concurrency_with_mysql(
+         $script = <<<PHP
+ <?php
+ putenv('APP_ENV=testing');
+-putenv('DB_DATABASE=company_training_testing');
++putenv('DB_DATABASE=company_training_combined_testing');
+ \$_ENV['APP_ENV'] = 'testing';
+-\$_ENV['DB_DATABASE'] = 'company_training_testing';
++\$_ENV['DB_DATABASE'] = 'company_training_combined_testing';
+ \$_SERVER['APP_ENV'] = 'testing';
+-\$_SERVER['DB_DATABASE'] = 'company_training_testing';
++\$_SERVER['DB_DATABASE'] = 'company_training_combined_testing';
+ 
+ require '{$basePath}/vendor/autoload.php';
+ \$app = require '{$basePath}/bootstrap/app.php';
+@@ -329,7 +329,7 @@ public function test_simultaneous_last_seat_registration_concurrency_with_mysql(
+ 
+         try {
+             $phpBinary = (new PhpExecutableFinder)->find() ?: 'php';
+-            $env = ['APP_ENV' => 'testing', 'DB_DATABASE' => 'company_training_testing'];
++            $env = ['APP_ENV' => 'testing', 'DB_DATABASE' => 'company_training_combined_testing'];
+             $proc1 = new Process([$phpBinary, $scriptPath, '1'], null, $env);
+             $proc2 = new Process([$phpBinary, $scriptPath, '2'], null, $env);
+ 

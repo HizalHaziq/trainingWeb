@@ -1,0 +1,26 @@
+[UAT-MYSQL] Starting isolated mysqld on port 33061...
+[UAT-MYSQL] mysqld is ready on port 33061.
+{
+    "stage": "F1-R Assessment Migration Rehearsal & FK Comparison",
+    "executed_at": "2026-11-13T03:20:58+00:00",
+    "f1_10_governance_status": "PENDING_COMPANY_APPROVAL \u2014 Neither restrictOnDelete nor nullOnDelete is promoted as approved company policy; both rehearsed in isolated disposable schemas.",
+    "criteria": {
+        "01_fresh_disposable_schema_migration_up": true,
+        "02_existing_non_assessed_rows_not_required": true,
+        "04_missing_threshold_remains_null_and_blocked": true,
+        "05_legacy_boolean_not_treated_as_approved": true,
+        "06_existing_completion_statuses_unchanged": true,
+        "07_existing_certificates_unchanged": true,
+        "11_required_index_exists": true,
+        "12_repeat_up_idempotent": true,
+        "13_rollback_before_history_succeeds_cleanly": true,
+        "03_new_assessed_completion_created_as_pending": true,
+        "10_nonexistent_user_fk_rejected": true,
+        "14_rollback_after_history_refused_and_preserved": true,
+        "08_fk_restrict_on_delete_verified_as_uat_assumption": true,
+        "09_fk_null_on_delete_verified_in_comparison_schema": true,
+        "15_guard_refuses_unauthorized_targets_and_skip_flag": true
+    },
+    "all_passed": true
+}
+[UAT-MYSQL] Shutting down mysqld on port 33061...

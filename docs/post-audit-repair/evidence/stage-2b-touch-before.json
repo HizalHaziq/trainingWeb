@@ -1,0 +1,29 @@
+{
+  "status": 200,
+  "appearance": {
+    "width": 38,
+    "height": 38,
+    "label": "Appearance (System)"
+  },
+  "chips": [
+    {
+      "width": 238,
+      "height": 36.39,
+      "label": "First Aid & Emergency Response 1"
+    },
+    {
+      "width": 268,
+      "height": 36.39,
+      "label": "Supervisor demonstration (fictional) 1"
+    },
+    {
+      "width": 204,
+      "height": 36.39,
+      "label": "Workplace Safety & Health 1"
+    }
+  ],
+  "dots": [],
+  "scrollWidth": 390,
+  "innerWidth": 390,
+  "http_status": 200
+}

@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Forward Stripe test events to isolated staging without printing credentials."""
+import hashlib
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+root = Path(__file__).resolve().parents[1]
+os.umask(0o077)
+values = {}
+for line in (root / '.env.staging').read_text().splitlines():
+    if '=' in line and not line.startswith('#'):
+        key, value = line.split('=', 1)
+        values[key] = value.strip().strip('\'"')
+secret = values.get('STRIPE_WEBHOOK_SECRET', '')
+api_key = values.get('STRIPE_SECRET', '')
+if (len(sys.argv) != 1 or values.get('APP_ENV') != 'staging' or values.get('DB_DATABASE') != 'company_training_staging'
+        or values.get('STRIPE_MODE', 'test') != 'test' or values.get('PAYMENT_LIVE_ENABLED', 'false').lower() not in ['false', '0']
+        or not secret.startswith('whsec_') or not api_key.startswith('sk_test_')):
+    sys.exit('Staging test credentials are unavailable or configuration is unsafe; listener remains stopped.')
+if (root / 'bootstrap/cache/config.php').exists():
+    sys.exit('Verify and clear/rebuild the correct staging configuration cache before starting this listener.')
+deny_file = root / '.runtime/phase-13/compromised-stripe-fingerprints.json'
+if not deny_file.is_file():
+    sys.exit('Credential incident fingerprints must be verified privately before enabling forwarding.')
+deny = json.loads(deny_file.read_text())
+if hashlib.sha256(secret.encode()).hexdigest() in deny['signing'] or hashlib.sha256(api_key.encode()).hexdigest() in deny['api']:
+    sys.exit('Compromised Stripe credential is still configured; listener remains stopped.')
+lock = (root / '.runtime/stripe-test-listener.lock').open('a')
+try:
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except BlockingIOError:
+    sys.exit('A project Stripe listener is already running; duplicate forwarding was refused.')
+cli = shutil.which('stripe')
+if cli is None:
+    local_cli = Path.home() / '.local/bin/stripe'
+    cli = str(local_cli) if os.access(local_cli, os.X_OK) else None
+if cli is None:
+    sys.exit('Stripe CLI is missing; listener remains stopped.')
+authentication_environment = os.environ.copy()
+authentication_environment.pop('STRIPE_API_KEY', None)
+listener_environment = os.environ.copy()
+listener_environment['STRIPE_API_KEY'] = api_key
+try:
+    authentication = subprocess.run([cli, 'whoami'], capture_output=True, text=True,
+        env=authentication_environment, timeout=30)
+    if authentication.returncode or not re.search(r'^Authenticated:\s+true\s*$', authentication.stdout, re.MULTILINE):
+        sys.exit('Stripe CLI is not authenticated; authorize your test account in your own browser. Listener remains stopped.')
+    result = subprocess.run([cli, 'listen', '--print-secret', '--skip-update'], capture_output=True, text=True,
+        env=listener_environment, timeout=30)
+except (OSError, subprocess.TimeoutExpired):
+    sys.exit('Unable to verify the CLI test listener authorization; no credentials logged.')
+match = re.search(r'whsec_[A-Za-z0-9]+', result.stdout)
+if result.returncode or not match or match.group() != secret:
+    sys.exit('CLI signing secret does not match the privately configured replacement; listener remains stopped.')
+private_file = root / '.runtime/phase-13/verified-staging-listener.secret'
+private_file.write_text(secret)
+private_file.chmod(0o600)
+events = 'checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,payment_intent.payment_failed,refund.created,refund.updated,refund.failed,charge.refund.updated'
+process = subprocess.Popen([cli, 'listen', '--skip-update', '--events-from', '@self', '--events', events,
+    '--forward-to', 'http://127.0.0.1:8080/payments/stripe/webhook'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    text=True, env=listener_environment)
+try:
+    for line in process.stdout:
+        line = line.replace(secret, '[REDACTED]').replace(api_key, '[REDACTED]')
+        line = re.sub(r'(?:whsec_|[sr]k_(?:test|live)_)[A-Za-z0-9_]+', '[REDACTED]', line)
+        print(line, end='', flush=True)
+except KeyboardInterrupt:
+    process.terminate()
+finally:
+    if process.poll() is None:
+        process.terminate()
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        process.kill()
+sys.exit(process.returncode if process.returncode is not None and process.returncode >= 0 else 1)

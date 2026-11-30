@@ -1,0 +1,61 @@
+[
+  {
+    "journey": "1 Individual registration to confirmation",
+    "status": "PASS",
+    "details": "Actual form submission and confirmation in interaction-results.json; confirmation name/privacy defects recorded separately."
+  },
+  {
+    "journey": "2 Company group registration to approval",
+    "status": "PASS",
+    "details": "Actual multiple-participant company-sponsored submission in interaction-results.json."
+  },
+  {
+    "journey": "3 Draft training to session to publish to public listing",
+    "status": "PASS",
+    "details": {
+      "draft_created_in_prior_browser_step": true,
+      "session_created_in_browser": true,
+      "public_details_and_catalogue_verified": true
+    }
+  },
+  {
+    "journey": "4 Admin approval and rejection",
+    "status": "PASS",
+    "details": {
+      "Approve": "awaiting_payment",
+      "Reject": "rejected",
+      "verification": "DB reread after asynchronous UI request completed; immediate modal-close read was too early"
+    }
+  },
+  {
+    "journey": "5 Genuine Stripe hosted TEST checkout to webhook to receipt",
+    "status": "BLOCKED",
+    "details": "CLI unauthenticated, test credentials/signing secret absent, external payments disabled; deferred by owner."
+  },
+  {
+    "journey": "6 Attendance to completion to certificate",
+    "status": "FAIL",
+    "details": {
+      "attendance": "present",
+      "completion_after_resync": "not_started\t100.00\t0",
+      "issue_button_count": 0
+    }
+  },
+  {
+    "journey": "7 Report filter/export",
+    "status": "PASS",
+    "details": {
+      "headers_present": true,
+      "data_rows": 0,
+      "date_filter_excludes_current_rows": true
+    }
+  },
+  {
+    "journey": "8 Participant evaluation to admin review",
+    "status": "PASS",
+    "details": {
+      "browser_submit_success": true,
+      "admin_masks_identity": true
+    }
+  }
+]

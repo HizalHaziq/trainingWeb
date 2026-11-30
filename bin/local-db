@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$PROJECT_ROOT"
+ENGINE="${CONTAINER_ENGINE:-podman}"
+case "${1:-start}" in
+  start)
+    if "$ENGINE" container exists trainingweb-mysql 2>/dev/null || "$ENGINE" inspect trainingweb-mysql >/dev/null 2>&1; then
+      "$ENGINE" start trainingweb-mysql >/dev/null
+    else
+      [[ -f .runtime/mysql.env ]] || { echo 'Run ./bin/php bin/configure-local.php first.' >&2; exit 1; }
+      "$ENGINE" run -d --name trainingweb-mysql --env-file .runtime/mysql.env \
+        -p 127.0.0.1:33060:3306 -v trainingweb-mysql:/var/lib/mysql \
+        -v "$PROJECT_ROOT/.runtime/mysql-init:/docker-entrypoint-initdb.d:ro" \
+        docker.io/library/mysql:8.4 --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci >/dev/null
+    fi
+    for attempt in {1..60}; do
+      if "$ENGINE" exec trainingweb-mysql mysqladmin ping -h 127.0.0.1 --silent >/dev/null 2>&1; then
+        echo 'MySQL is listening on 127.0.0.1:33060.'
+        exit 0
+      fi
+      sleep 1
+    done
+    echo 'MySQL did not become ready. Inspect container logs.' >&2; exit 1
+    ;;
+  stop) "$ENGINE" stop trainingweb-mysql ;;
+  logs) "$ENGINE" logs --tail 60 trainingweb-mysql ;;
+  *) echo 'Usage: bin/local-db [start|stop|logs]' >&2; exit 1 ;;
+esac

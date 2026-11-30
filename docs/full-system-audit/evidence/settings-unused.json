@@ -1,0 +1,20 @@
+{
+  "both_values_saved": true,
+  "public_surfaces": [
+    {
+      "path": "/#contact",
+      "guidance_present": false,
+      "contact_help_present": false
+    },
+    {
+      "path": "/trainings/audit-fictional-training/register/8",
+      "guidance_present": false,
+      "contact_help_present": false
+    },
+    {
+      "path": "signed confirmation",
+      "guidance_present": false,
+      "contact_help_present": false
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "references_checked": 34,
+  "missing": 0,
+  "results": [
+    {
+      "database": "company_training",
+      "table": "trainings",
+      "column": "thumbnail_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "trainings",
+      "column": "thumbnail_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "trainings",
+      "column": "thumbnail_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "trainings",
+      "column": "thumbnail_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "trainings",
+      "column": "thumbnail_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "trainings",
+      "column": "thumbnail_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "trainings",
+      "column": "thumbnail_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "trainings",
+      "column": "cover_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "trainings",
+      "column": "cover_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "trainings",
+      "column": "cover_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "trainings",
+      "column": "cover_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "trainings",
+      "column": "cover_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "trainings",
+      "column": "cover_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "trainings",
+      "column": "cover_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "trainings",
+      "column": "brochure_path",
+      "disk": "private",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "training_images",
+      "column": "path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "training_images",
+      "column": "path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "instructors",
+      "column": "photo_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "banners",
+      "column": "image_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "banners",
+      "column": "image_path",
+      "disk": "public",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "receipts",
+      "column": "file_path",
+      "disk": "private",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "receipts",
+      "column": "file_path",
+      "disk": "private",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "receipts",
+      "column": "file_path",
+      "disk": "private",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "receipts",
+      "column": "file_path",
+      "disk": "private",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "receipts",
+      "column": "file_path",
+      "disk": "private",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "receipts",
+      "column": "file_path",
+      "disk": "private",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "certificates",
+      "column": "file_path",
+      "disk": "private",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "certificates",
+      "column": "file_path",
+      "disk": "private",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "certificates",
+      "column": "file_path",
+      "disk": "private",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "certificates",
+      "column": "file_path",
+      "disk": "private",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "certificates",
+      "column": "file_path",
+      "disk": "private",
+      "exists": true
+    },
+    {
+      "database": "company_training",
+      "table": "certificates",
+      "column": "file_path",
+      "disk": "private",
+      "exists": true
+    },
+    {
+      "database": "company_training_staging",
+      "table": "receipts",
+      "column": "file_path",
+      "disk": "private",
+      "exists": true
+    },
+    {
+      "database": "company_training_staging",
+      "table": "certificates",
+      "column": "file_path",
+      "disk": "private",
+      "exists": true
+    }
+  ]
+}

@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module ERD — A. Training Management &amp; Scheduling (7 Core Tables) — Company Training System ERD</title>
+<style>
+:root {
+  --gold: #FDB61A;
+  --orange: #FB9709;
+  --black: #111111;
+  --charcoal: #1C1C1C;
+  --white: #FFFFFF;
+  --offwhite: #F7F9FA;
+  --border: #E5E7EB;
+  --muted: #6B7280;
+  --text: #1F2937;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--offwhite);
+  color: var(--text);
+  font-family: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  background: var(--offwhite);
+}
+.topbar {
+  background: var(--black);
+  color: var(--white);
+  border-bottom: 3px solid var(--gold);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+  z-index: 30;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.brand-mark {
+  width: 9px;
+  height: 36px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--gold) 0%, var(--orange) 100%);
+  flex-shrink: 0;
+}
+.title-stack h1 {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--white);
+  line-height: 1.2;
+}
+.title-stack .subtitle {
+  font-size: 12px;
+  color: #D1D5DB;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.pill-gold { background: var(--gold); color: var(--black); }
+.pill-orange { background: var(--orange); color: var(--black); }
+.pill-charcoal { background: #2D2D2D; color: #F9FAFB; border: 1px solid #404040; }
+.pill-outline { background: transparent; color: #FDE68A; border: 1px solid rgba(253,182,26,0.45); }
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.search-box {
+  background: var(--charcoal);
+  border: 1px solid #3F3F46;
+  color: var(--white);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 12px;
+  width: 190px;
+  outline: none;
+}
+.search-box:focus { border-color: var(--gold); }
+.filter-select {
+  background: var(--charcoal);
+  border: 1px solid #3F3F46;
+  color: var(--white);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 12px;
+  outline: none;
+}
+.btn {
+  background: var(--charcoal);
+  color: var(--white);
+  border: 1px solid #3F3F46;
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn:hover { border-color: var(--gold); color: var(--gold); }
+.btn.active { background: var(--gold); color: var(--black); border-color: var(--gold); }
+
+body.capture-mode .interactive-only { display: none !important; }
+body.capture-mode .topbar { padding: 10px 28px; }
+body.capture-mode .title-stack h1 { font-size: 18.5px; }
+
+.viewport {
+  position: relative;
+  flex: 1 1 auto;
+  overflow: hidden;
+  background-color: var(--offwhite);
+  background-image: radial-gradient(#D1D5DB 1px, transparent 1px);
+  background-size: 24px 24px;
+  cursor: grab;
+}
+.viewport.dragging { cursor: grabbing; }
+
+.stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+svg.edges-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 4;
+}
+.zone-backdrop {
+  position: absolute;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1.5px dashed #CBD5E1;
+  z-index: 1;
+  pointer-events: none;
+}
+.zone-label {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #374151;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.92);
+  padding: 2px 9px;
+  border-radius: 6px;
+  border: 1px solid #E5E7EB;
+}
+.zone-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.table-card {
+  position: absolute;
+  background: var(--white);
+  border: 1.5px solid #D1D5DB;
+  border-radius: 9px;
+  box-shadow: 0 4px 14px rgba(17, 17, 17, 0.06);
+  z-index: 6;
+  overflow: hidden;
+  transition: opacity 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.table-card:hover {
+  border-color: var(--gold);
+  box-shadow: 0 10px 24px rgba(17, 17, 17, 0.14);
+  z-index: 15;
+}
+.table-card.selected {
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 0 4px rgba(253, 182, 26, 0.25), 0 12px 28px rgba(17, 17, 17, 0.18);
+  z-index: 16;
+}
+.table-card.dimmed { opacity: 0.22; }
+.table-card.context-card {
+  background: #FAFAFA;
+  border: 1.5px dashed #9CA3AF;
+  box-shadow: 0 2px 8px rgba(17, 17, 17, 0.04);
+}
+.table-card.context-card .card-header {
+  background: #2D3139;
+  border-bottom-color: #9CA3AF;
+}
+
+.card-header {
+  background: var(--charcoal);
+  color: var(--white);
+  padding: 6px 10px;
+  border-bottom: 2.5px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+}
+.card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.card-domain-bar {
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.card-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-meta {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #FCD34D;
+  background: rgba(255,255,255,0.09);
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.context-badge {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #111111;
+  background: #E5E7EB;
+  padding: 1px 5px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.col-list { list-style: none; }
+.col-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 9px;
+  height: 19px;
+  border-bottom: 1px solid #F3F4F6;
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  line-height: 19px;
+}
+.col-row:last-child { border-bottom: none; }
+.col-row.is-pk { background: #FFFBEB; }
+.col-row.is-fk { background: #FFFDF7; }
+.col-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  flex: 1 1 auto;
+}
+.col-name {
+  color: var(--black);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.col-row.is-pk .col-name { font-weight: 800; }
+.col-row.is-fk .col-name { font-weight: 600; color: #1F2937; }
+.null-mark { color: #9CA3AF; font-weight: 400; margin-left: 1px; }
+
+.col-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 1;
+  min-width: 0;
+}
+.col-type {
+  color: #6B7280;
+  font-size: 9.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 138px;
+}
+.kbadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Inter", sans-serif;
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 0 4px;
+  height: 13px;
+  line-height: 13px;
+  border-radius: 3px;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+.kb-pk { background: var(--gold); color: var(--black); }
+.kb-fk { background: var(--charcoal); color: var(--white); }
+.kb-uq { background: #FFF3E0; color: #C2410C; border: 1px solid #FDBA74; }
+.kb-log { background: #FEF3C7; color: #92400E; border: 1px dashed var(--orange); }
+
+/* Full 46-table view typography tuned for 3840x2160 4K legibility */
+.mode-dense .card-header { padding: 5px 8px; }
+.mode-dense .card-title { font-size: 12px; }
+.mode-dense .col-row { height: 17px; line-height: 17px; font-size: 10.2px; padding: 0 8px; }
+.mode-dense .col-type { font-size: 9.2px; max-width: 118px; }
+.mode-dense .kbadge { font-size: 8px; height: 12px; line-height: 12px; padding: 0 3px; }
+
+/* Focused module view typography */
+.mode-module .card-header { padding: 7px 12px; }
+.mode-module .card-title { font-size: 13.5px; }
+.mode-module .col-row { height: 21px; line-height: 21px; font-size: 11px; padding: 0 10px; }
+.mode-module .col-type { font-size: 10px; max-width: 155px; }
+
+.edge-path {
+  fill: none;
+  transition: opacity 0.16s ease, stroke-width 0.16s ease;
+}
+.edge-halo {
+  fill: none;
+  stroke: rgba(247, 249, 250, 0.92);
+}
+.edge-label-pill {
+  position: absolute;
+  background: rgba(255,255,255,0.96);
+  border: 1px solid #CBD5E1;
+  color: #111111;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 8;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.edge-label-pill.logical {
+  background: #FFF7ED;
+  border: 1px dashed var(--orange);
+  color: #9A3412;
+}
+.edge-label-pill.one-to-one {
+  background: #FFFBEB;
+  border-color: var(--gold);
+  color: #78350F;
+}
+
+.legend-bar {
+  background: var(--white);
+  border-top: 1.5px solid var(--border);
+  padding: 8px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  color: #374151;
+  z-index: 30;
+}
+.legend-items {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.legend-line {
+  width: 26px;
+  height: 0;
+  display: inline-block;
+}
+.line-solid-fk { border-top: 2.5px solid var(--charcoal); }
+.line-solid-1to1 { border-top: 2.5px solid #D97706; }
+.line-dashed-logical { border-top: 2.5px dashed var(--orange); }
+
+.callout-banner {
+  background: #FFFBEB;
+  border: 1px solid #FCD34D;
+  color: #78350F;
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.inspector {
+  position: fixed;
+  top: 62px;
+  right: 16px;
+  width: 370px;
+  max-height: calc(100vh - 120px);
+  background: var(--white);
+  border: 2px solid var(--black);
+  border-radius: 10px;
+  box-shadow: 0 20px 44px rgba(17,17,17,0.22);
+  z-index: 50;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+.inspector.open { display: flex; }
+.inspector-hdr {
+  background: var(--black);
+  color: var(--white);
+  padding: 10px 14px;
+  border-bottom: 3px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.inspector-hdr h3 { font-size: 14px; font-weight: 800; }
+.inspector-body {
+  padding: 12px 14px;
+  overflow-y: auto;
+  font-size: 12px;
+}
+.inspector-sec { margin-bottom: 12px; }
+.inspector-sec h4 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6B7280;
+  margin-bottom: 5px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 3px;
+}
+.insp-list { list-style: none; }
+.insp-list li {
+  padding: 3px 0;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  border-bottom: 1px dashed #F3F4F6;
+}
+</style>
+</head>
+<body class="mode-module">
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark"></div>
+      <div class="title-stack">
+        <h1>Module ERD — A. Training Management &amp; Scheduling (7 Core Tables)</h1>
+        <div class="subtitle"><span class="pill pill-gold">7 Module Tables</span><span class="pill pill-orange">8 Verified FKs</span><span class="pill pill-charcoal">Catalog · Venues · Instructors · Sessions</span></div>
+      </div>
+    </div>
+    <div class="topbar-controls interactive-only">
+      <input id="search-input" class="search-box" type="search" placeholder="Filter tables or columns..." />
+      <select id="domain-filter" class="filter-select">
+        <option value="all">All Modules</option>
+        <option value="training">Training Management</option><option value="registration">Registration &amp; Booking</option><option value="attendance">Attendance &amp; Completion</option><option value="certificates">Certificates &amp; Evaluation</option><option value="payments">Payments &amp; Billing</option><option value="rbac">Users, RBAC &amp; Governance</option><option value="system">Operations &amp; Laravel Infra</option>
+      </select>
+      <button id="btn-keys" class="btn" title="Toggle PK/FK/UQ keys only">Keys Only</button>
+      <button id="btn-zoom-out" class="btn">-</button>
+      <span id="zoom-pct" class="pill pill-charcoal">100%</span>
+      <button id="btn-zoom-in" class="btn">+</button>
+      <button id="btn-fit" class="btn">Fit</button>
+    </div>
+  </header>
+
+  <main id="viewport" class="viewport">
+    <div id="stage" class="stage" style="width:1950px; height:940px;">
+      
+      <svg id="edges-svg" class="edges-layer" width="1950" height="940"></svg>
+      <div id="edge-labels"></div>
+      <div class="table-card" data-table="training_categories" data-domain="training" style="left:36px; top:54px; width:370px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#FDB61A;"></span><span class="card-title">training_categories</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">10 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row non-key" data-col="name" title="name: varchar(255)"><span class="col-left"><span class="col-name">name</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row" data-col="slug" title="slug: varchar(255)"><span class="col-left"><span class="col-name">slug</span></span><span class="col-right"><span class="kbadge kb-uq">UQ</span><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="description" title="description: text"><span class="col-left"><span class="col-name">description<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">text</span></span></li><li class="col-row non-key" data-col="image_path" title="image_path: varchar(255)"><span class="col-left"><span class="col-name">image_path<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="icon" title="icon: varchar(255)"><span class="col-left"><span class="col-name">icon<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="is_active" title="is_active: tinyint(1)"><span class="col-left"><span class="col-name">is_active</span></span><span class="col-right"><span class="col-type">tinyint(1)</span></span></li><li class="col-row non-key" data-col="sort_order" title="sort_order: int unsigned"><span class="col-left"><span class="col-name">sort_order</span></span><span class="col-right"><span class="col-type">int unsigned</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: timestamp"><span class="col-left"><span class="col-name">created_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="updated_at" title="updated_at: timestamp"><span class="col-left"><span class="col-name">updated_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li></ul></div><div class="table-card" data-table="venues" data-domain="training" style="left:36px; top:329px; width:370px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#FDB61A;"></span><span class="card-title">venues</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">14 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row non-key" data-col="name" title="name: varchar(255)"><span class="col-left"><span class="col-name">name</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="address" title="address: text"><span class="col-left"><span class="col-name">address<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">text</span></span></li><li class="col-row non-key" data-col="city" title="city: varchar(255)"><span class="col-left"><span class="col-name">city</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="state" title="state: varchar(255)"><span class="col-left"><span class="col-name">state<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="capacity" title="capacity: int unsigned"><span class="col-left"><span class="col-name">capacity<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">int unsigned</span></span></li><li class="col-row non-key" data-col="is_active" title="is_active: tinyint(1)"><span class="col-left"><span class="col-name">is_active</span></span><span class="col-right"><span class="col-type">tinyint(1)</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: timestamp"><span class="col-left"><span class="col-name">created_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="updated_at" title="updated_at: timestamp"><span class="col-left"><span class="col-name">updated_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="postal_code" title="postal_code: varchar(20)"><span class="col-left"><span class="col-name">postal_code<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(20)</span></span></li><li class="col-row non-key" data-col="type" title="type: enum('physical','online')"><span class="col-left"><span class="col-name">type</span></span><span class="col-right"><span class="col-type">enum('physical'… +2)</span></span></li><li class="col-row non-key" data-col="contact_name" title="contact_name: varchar(255)"><span class="col-left"><span class="col-name">contact_name<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="contact_email" title="contact_email: varchar(255)"><span class="col-left"><span class="col-name">contact_email<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="contact_phone" title="contact_phone: varchar(32)"><span class="col-left"><span class="col-name">contact_phone<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(32)</span></span></li></ul></div><div class="table-card" data-table="instructors" data-domain="training" style="left:36px; top:688px; width:370px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#FDB61A;"></span><span class="card-title">instructors</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">11 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row non-key" data-col="name" title="name: varchar(255)"><span class="col-left"><span class="col-name">name</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="email" title="email: varchar(255)"><span class="col-left"><span class="col-name">email<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="biography" title="biography: text"><span class="col-left"><span class="col-name">biography<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">text</span></span></li><li class="col-row non-key" data-col="photo_path" title="photo_path: varchar(255)"><span class="col-left"><span class="col-name">photo_path<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="is_active" title="is_active: tinyint(1)"><span class="col-left"><span class="col-name">is_active</span></span><span class="col-right"><span class="col-type">tinyint(1)</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: timestamp"><span class="col-left"><span class="col-name">created_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="updated_at" title="updated_at: timestamp"><span class="col-left"><span class="col-name">updated_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="professional_title" title="professional_title: varchar(255)"><span class="col-left"><span class="col-name">professional_title<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="specialization" title="specialization: varchar(255)"><span class="col-left"><span class="col-name">specialization<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="phone" title="phone: varchar(32)"><span class="col-left"><span class="col-name">phone<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(32)</span></span></li></ul></div><div class="table-card" data-table="trainings" data-domain="training" style="left:510px; top:54px; width:410px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#FDB61A;"></span><span class="card-title">trainings</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">35 cols · 1 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row" data-col="public_id" title="public_id: char(36)"><span class="col-left"><span class="col-name">public_id</span></span><span class="col-right"><span class="kbadge kb-uq">UQ</span><span class="col-type">char(36)</span></span></li><li class="col-row is-fk" data-col="training_category_id" title="training_category_id: bigint unsigned"><span class="col-left"><span class="col-name">training_category_id</span></span><span class="col-right"><span class="kbadge kb-fk">FK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row non-key" data-col="title" title="title: varchar(255)"><span class="col-left"><span class="col-name">title</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row" data-col="slug" title="slug: varchar(255)"><span class="col-left"><span class="col-name">slug</span></span><span class="col-right"><span class="kbadge kb-uq">UQ</span><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="short_description" title="short_description: text"><span class="col-left"><span class="col-name">short_description</span></span><span class="col-right"><span class="col-type">text</span></span></li><li class="col-row non-key" data-col="description" title="description: longtext"><span class="col-left"><span class="col-name">description<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">longtext</span></span></li><li class="col-row non-key" data-col="objectives" title="objectives: text"><span class="col-left"><span class="col-name">objectives<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">text</span></span></li><li class="col-row non-key" data-col="learning_outcomes" title="learning_outcomes: text"><span class="col-left"><span class="col-name">learning_outcomes<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">text</span></span></li><li class="col-row non-key" data-col="target_participants" title="target_participants: text"><span class="col-left"><span class="col-name">target_participants<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">text</span></span></li><li class="col-row non-key" data-col="prerequisites" title="prerequisites: text"><span class="col-left"><span class="col-name">prerequisites<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">text</span></span></li><li class="col-row non-key" data-col="duration_minutes" title="duration_minutes: int unsigned"><span class="col-left"><span class="col-name">duration_minutes</span></span><span class="col-right"><span class="col-type">int unsigned</span></span></li><li class="col-row non-key" data-col="fee_cents" title="fee_cents: int unsigned"><span class="col-left"><span class="col-name">fee_cents</span></span><span class="col-right"><span class="col-type">int unsigned</span></span></li><li class="col-row non-key" data-col="promotional_fee_cents" title="promotional_fee_cents: int unsigned"><span class="col-left"><span class="col-name">promotional_fee_cents<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">int unsigned</span></span></li><li class="col-row non-key" data-col="currency" title="currency: char(3)"><span class="col-left"><span class="col-name">currency</span></span><span class="col-right"><span class="col-type">char(3)</span></span></li><li class="col-row non-key" data-col="thumbnail_path" title="thumbnail_path: varchar(255)"><span class="col-left"><span class="col-name">thumbnail_path<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="cover_path" title="cover_path: varchar(255)"><span class="col-left"><span class="col-name">cover_path<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="brochure_path" title="brochure_path: varchar(255)"><span class="col-left"><span class="col-name">brochure_path<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="delivery_type" title="delivery_type: enum('physical','online','hybrid')"><span class="col-left"><span class="col-name">delivery_type</span></span><span class="col-right"><span class="col-type">enum('physical'… +3)</span></span></li><li class="col-row non-key" data-col="default_capacity" title="default_capacity: int unsigned"><span class="col-left"><span class="col-name">default_capacity</span></span><span class="col-right"><span class="col-type">int unsigned</span></span></li><li class="col-row non-key" data-col="registration_instructions" title="registration_instructions: text"><span class="col-left"><span class="col-name">registration_instructions<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">text</span></span></li><li class="col-row non-key" data-col="status" title="status: enum('draft','published','archived')"><span class="col-left"><span class="col-name">status</span></span><span class="col-right"><span class="col-type">enum('draft'… +3)</span></span></li><li class="col-row non-key" data-col="published_at" title="published_at: timestamp"><span class="col-left"><span class="col-name">published_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: timestamp"><span class="col-left"><span class="col-name">created_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="updated_at" title="updated_at: timestamp"><span class="col-left"><span class="col-name">updated_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="deleted_at" title="deleted_at: timestamp"><span class="col-left"><span class="col-name">deleted_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="is_featured" title="is_featured: tinyint(1)"><span class="col-left"><span class="col-name">is_featured</span></span><span class="col-right"><span class="col-type">tinyint(1)</span></span></li><li class="col-row non-key" data-col="is_demo" title="is_demo: tinyint(1)"><span class="col-left"><span class="col-name">is_demo</span></span><span class="col-right"><span class="col-type">tinyint(1)</span></span></li><li class="col-row non-key" data-col="min_attendance_percentage" title="min_attendance_percentage: decimal(5,2)"><span class="col-left"><span class="col-name">min_attendance_percentage</span></span><span class="col-right"><span class="col-type">decimal(5,2)</span></span></li><li class="col-row non-key" data-col="has_assessment" title="has_assessment: tinyint(1)"><span class="col-left"><span class="col-name">has_assessment</span></span><span class="col-right"><span class="col-type">tinyint(1)</span></span></li><li class="col-row non-key" data-col="passing_score" title="passing_score: decimal(5,2)"><span class="col-left"><span class="col-name">passing_score<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">decimal(5,2)</span></span></li><li class="col-row non-key" data-col="certificate_validity_months" title="certificate_validity_months: smallint unsigned"><span class="col-left"><span class="col-name">certificate_validity_months<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">smallint unsigned</span></span></li><li class="col-row non-key" data-col="signatory_name" title="signatory_name: varchar(255)"><span class="col-left"><span class="col-name">signatory_name<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="signatory_title" title="signatory_title: varchar(255)"><span class="col-left"><span class="col-name">signatory_title<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="certificate_heading" title="certificate_heading: varchar(255)"><span class="col-left"><span class="col-name">certificate_heading<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li></ul></div><div class="table-card" data-table="training_sessions" data-domain="training" style="left:1030px; top:54px; width:400px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#FDB61A;"></span><span class="card-title">training_sessions</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">20 cols · 5 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row is-fk" data-col="training_id" title="training_id: bigint unsigned"><span class="col-left"><span class="col-name">training_id</span></span><span class="col-right"><span class="kbadge kb-fk">FK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row is-fk" data-col="venue_id" title="venue_id: bigint unsigned"><span class="col-left"><span class="col-name">venue_id<span class="null-mark">?</span></span></span><span class="col-right"><span class="kbadge kb-fk">FK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row is-fk" data-col="instructor_id" title="instructor_id: bigint unsigned"><span class="col-left"><span class="col-name">instructor_id<span class="null-mark">?</span></span></span><span class="col-right"><span class="kbadge kb-fk">FK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row non-key" data-col="starts_at" title="starts_at: datetime"><span class="col-left"><span class="col-name">starts_at</span></span><span class="col-right"><span class="col-type">datetime</span></span></li><li class="col-row non-key" data-col="ends_at" title="ends_at: datetime"><span class="col-left"><span class="col-name">ends_at</span></span><span class="col-right"><span class="col-type">datetime</span></span></li><li class="col-row non-key" data-col="timezone" title="timezone: varchar(255)"><span class="col-left"><span class="col-name">timezone</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="registration_deadline" title="registration_deadline: datetime"><span class="col-left"><span class="col-name">registration_deadline</span></span><span class="col-right"><span class="col-type">datetime</span></span></li><li class="col-row non-key" data-col="capacity" title="capacity: int unsigned"><span class="col-left"><span class="col-name">capacity</span></span><span class="col-right"><span class="col-type">int unsigned</span></span></li><li class="col-row non-key" data-col="fee_cents" title="fee_cents: int unsigned"><span class="col-left"><span class="col-name">fee_cents<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">int unsigned</span></span></li><li class="col-row non-key" data-col="online_join_details" title="online_join_details: text"><span class="col-left"><span class="col-name">online_join_details<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">text</span></span></li><li class="col-row non-key" data-col="status" title="status: enum('draft','scheduled','open','closed','postponed','cancelled','completed')"><span class="col-left"><span class="col-name">status</span></span><span class="col-right"><span class="col-type">enum('draft'… +7)</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: timestamp"><span class="col-left"><span class="col-name">created_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="updated_at" title="updated_at: timestamp"><span class="col-left"><span class="col-name">updated_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="status_note" title="status_note: text"><span class="col-left"><span class="col-name">status_note<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">text</span></span></li><li class="col-row non-key" data-col="attendance_locked_at" title="attendance_locked_at: timestamp"><span class="col-left"><span class="col-name">attendance_locked_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row is-fk" data-col="attendance_locked_by" title="attendance_locked_by: bigint unsigned"><span class="col-left"><span class="col-name">attendance_locked_by<span class="null-mark">?</span></span></span><span class="col-right"><span class="kbadge kb-fk">FK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row non-key" data-col="evaluation_required" title="evaluation_required: tinyint(1)"><span class="col-left"><span class="col-name">evaluation_required</span></span><span class="col-right"><span class="col-type">tinyint(1)</span></span></li><li class="col-row non-key" data-col="completion_finalized_at" title="completion_finalized_at: timestamp"><span class="col-left"><span class="col-name">completion_finalized_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row is-fk" data-col="completion_finalized_by" title="completion_finalized_by: bigint unsigned"><span class="col-left"><span class="col-name">completion_finalized_by<span class="null-mark">?</span></span></span><span class="col-right"><span class="kbadge kb-fk">FK</span><span class="col-type">bigint unsigned</span></span></li></ul></div><div class="table-card context-card" data-table="users" data-domain="rbac" style="left:1030px; top:545px; width:400px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#374151;"></span><span class="card-title">users</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="context-badge">Context</span><span class="card-meta">ref (3/9)</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row non-key" data-col="name" title="name: varchar(255)"><span class="col-left"><span class="col-name">name</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row" data-col="email" title="email: varchar(255)"><span class="col-left"><span class="col-name">email</span></span><span class="col-right"><span class="kbadge kb-uq">UQ</span><span class="col-type">varchar(255)</span></span></li></ul></div><div class="table-card" data-table="training_images" data-domain="training" style="left:1535px; top:54px; width:375px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#FDB61A;"></span><span class="card-title">training_images</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">7 cols · 1 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row is-fk" data-col="training_id" title="training_id: bigint unsigned"><span class="col-left"><span class="col-name">training_id</span></span><span class="col-right"><span class="kbadge kb-fk">FK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row non-key" data-col="path" title="path: varchar(255)"><span class="col-left"><span class="col-name">path</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="alt_text" title="alt_text: varchar(255)"><span class="col-left"><span class="col-name">alt_text<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="sort_order" title="sort_order: int unsigned"><span class="col-left"><span class="col-name">sort_order</span></span><span class="col-right"><span class="col-type">int unsigned</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: timestamp"><span class="col-left"><span class="col-name">created_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="updated_at" title="updated_at: timestamp"><span class="col-left"><span class="col-name">updated_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li></ul></div><div class="table-card" data-table="banners" data-domain="training" style="left:1535px; top:268px; width:375px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#FDB61A;"></span><span class="card-title">banners</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">15 cols · 1 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row is-fk" data-col="training_id" title="training_id: bigint unsigned"><span class="col-left"><span class="col-name">training_id<span class="null-mark">?</span></span></span><span class="col-right"><span class="kbadge kb-fk">FK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row non-key" data-col="title" title="title: varchar(255)"><span class="col-left"><span class="col-name">title</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="description" title="description: text"><span class="col-left"><span class="col-name">description<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">text</span></span></li><li class="col-row non-key" data-col="image_path" title="image_path: varchar(255)"><span class="col-left"><span class="col-name">image_path</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="alt_text" title="alt_text: varchar(255)"><span class="col-left"><span class="col-name">alt_text</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="cta_label" title="cta_label: varchar(255)"><span class="col-left"><span class="col-name">cta_label<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="cta_url" title="cta_url: varchar(255)"><span class="col-left"><span class="col-name">cta_url<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="sort_order" title="sort_order: int unsigned"><span class="col-left"><span class="col-name">sort_order</span></span><span class="col-right"><span class="col-type">int unsigned</span></span></li><li class="col-row non-key" data-col="is_active" title="is_active: tinyint(1)"><span class="col-left"><span class="col-name">is_active</span></span><span class="col-right"><span class="col-type">tinyint(1)</span></span></li><li class="col-row non-key" data-col="starts_at" title="starts_at: datetime"><span class="col-left"><span class="col-name">starts_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">datetime</span></span></li><li class="col-row non-key" data-col="expires_at" title="expires_at: datetime"><span class="col-left"><span class="col-name">expires_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">datetime</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: timestamp"><span class="col-left"><span class="col-name">created_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="updated_at" title="updated_at: timestamp"><span class="col-left"><span class="col-name">updated_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="is_demo" title="is_demo: tinyint(1)"><span class="col-left"><span class="col-name">is_demo</span></span><span class="col-right"><span class="col-type">tinyint(1)</span></span></li></ul></div>
+    </div>
+  </main>
+
+  <footer class="legend-bar">
+    <div class="legend-items">
+      <div class="legend-item"><span class="legend-line line-solid-fk"></span> Verified FK (1:N)</div>
+      <div class="legend-item"><span class="legend-line line-solid-1to1"></span> Verified FK (1:1 Unique)</div>
+      <div class="legend-item"><span class="legend-line line-dashed-logical"></span> Logical / Polymorphic (No DB FK)</div>
+      <div class="legend-item"><span class="kbadge kb-pk">PK</span> Primary Key</div>
+      <div class="legend-item"><span class="kbadge kb-fk">FK</span> Foreign Key</div>
+      <div class="legend-item"><span class="kbadge kb-uq">UQ</span> Unique</div>
+      <div class="legend-item"><span class="null-mark">?</span> Nullable</div>
+      <div class="legend-item" style="color:#6B7280;font-weight:500;">(CASC=Cascade · REST=Restrict · NULL=Set Null)</div>
+    </div>
+    
+  </footer>
+</div>
+
+<aside id="inspector" class="inspector interactive-only">
+  <div class="inspector-hdr">
+    <h3 id="insp-title">Table Details</h3>
+    <button id="btn-close-insp" class="btn">Close</button>
+  </div>
+  <div id="insp-body" class="inspector-body"></div>
+</aside>
+
+<script>
+window.__ERD_CONFIG__ = {"stageWidth": 1950, "stageHeight": 940, "dense": false, "showEdgeLabels": true, "edges": [{"from_table": "banners", "from_col": "training_id", "to_table": "trainings", "to_col": "id", "cardinality": "1:N", "delete_rule": "SET NULL", "type": "fk", "shortLabel": "1:N (NULL)"}, {"from_table": "training_images", "from_col": "training_id", "to_table": "trainings", "to_col": "id", "cardinality": "1:N", "delete_rule": "CASCADE", "type": "fk", "shortLabel": "1:N (CASC)"}, {"from_table": "training_sessions", "from_col": "attendance_locked_by", "to_table": "users", "to_col": "id", "cardinality": "1:N", "delete_rule": "SET NULL", "type": "fk", "shortLabel": "1:N (NULL)"}, {"from_table": "training_sessions", "from_col": "completion_finalized_by", "to_table": "users", "to_col": "id", "cardinality": "1:N", "delete_rule": "SET NULL", "type": "fk", "shortLabel": "1:N (NULL)"}, {"from_table": "training_sessions", "from_col": "instructor_id", "to_table": "instructors", "to_col": "id", "cardinality": "1:N", "delete_rule": "SET NULL", "type": "fk", "shortLabel": "1:N (NULL)"}, {"from_table": "training_sessions", "from_col": "training_id", "to_table": "trainings", "to_col": "id", "cardinality": "1:N", "delete_rule": "RESTRICT", "type": "fk", "shortLabel": "1:N (REST)"}, {"from_table": "training_sessions", "from_col": "venue_id", "to_table": "venues", "to_col": "id", "cardinality": "1:N", "delete_rule": "SET NULL", "type": "fk", "shortLabel": "1:N (NULL)"}, {"from_table": "trainings", "from_col": "training_category_id", "to_table": "training_categories", "to_col": "id", "cardinality": "1:N", "delete_rule": "RESTRICT", "type": "fk", "shortLabel": "1:N (REST)"}], "busYs": [24, 902]};
+window.__ERD_META__ = {"tables": {"training_sessions": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "training_id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": false, "is_fk": true, "is_unique": false, "extra": "", "fk_target": {"referenced_table": "trainings", "referenced_column": "id", "constraint": "training_sessions_training_id_foreign", "update_rule": "NO ACTION", "delete_rule": "RESTRICT"}}, {"name": "venue_id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": true, "is_pk": false, "is_fk": true, "is_unique": false, "extra": "", "fk_target": {"referenced_table": "venues", "referenced_column": "id", "constraint": "training_sessions_venue_id_foreign", "update_rule": "NO ACTION", "delete_rule": "SET NULL"}}, {"name": "instructor_id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": true, "is_pk": false, "is_fk": true, "is_unique": false, "extra": "", "fk_target": {"referenced_table": "instructors", "referenced_column": "id", "constraint": "training_sessions_instructor_id_foreign", "update_rule": "NO ACTION", "delete_rule": "SET NULL"}}, {"name": "starts_at", "column_type": "datetime", "data_type": "datetime", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "ends_at", "column_type": "datetime", "data_type": "datetime", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "timezone", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "registration_deadline", "column_type": "datetime", "data_type": "datetime", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "capacity", "column_type": "int unsigned", "data_type": "int", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "fee_cents", "column_type": "int unsigned", "data_type": "int", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "online_join_details", "column_type": "text", "data_type": "text", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "status", "column_type": "enum('draft','scheduled','open','closed','postponed','cancelled','completed')", "data_type": "enum", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "updated_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "status_note", "column_type": "text", "data_type": "text", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "attendance_locked_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "attendance_locked_by", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": true, "is_pk": false, "is_fk": true, "is_unique": false, "extra": "", "fk_target": {"referenced_table": "users", "referenced_column": "id", "constraint": "training_sessions_attendance_locked_by_foreign", "update_rule": "NO ACTION", "delete_rule": "SET NULL"}}, {"name": "evaluation_required", "column_type": "tinyint(1)", "data_type": "tinyint", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "completion_finalized_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "completion_finalized_by", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": true, "is_pk": false, "is_fk": true, "is_unique": false, "extra": "", "fk_target": {"referenced_table": "users", "referenced_column": "id", "constraint": "training_sessions_completion_finalized_by_foreign", "update_rule": "NO ACTION", "delete_rule": "SET NULL"}}], "foreign_keys": [{"constraint_name": "training_sessions_attendance_locked_by_foreign", "table": "training_sessions", "columns": ["attendance_locked_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL"}, {"constraint_name": "training_sessions_completion_finalized_by_foreign", "table": "training_sessions", "columns": ["completion_finalized_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL"}, {"constraint_name": "training_sessions_instructor_id_foreign", "table": "training_sessions", "columns": ["instructor_id"], "referenced_table": "instructors", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL"}, {"constraint_name": "training_sessions_training_id_foreign", "table": "training_sessions", "columns": ["training_id"], "referenced_table": "trainings", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "RESTRICT"}, {"constraint_name": "training_sessions_venue_id_foreign", "table": "training_sessions", "columns": ["venue_id"], "referenced_table": "venues", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL"}]}, "users": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "name", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "email", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": true, "extra": "", "fk_target": null}, {"name": "email_verified_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "password", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "is_active", "column_type": "tinyint(1)", "data_type": "tinyint", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "remember_token", "column_type": "varchar(100)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "updated_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}, "trainings": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "public_id", "column_type": "char(36)", "data_type": "char", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": true, "extra": "", "fk_target": null}, {"name": "training_category_id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": false, "is_fk": true, "is_unique": false, "extra": "", "fk_target": {"referenced_table": "training_categories", "referenced_column": "id", "constraint": "trainings_training_category_id_foreign", "update_rule": "NO ACTION", "delete_rule": "RESTRICT"}}, {"name": "title", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "slug", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": true, "extra": "", "fk_target": null}, {"name": "short_description", "column_type": "text", "data_type": "text", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "description", "column_type": "longtext", "data_type": "longtext", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "objectives", "column_type": "text", "data_type": "text", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "learning_outcomes", "column_type": "text", "data_type": "text", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "target_participants", "column_type": "text", "data_type": "text", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "prerequisites", "column_type": "text", "data_type": "text", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "duration_minutes", "column_type": "int unsigned", "data_type": "int", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "fee_cents", "column_type": "int unsigned", "data_type": "int", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "promotional_fee_cents", "column_type": "int unsigned", "data_type": "int", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "currency", "column_type": "char(3)", "data_type": "char", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "thumbnail_path", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "cover_path", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "brochure_path", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "delivery_type", "column_type": "enum('physical','online','hybrid')", "data_type": "enum", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "default_capacity", "column_type": "int unsigned", "data_type": "int", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "registration_instructions", "column_type": "text", "data_type": "text", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "status", "column_type": "enum('draft','published','archived')", "data_type": "enum", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "published_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "updated_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "deleted_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "is_featured", "column_type": "tinyint(1)", "data_type": "tinyint", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "is_demo", "column_type": "tinyint(1)", "data_type": "tinyint", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "min_attendance_percentage", "column_type": "decimal(5,2)", "data_type": "decimal", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "has_assessment", "column_type": "tinyint(1)", "data_type": "tinyint", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "passing_score", "column_type": "decimal(5,2)", "data_type": "decimal", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "certificate_validity_months", "column_type": "smallint unsigned", "data_type": "smallint", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "signatory_name", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "signatory_title", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "certificate_heading", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": [{"constraint_name": "trainings_training_category_id_foreign", "table": "trainings", "columns": ["training_category_id"], "referenced_table": "training_categories", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "RESTRICT"}]}, "training_images": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "training_id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": false, "is_fk": true, "is_unique": false, "extra": "", "fk_target": {"referenced_table": "trainings", "referenced_column": "id", "constraint": "training_images_training_id_foreign", "update_rule": "NO ACTION", "delete_rule": "CASCADE"}}, {"name": "path", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "alt_text", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "sort_order", "column_type": "int unsigned", "data_type": "int", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "updated_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": [{"constraint_name": "training_images_training_id_foreign", "table": "training_images", "columns": ["training_id"], "referenced_table": "trainings", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "CASCADE"}]}, "instructors": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "name", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "email", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "biography", "column_type": "text", "data_type": "text", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "photo_path", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "is_active", "column_type": "tinyint(1)", "data_type": "tinyint", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "updated_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "professional_title", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "specialization", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "phone", "column_type": "varchar(32)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}, "training_categories": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "name", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "slug", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": true, "extra": "", "fk_target": null}, {"name": "description", "column_type": "text", "data_type": "text", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "image_path", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "icon", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "is_active", "column_type": "tinyint(1)", "data_type": "tinyint", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "sort_order", "column_type": "int unsigned", "data_type": "int", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "updated_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}, "banners": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "training_id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": true, "is_pk": false, "is_fk": true, "is_unique": false, "extra": "", "fk_target": {"referenced_table": "trainings", "referenced_column": "id", "constraint": "banners_training_id_foreign", "update_rule": "NO ACTION", "delete_rule": "SET NULL"}}, {"name": "title", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "description", "column_type": "text", "data_type": "text", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "image_path", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "alt_text", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "cta_label", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "cta_url", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "sort_order", "column_type": "int unsigned", "data_type": "int", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "is_active", "column_type": "tinyint(1)", "data_type": "tinyint", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "starts_at", "column_type": "datetime", "data_type": "datetime", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "expires_at", "column_type": "datetime", "data_type": "datetime", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "updated_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "is_demo", "column_type": "tinyint(1)", "data_type": "tinyint", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": [{"constraint_name": "banners_training_id_foreign", "table": "banners", "columns": ["training_id"], "referenced_table": "trainings", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL"}]}, "venues": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "name", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "address", "column_type": "text", "data_type": "text", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "city", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "state", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "capacity", "column_type": "int unsigned", "data_type": "int", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "is_active", "column_type": "tinyint(1)", "data_type": "tinyint", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "updated_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "postal_code", "column_type": "varchar(20)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "type", "column_type": "enum('physical','online')", "data_type": "enum", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "contact_name", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "contact_email", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "contact_phone", "column_type": "varchar(32)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}}, "relations": [{"constraint_name": "attendance_histories_changed_by_user_id_foreign", "table": "attendance_histories", "columns": ["changed_by_user_id"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "attendance_records_recorded_by_foreign", "table": "attendance_records", "columns": ["recorded_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "RESTRICT", "cardinality": "1:N"}, {"constraint_name": "attendance_records_training_session_id_foreign", "table": "attendance_records", "columns": ["training_session_id"], "referenced_table": "training_sessions", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "CASCADE", "cardinality": "1:N"}, {"constraint_name": "audit_logs_user_id_foreign", "table": "audit_logs", "columns": ["user_id"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "banners_training_id_foreign", "table": "banners", "columns": ["training_id"], "referenced_table": "trainings", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "certificates_approved_by_foreign", "table": "certificates", "columns": ["approved_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "RESTRICT", "cardinality": "1:N"}, {"constraint_name": "certificates_reissued_by_foreign", "table": "certificates", "columns": ["reissued_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "certificates_revoked_by_foreign", "table": "certificates", "columns": ["revoked_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "RESTRICT", "cardinality": "1:N"}, {"constraint_name": "certificates_training_id_foreign", "table": "certificates", "columns": ["training_id"], "referenced_table": "trainings", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "CASCADE", "cardinality": "1:N"}, {"constraint_name": "certificates_training_session_id_foreign", "table": "certificates", "columns": ["training_session_id"], "referenced_table": "training_sessions", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "CASCADE", "cardinality": "1:N"}, {"constraint_name": "participant_checkin_tokens_training_session_id_foreign", "table": "participant_checkin_tokens", "columns": ["training_session_id"], "referenced_table": "training_sessions", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "CASCADE", "cardinality": "1:N"}, {"constraint_name": "participant_checkin_tokens_used_by_user_id_foreign", "table": "participant_checkin_tokens", "columns": ["used_by_user_id"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "participants_user_id_foreign", "table": "participants", "columns": ["user_id"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:1"}, {"constraint_name": "refunds_authorized_by_foreign", "table": "refunds", "columns": ["authorized_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "RESTRICT", "cardinality": "1:N"}, {"constraint_name": "refunds_disbursed_by_foreign", "table": "refunds", "columns": ["disbursed_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "registration_status_histories_changed_by_foreign", "table": "registration_status_histories", "columns": ["changed_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "registrations_resolved_by_foreign", "table": "registrations", "columns": ["resolved_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "registrations_training_session_id_foreign", "table": "registrations", "columns": ["training_session_id"], "referenced_table": "training_sessions", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "RESTRICT", "cardinality": "1:N"}, {"constraint_name": "registrations_user_id_foreign", "table": "registrations", "columns": ["user_id"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "RESTRICT", "cardinality": "1:N"}, {"constraint_name": "seat_reservations_training_session_id_foreign", "table": "seat_reservations", "columns": ["training_session_id"], "referenced_table": "training_sessions", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "RESTRICT", "cardinality": "1:N"}, {"constraint_name": "training_completion_records_approved_by_foreign", "table": "training_completion_records", "columns": ["approved_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "training_completion_records_locked_by_foreign", "table": "training_completion_records", "columns": ["locked_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "training_completion_records_reopened_by_foreign", "table": "training_completion_records", "columns": ["reopened_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "training_completion_records_training_session_id_foreign", "table": "training_completion_records", "columns": ["training_session_id"], "referenced_table": "training_sessions", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "CASCADE", "cardinality": "1:N"}, {"constraint_name": "training_evaluations_training_session_id_foreign", "table": "training_evaluations", "columns": ["training_session_id"], "referenced_table": "training_sessions", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "CASCADE", "cardinality": "1:N"}, {"constraint_name": "training_images_training_id_foreign", "table": "training_images", "columns": ["training_id"], "referenced_table": "trainings", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "CASCADE", "cardinality": "1:N"}, {"constraint_name": "training_sessions_attendance_locked_by_foreign", "table": "training_sessions", "columns": ["attendance_locked_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "training_sessions_completion_finalized_by_foreign", "table": "training_sessions", "columns": ["completion_finalized_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "training_sessions_instructor_id_foreign", "table": "training_sessions", "columns": ["instructor_id"], "referenced_table": "instructors", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "training_sessions_training_id_foreign", "table": "training_sessions", "columns": ["training_id"], "referenced_table": "trainings", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "RESTRICT", "cardinality": "1:N"}, {"constraint_name": "training_sessions_venue_id_foreign", "table": "training_sessions", "columns": ["venue_id"], "referenced_table": "venues", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "trainings_training_category_id_foreign", "table": "trainings", "columns": ["training_category_id"], "referenced_table": "training_categories", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "RESTRICT", "cardinality": "1:N"}], "unconstrained": [{"table": "audit_logs", "column": "subject_type", "column_type": "varchar(255)", "nullable": true}, {"table": "audit_logs", "column": "subject_id", "column_type": "bigint unsigned", "nullable": true}, {"table": "model_has_permissions", "column": "model_type", "column_type": "varchar(255)", "nullable": false}, {"table": "model_has_permissions", "column": "model_id", "column_type": "bigint unsigned", "nullable": false}, {"table": "model_has_roles", "column": "model_type", "column_type": "varchar(255)", "nullable": false}, {"table": "model_has_roles", "column": "model_id", "column_type": "bigint unsigned", "nullable": false}, {"table": "notification_outbox", "column": "notification_type", "column_type": "varchar(64)", "nullable": false}, {"table": "notifications", "column": "notifiable_type", "column_type": "varchar(255)", "nullable": false}, {"table": "notifications", "column": "notifiable_id", "column_type": "bigint unsigned", "nullable": false}, {"table": "payment_attempts", "column": "bill_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payment_attempts", "column": "checkout_session_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payment_attempts", "column": "payment_intent_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payment_transactions", "column": "provider_event_id", "column_type": "varchar(255)", "nullable": false}, {"table": "payment_webhook_events", "column": "provider_bill_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payment_webhook_events", "column": "event_type", "column_type": "varchar(64)", "nullable": false}, {"table": "payment_webhook_events", "column": "provider_event_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payments", "column": "provider_payment_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payments", "column": "provider_bill_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payments", "column": "provider_transaction_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payments", "column": "checkout_session_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payments", "column": "payment_intent_id", "column_type": "varchar(255)", "nullable": true}, {"table": "refunds", "column": "provider_refund_id", "column_type": "varchar(255)", "nullable": true}, {"table": "sessions", "column": "user_id", "column_type": "bigint unsigned", "nullable": true}, {"table": "training_completion_records", "column": "clearance_type", "column_type": "varchar(50)", "nullable": true}, {"table": "trainings", "column": "public_id", "column_type": "char(36)", "nullable": false}, {"table": "trainings", "column": "delivery_type", "column_type": "enum('physical','online','hybrid')", "nullable": false}]};
+
+(function () {
+  const CFG = window.__ERD_CONFIG__;
+  const META = window.__ERD_META__;
+  const viewport = document.getElementById("viewport");
+  const stage = document.getElementById("stage");
+  const svg = document.getElementById("edges-svg");
+  const labelsHost = document.getElementById("edge-labels");
+
+  const params = new URLSearchParams(window.location.search);
+  const isCapture = params.get("capture") === "1";
+  if (isCapture) document.body.classList.add("capture-mode");
+
+  let scale = 1;
+  let tx = 0;
+  let ty = 0;
+  let selectedTable = null;
+  let compactKeysOnly = false;
+
+  function applyTransform() {
+    stage.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+    const zEl = document.getElementById("zoom-pct");
+    if (zEl) zEl.textContent = Math.round(scale * 100) + "%";
+  }
+
+  function fitToViewport() {
+    const vw = viewport.clientWidth;
+    const vh = viewport.clientHeight;
+    const sw = CFG.stageWidth;
+    const sh = CFG.stageHeight;
+    const pad = isCapture ? 8 : 22;
+    const s = Math.min((vw - pad * 2) / sw, (vh - pad * 2) / sh);
+    scale = Math.max(0.2, Math.min(2.2, s));
+    tx = (vw - sw * scale) / 2;
+    ty = (vh - sh * scale) / 2;
+    applyTransform();
+  }
+
+  function getRowAnchor(tableName, colName, side) {
+    const card = document.querySelector(`.table-card[data-table="${tableName}"]`);
+    if (!card) return null;
+    const cx = parseFloat(card.style.left);
+    const cy = parseFloat(card.style.top);
+    const cw = card.offsetWidth;
+    const ch = card.offsetHeight;
+    const row = card.querySelector(`.col-row[data-col="${colName}"]`);
+    let ry = cy + Math.min(28, ch / 2);
+    if (row && row.offsetParent !== null) {
+      ry = cy + row.offsetTop + row.offsetHeight / 2;
+    }
+    return {
+      x: side === "left" ? cx : cx + cw,
+      y: ry,
+      cx, cy, cw, ch
+    };
+  }
+
+  function rectIntersectsHSeg(x1, x2, y, cardRect) {
+    const minX = Math.min(x1, x2), maxX = Math.max(x1, x2);
+    return y > cardRect.top - 5 && y < cardRect.bottom + 5 && maxX > cardRect.left - 3 && minX < cardRect.right + 3;
+  }
+
+  function rectIntersectsVSeg(x, y1, y2, cardRect) {
+    const minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
+    return x > cardRect.left - 5 && x < cardRect.right + 5 && maxY > cardRect.top - 3 && minY < cardRect.bottom + 3;
+  }
+
+  function rectsOverlap(a, b) {
+    return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+  }
+
+  function collectCardRects() {
+    const rects = [];
+    document.querySelectorAll(".table-card").forEach(el => {
+      if (el.style.display === "none") return;
+      rects.push({
+        name: el.dataset.table,
+        left: parseFloat(el.style.left),
+        top: parseFloat(el.style.top),
+        right: parseFloat(el.style.left) + el.offsetWidth,
+        bottom: parseFloat(el.style.top) + el.offsetHeight,
+      });
+    });
+    return rects;
+  }
+
+  function roundedOrthoPath(pts, r = 6) {
+    if (pts.length < 2) return "";
+    let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
+      const dx1 = p1.x - p0.x, dy1 = p1.y - p0.y;
+      const dx2 = p2.x - p1.x, dy2 = p2.y - p1.y;
+      const len1 = Math.hypot(dx1, dy1), len2 = Math.hypot(dx2, dy2);
+      const rad = Math.min(r, len1 / 2, len2 / 2);
+      if (rad < 1) {
+        d += ` L ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+      } else {
+        const ax = p1.x - (dx1 / len1) * rad;
+        const ay = p1.y - (dy1 / len1) * rad;
+        const bx = p1.x + (dx2 / len2) * rad;
+        const by = p1.y + (dy2 / len2) * rad;
+        d += ` L ${ax.toFixed(1)} ${ay.toFixed(1)} Q ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`;
+      }
+    }
+    const last = pts[pts.length - 1];
+    d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
+    return d;
+  }
+
+  function findClearLabelPos(pts, text, cardRects, placedLabels) {
+    const estW = Math.max(38, text.length * 6.2 + 14);
+    const estH = 17;
+    const candidates = [];
+    // Generate sample points along the longer interior segments
+    for (let i = 1; i < pts.length - 1; i++) {
+      const p1 = pts[i], p2 = pts[i + 1];
+      const len = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      if (len < 28) continue;
+      [0.5, 0.32, 0.68, 0.2, 0.8].forEach(t => {
+        candidates.push({
+          x: p1.x + (p2.x - p1.x) * t - estW / 2,
+          y: p1.y + (p2.y - p1.y) * t - estH / 2,
+          prio: Math.abs(p2.x - p1.x) > Math.abs(p2.y - p1.y) ? 0 : 1,
+        });
+      });
+    }
+    candidates.sort((a, b) => a.prio - b.prio);
+    for (const c of candidates) {
+      const box = { left: c.x - 2, top: c.y - 2, right: c.x + estW + 2, bottom: c.y + estH + 2 };
+      let hit = false;
+      for (const cr of cardRects) {
+        if (rectsOverlap(box, cr)) { hit = true; break; }
+      }
+      if (!hit) {
+        for (const pl of placedLabels) {
+          if (rectsOverlap(box, pl)) { hit = true; break; }
+        }
+      }
+      if (!hit) {
+        placedLabels.push(box);
+        return { x: c.x, y: c.y };
+      }
+    }
+    return null;
+  }
+
+  function renderEdges() {
+    svg.innerHTML = "";
+    labelsHost.innerHTML = "";
+    const rects = collectCardRects();
+    const rectMap = Object.fromEntries(rects.map(r => [r.name, r]));
+    const placedLabels = [];
+
+    const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+    function addMarker(id, stroke, type) {
+      const m = document.createElementNS("http://www.w3.org/2000/svg", "marker");
+      m.setAttribute("id", id);
+      m.setAttribute("viewBox", "0 0 12 12");
+      m.setAttribute("refX", "10");
+      m.setAttribute("refY", "6");
+      m.setAttribute("markerWidth", "10");
+      m.setAttribute("markerHeight", "10");
+      m.setAttribute("orient", "auto-start-reverse");
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      if (type === "crowsfoot") {
+        p.setAttribute("d", "M 0 1 L 10 6 L 0 11 M 10 6 L 0 6 M 10 1.5 L 10 10.5");
+        p.setAttribute("fill", "none");
+      } else if (type === "one") {
+        p.setAttribute("d", "M 6 1.5 L 6 10.5 M 9.5 1.5 L 9.5 10.5");
+        p.setAttribute("fill", "none");
+      } else if (type === "arrow") {
+        p.setAttribute("d", "M 2 2 L 10 6 L 2 10");
+        p.setAttribute("fill", "none");
+      }
+      p.setAttribute("stroke", stroke);
+      p.setAttribute("stroke-width", "1.6");
+      m.appendChild(p);
+      defs.appendChild(m);
+    }
+    addMarker("m-one-dark", "#1C1C1C", "one");
+    addMarker("m-one-gold", "#D97706", "one");
+    addMarker("m-many-dark", "#1C1C1C", "crowsfoot");
+    addMarker("m-many-gold", "#D97706", "crowsfoot");
+    addMarker("m-arrow-orange", "#FB9709", "arrow");
+    svg.appendChild(defs);
+
+    const candidateEdges = CFG.edges;
+    const laneCounter = {};
+    const horizontalBuses = CFG.busYs || [22, CFG.stageHeight - 24];
+    const busTrackCount = {};
+
+    candidateEdges.forEach((edge, idx) => {
+      const fromR = rectMap[edge.from_table];
+      const toR = rectMap[edge.to_table];
+      if (!fromR || !toR) return;
+
+      const isSelf = edge.from_table === edge.to_table;
+      let pts = [];
+
+      if (isSelf) {
+        const a1 = getRowAnchor(edge.from_table, edge.from_col, "right");
+        const a2 = getRowAnchor(edge.to_table, edge.to_col, "right");
+        if (!a1 || !a2) return;
+        const loopX = Math.max(a1.x, a2.x) + 38;
+        pts = [
+          { x: a1.x, y: a1.y },
+          { x: loopX, y: a1.y },
+          { x: loopX, y: a2.y },
+          { x: a2.x, y: a2.y },
+        ];
+      } else {
+        const fromCx = (fromR.left + fromR.right) / 2;
+        const toCx = (toR.left + toR.right) / 2;
+        let fromSide = "right", toSide = "left";
+        if (Math.abs(fromCx - toCx) < 40) {
+          fromSide = "right";
+          toSide = "right";
+        } else if (fromCx > toCx) {
+          fromSide = "left";
+          toSide = "right";
+        }
+        const a1 = getRowAnchor(edge.from_table, edge.from_col, fromSide);
+        const a2 = getRowAnchor(edge.to_table, edge.to_col, toSide);
+        if (!a1 || !a2) return;
+
+        const gutterKey1 = `${fromSide}:${Math.round(a1.x / 60)}`;
+        laneCounter[gutterKey1] = (laneCounter[gutterKey1] || 0) + 1;
+        const offset1 = 14 + ((laneCounter[gutterKey1] - 1) % 7) * 8;
+
+        const gutterKey2 = `${toSide}:${Math.round(a2.x / 60)}`;
+        laneCounter[gutterKey2] = (laneCounter[gutterKey2] || 0) + 1;
+        const offset2 = 14 + ((laneCounter[gutterKey2] - 1) % 7) * 8;
+
+        const x1Out = fromSide === "right" ? a1.x + offset1 : a1.x - offset1;
+        const x2Out = toSide === "right" ? a2.x + offset2 : a2.x - offset2;
+
+        if (fromSide === toSide && Math.abs(fromCx - toCx) < 40) {
+          const rx = Math.max(a1.x, a2.x) + 18 + ((idx % 5) * 9);
+          // Check if rx vertical segment crosses any card in the same column
+          let sameColBlocked = false;
+          for (const cr of rects) {
+            if (cr.name === edge.from_table || cr.name === edge.to_table) continue;
+            if (rectIntersectsVSeg(rx, a1.y, a2.y, cr)) { sameColBlocked = true; break; }
+          }
+          const finalRx = sameColBlocked ? Math.max(a1.x, a2.x) + 46 : rx;
+          pts = [
+            { x: a1.x, y: a1.y },
+            { x: finalRx, y: a1.y },
+            { x: finalRx, y: a2.y },
+            { x: a2.x, y: a2.y },
+          ];
+        } else {
+          // Prefer direct gutter Z-route if completely unobstructed
+          const gapSpread = ((idx % 7) - 3) * 7;
+          const midX = (x1Out + x2Out) / 2 + gapSpread;
+          let blocked = false;
+          for (const cr of rects) {
+            if (cr.name === edge.from_table || cr.name === edge.to_table) continue;
+            if (
+              rectIntersectsHSeg(a1.x, midX, a1.y, cr) ||
+              rectIntersectsHSeg(midX, a2.x, a2.y, cr) ||
+              rectIntersectsVSeg(midX, a1.y, a2.y, cr)
+            ) {
+              blocked = true;
+              break;
+            }
+          }
+          if (!blocked) {
+            pts = [
+              { x: a1.x, y: a1.y },
+              { x: midX, y: a1.y },
+              { x: midX, y: a2.y },
+              { x: a2.x, y: a2.y },
+            ];
+          } else {
+            // Pick cleanest horizontal bus channel (top or bottom highway) with wide track separation
+            const avgY = (a1.y + a2.y) / 2;
+            let bestBusIdx = 0;
+            let bestScore = Infinity;
+            horizontalBuses.forEach((by, bi) => {
+              let hits = 0;
+              for (const cr of rects) {
+                if (rectIntersectsHSeg(x1Out, x2Out, by, cr)) hits++;
+                if (rectIntersectsVSeg(x1Out, a1.y, by, cr) && cr.name !== edge.from_table) hits += 0.25;
+                if (rectIntersectsVSeg(x2Out, a2.y, by, cr) && cr.name !== edge.to_table) hits += 0.25;
+              }
+              const score = hits * 5000 + Math.abs(by - avgY);
+              if (score < bestScore) { bestScore = score; bestBusIdx = bi; }
+            });
+            const tIdx = busTrackCount[bestBusIdx] || 0;
+            busTrackCount[bestBusIdx] = tIdx + 1;
+            const spread = ((tIdx % 6) - 2.5) * 9;
+            const by = horizontalBuses[bestBusIdx] + spread;
+            pts = [
+              { x: a1.x, y: a1.y },
+              { x: x1Out, y: a1.y },
+              { x: x1Out, y: by },
+              { x: x2Out, y: by },
+              { x: x2Out, y: a2.y },
+              { x: a2.x, y: a2.y },
+            ];
+          }
+        }
+      }
+
+      const d = roundedOrthoPath(pts, CFG.dense ? 4 : 7);
+      const isLogical = edge.type === "logical" || edge.type === "polymorphic";
+      const isOneToOne = edge.cardinality === "1:1";
+      const stroke = isLogical ? "#FB9709" : (isOneToOne ? "#D97706" : "#1C1C1C");
+
+      const halo = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      halo.setAttribute("d", d);
+      halo.setAttribute("class", "edge-halo");
+      halo.setAttribute("stroke-width", CFG.dense ? "3" : "4.2");
+      svg.appendChild(halo);
+
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", d);
+      p.setAttribute("class", "edge-path");
+      p.setAttribute("data-from", edge.from_table);
+      p.setAttribute("data-to", edge.to_table);
+      p.setAttribute("stroke", stroke);
+      p.setAttribute("stroke-width", isLogical ? (CFG.dense ? "1.5" : "2.0") : (CFG.dense ? "1.3" : "1.8"));
+      p.setAttribute("stroke-opacity", CFG.dense ? "0.75" : "0.88");
+      if (isLogical) {
+        p.setAttribute("stroke-dasharray", "6 4");
+        p.setAttribute("marker-end", "url(#m-arrow-orange)");
+      } else if (isOneToOne) {
+        p.setAttribute("marker-start", "url(#m-one-gold)");
+        p.setAttribute("marker-end", "url(#m-one-gold)");
+      } else {
+        p.setAttribute("marker-start", "url(#m-many-dark)");
+        p.setAttribute("marker-end", "url(#m-one-dark)");
+      }
+      svg.appendChild(p);
+
+      if (CFG.showEdgeLabels) {
+        const pos = findClearLabelPos(pts, edge.shortLabel, rects, placedLabels);
+        if (pos) {
+          const pill = document.createElement("div");
+          pill.className = "edge-label-pill" + (isLogical ? " logical" : (isOneToOne ? " one-to-one" : ""));
+          pill.textContent = edge.shortLabel;
+          pill.style.left = pos.x + "px";
+          pill.style.top = pos.y + "px";
+          pill.dataset.from = edge.from_table;
+          pill.dataset.to = edge.to_table;
+          labelsHost.appendChild(pill);
+        }
+      }
+    });
+  }
+
+  function highlightTable(tblName) {
+    selectedTable = tblName;
+    const connected = new Set();
+    if (tblName) {
+      connected.add(tblName);
+      CFG.edges.forEach(e => {
+        if (e.from_table === tblName) connected.add(e.to_table);
+        if (e.to_table === tblName) connected.add(e.from_table);
+      });
+    }
+    document.querySelectorAll(".table-card").forEach(card => {
+      const n = card.dataset.table;
+      card.classList.toggle("selected", n === tblName);
+      card.classList.toggle("dimmed", Boolean(tblName && !connected.has(n)));
+    });
+    svg.querySelectorAll(".edge-path").forEach(p => {
+      const rel = !tblName || p.dataset.from === tblName || p.dataset.to === tblName;
+      p.style.opacity = rel ? "1" : "0.12";
+      p.style.strokeWidth = tblName && rel ? "2.8" : "";
+    });
+    if (tblName) openInspector(tblName);
+  }
+
+  function openInspector(tblName) {
+    const insp = document.getElementById("inspector");
+    if (!insp || isCapture) return;
+    const info = META.tables[tblName];
+    if (!info) return;
+    document.getElementById("insp-title").textContent = tblName + ` (${info.columns.length} cols)`;
+    const outFks = META.relations.filter(r => r.table === tblName);
+    const inFks = META.relations.filter(r => r.referenced_table === tblName);
+    const unc = META.unconstrained.filter(u => u.table === tblName);
+    const body = document.getElementById("insp-body");
+    body.innerHTML = `
+      <div class="inspector-sec">
+        <h4>Columns (${info.columns.length})</h4>
+        <ul class="insp-list">
+          ${info.columns.map(c => `<li><strong>${c.name}</strong> : ${c.column_type}${c.nullable ? "?" : ""} ${c.is_pk ? "[PK]" : ""}${c.is_fk ? "[FK]" : ""}${c.is_unique ? "[UQ]" : ""}</li>`).join("")}
+        </ul>
+      </div>
+      <div class="inspector-sec">
+        <h4>Outgoing Foreign Keys (${outFks.length})</h4>
+        <ul class="insp-list">
+          ${outFks.length ? outFks.map(r => `<li>${r.columns.join(",")} → <strong>${r.referenced_table}.${r.referenced_columns.join(",")}</strong> [${r.cardinality}, ON DELETE ${r.delete_rule}]</li>`).join("") : "<li>None enforced in MySQL</li>"}
+        </ul>
+      </div>
+      <div class="inspector-sec">
+        <h4>Incoming References (${inFks.length})</h4>
+        <ul class="insp-list">
+          ${inFks.length ? inFks.map(r => `<li><strong>${r.table}.${r.columns.join(",")}</strong> [${r.cardinality}, ON DELETE ${r.delete_rule}]</li>`).join("") : "<li>None</li>"}
+        </ul>
+      </div>
+      ${unc.length ? `<div class="inspector-sec"><h4>Unconstrained *_id / *_type Candidates (${unc.length})</h4><ul class="insp-list">${unc.map(u => `<li>${u.column} (${u.column_type})</li>`).join("")}</ul></div>` : ""}
+    `;
+    insp.classList.add("open");
+  }
+
+  let dragging = false, startX = 0, startY = 0;
+  viewport.addEventListener("pointerdown", e => {
+    if (e.target.closest(".table-card")) return;
+    dragging = true;
+    startX = e.clientX - tx;
+    startY = e.clientY - ty;
+    viewport.classList.add("dragging");
+  });
+  window.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    tx = e.clientX - startX;
+    ty = e.clientY - startY;
+    applyTransform();
+  });
+  window.addEventListener("pointerup", () => {
+    dragging = false;
+    viewport.classList.remove("dragging");
+  });
+  viewport.addEventListener("wheel", e => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.09 : 0.92;
+    const rect = viewport.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const next = Math.max(0.2, Math.min(2.5, scale * factor));
+    tx = mx - (mx - tx) * (next / scale);
+    ty = my - (my - ty) * (next / scale);
+    scale = next;
+    applyTransform();
+  }, { passive: false });
+
+  document.querySelectorAll(".table-card").forEach(card => {
+    card.addEventListener("click", e => {
+      e.stopPropagation();
+      const t = card.dataset.table;
+      if (selectedTable === t) {
+        highlightTable(null);
+        const insp = document.getElementById("inspector");
+        if (insp) insp.classList.remove("open");
+      } else {
+        highlightTable(t);
+      }
+    });
+  });
+
+  viewport.addEventListener("click", () => {
+    if (selectedTable) {
+      highlightTable(null);
+      const insp = document.getElementById("inspector");
+      if (insp) insp.classList.remove("open");
+    }
+  });
+
+  const searchInput = document.getElementById("search-input");
+  if (searchInput) {
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        document.querySelectorAll(".table-card").forEach(c => c.classList.remove("dimmed"));
+        svg.querySelectorAll(".edge-path").forEach(p => p.style.opacity = "");
+        return;
+      }
+      document.querySelectorAll(".table-card").forEach(c => {
+        const match = c.dataset.table.toLowerCase().includes(q) || c.innerText.toLowerCase().includes(q);
+        c.classList.toggle("dimmed", !match);
+      });
+    });
+  }
+
+  const domainFilter = document.getElementById("domain-filter");
+  if (domainFilter) {
+    domainFilter.addEventListener("change", () => {
+      const val = domainFilter.value;
+      document.querySelectorAll(".table-card").forEach(c => {
+        const match = val === "all" || c.dataset.domain === val;
+        c.classList.toggle("dimmed", !match);
+      });
+    });
+  }
+
+  const btnIn = document.getElementById("btn-zoom-in");
+  const btnOut = document.getElementById("btn-zoom-out");
+  const btnFit = document.getElementById("btn-fit");
+  const btnKeys = document.getElementById("btn-keys");
+  const btnCloseInsp = document.getElementById("btn-close-insp");
+  if (btnIn) btnIn.onclick = () => { scale = Math.min(2.4, scale * 1.15); applyTransform(); };
+  if (btnOut) btnOut.onclick = () => { scale = Math.max(0.2, scale * 0.87); applyTransform(); };
+  if (btnFit) btnFit.onclick = () => fitToViewport();
+  if (btnCloseInsp) btnCloseInsp.onclick = () => {
+    document.getElementById("inspector").classList.remove("open");
+    highlightTable(null);
+  };
+  if (btnKeys) {
+    btnKeys.onclick = () => {
+      compactKeysOnly = !compactKeysOnly;
+      btnKeys.classList.toggle("active", compactKeysOnly);
+      document.querySelectorAll(".col-row.non-key").forEach(r => {
+        r.style.display = compactKeysOnly ? "none" : "flex";
+      });
+      renderEdges();
+    };
+  }
+
+  window.addEventListener("resize", fitToViewport);
+  fitToViewport();
+  renderEdges();
+  window.__ERD_READY = true;
+})();
+
+</script>
+</body>
+</html>

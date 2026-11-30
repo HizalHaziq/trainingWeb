@@ -1,0 +1,110 @@
+[
+  {
+    "name": "mobile-menu-opens",
+    "pass": true
+  },
+  {
+    "name": "mobile-menu-escape-focus",
+    "pass": true
+  },
+  {
+    "name": "keyboard-dropdown-opens",
+    "pass": true
+  },
+  {
+    "name": "dropdown-escape-focus",
+    "pass": true
+  },
+  {
+    "name": "carousel-next",
+    "pass": true
+  },
+  {
+    "name": "carousel-previous",
+    "pass": true
+  },
+  {
+    "name": "carousel-dot",
+    "pass": true
+  },
+  {
+    "name": "carousel-explicit-play-rotates",
+    "pass": true
+  },
+  {
+    "name": "carousel-pauses-on-hover",
+    "pass": true
+  },
+  {
+    "name": "carousel-pauses-on-focus",
+    "pass": true
+  },
+  {
+    "name": "carousel-explicit-pause",
+    "pass": true
+  },
+  {
+    "name": "system-dark",
+    "pass": true
+  },
+  {
+    "name": "reduced-motion-disables-autoplay",
+    "pass": true
+  },
+  {
+    "name": "light-choice-persists",
+    "pass": true
+  },
+  {
+    "name": "system-choice-follows-os",
+    "pass": true
+  },
+  {
+    "name": "home-search-route",
+    "pass": true
+  },
+  {
+    "name": "live-search-empty-state",
+    "pass": true
+  },
+  {
+    "name": "catalogue-category-url",
+    "pass": true
+  },
+  {
+    "name": "wizard-validation-feedback",
+    "pass": true
+  },
+  {
+    "name": "individual-review",
+    "pass": true
+  },
+  {
+    "name": "privacy-required-on-submit",
+    "pass": true
+  },
+  {
+    "name": "individual-confirmation",
+    "pass": true
+  },
+  {
+    "name": "company-two-participants",
+    "pass": true
+  },
+  {
+    "name": "company-review-retains-values",
+    "pass": true
+  },
+  {
+    "name": "company-confirmation",
+    "pass": true
+  },
+  {
+    "name": "checkout-initiation-present",
+    "pass": true
+  },
+  {
+    "name": "checkout-safely-unavailable",
+    "pass": true
+  }
+]

@@ -1,0 +1,50 @@
+{
+  "phpunit-baseline.log": {
+    "tool": "phpunit",
+    "result": "failed",
+    "tests": 458,
+    "passed": 455,
+    "assertions": 2477,
+    "duration_ms": 34465,
+    "failed": 3,
+    "failures": [
+      {
+        "test": "Tests\\Feature\\PhaseThirteenSecurityTest::test_staging_storage_namespace_prevents_same_filename_overwrites",
+        "file": "tests/Feature/PhaseThirteenSecurityTest.php",
+        "line": 152,
+        "message": "Failed asserting that two strings are identical."
+      },
+      {
+        "test": "Tests\\Feature\\PostAuditCompletionLifecycleTest::test_viewing_completion_management_does_not_rewrite_historical_records",
+        "file": "tests/Feature/PostAuditCompletionLifecycleTest.php",
+        "line": 114,
+        "message": "Expected response status code [200] but received 500."
+      },
+      {
+        "test": "Tests\\Feature\\PublicWebsiteTest::test_homepage_features_published_programmes_and_their_categories",
+        "file": "tests/Feature/PublicWebsiteTest.php",
+        "line": 26,
+        "message": "Failed asserting that '<!doctype html>\\n"
+      }
+    ],
+    "errors": []
+  },
+  "phpunit-assessment-06.log": {
+    "tool": "phpunit",
+    "result": "failed",
+    "tests": 43,
+    "passed": 42,
+    "assertions": 173,
+    "duration_ms": 8123,
+    "failed": 1,
+    "failures": [
+      {
+        "test": "Tests\\Feature\\F1AssessmentIntegrationTest::test_real_filament_score_form_rejects_invalid_precision",
+        "file": "tests/Feature/F1AssessmentIntegrationTest.php",
+        "line": 362,
+        "message": "Score regex validation was detected, but assertSee of the custom validation message failed in the rendered root HTML."
+      }
+    ],
+    "errors": []
+  }
+}

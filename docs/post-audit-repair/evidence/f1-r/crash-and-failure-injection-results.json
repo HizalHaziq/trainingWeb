@@ -1,0 +1,78 @@
+[UAT-MYSQL] Starting isolated mysqld on port 33061...
+[UAT-MYSQL] mysqld is ready on port 33061.
+{
+    "stage": "F1-R Crash Recovery & Storage Failure-Injection Verification",
+    "executed_at": "2026-11-13T03:17:38+00:00",
+    "database": "company_training_f1_uat",
+    "port": 33061,
+    "scenarios": {
+        "boundary_01_before_temp_write_render_exception": {
+            "passed": true,
+            "db_certificate_rows": 0,
+            "outbox_rows": 0
+        },
+        "boundary_02_after_db_insert_before_temp_write": {
+            "passed": true,
+            "db_certificate_rows": 0,
+            "outbox_rows": 0
+        },
+        "boundary_03_04_temp_write_failure_and_partial_write": {
+            "passed": true,
+            "db_certificate_rows": 0,
+            "outbox_rows": 0
+        },
+        "boundary_05_after_temp_write_before_db_commit": {
+            "passed": true,
+            "temp_file_cleaned": true,
+            "db_certificate_rows": 0,
+            "outbox_rows": 0
+        },
+        "boundary_06_failure_during_final_pdf_promotion": {
+            "passed": true,
+            "certificate_valid": false,
+            "existing_final_pdf_preserved": true,
+            "outbox_rows": 0
+        },
+        "boundary_07_real_subprocess_sigkill_and_recovery": {
+            "passed": true,
+            "pre_recovery": {
+                "child_signaled": true,
+                "termsig": 9,
+                "cert_exists_in_db": true,
+                "cert_id": 13,
+                "cert_number": "CERT-2026-000009",
+                "cert_token": "54c28a81-c8a2-469c-af0d-34091e3981b6",
+                "file_path_before_recovery": null,
+                "has_pending_pdf_before_recovery": true,
+                "is_valid_before_recovery": false,
+                "canonical_pdf_exists_before_recovery": false,
+                "outbox_count_before_recovery": 0
+            },
+            "post_recovery": {
+                "same_id": true,
+                "same_number": true,
+                "same_token": true,
+                "file_path_after_recovery": "certificates\/CERT-2026-000009.pdf",
+                "is_valid_after_recovery": true,
+                "canonical_pdf_exists_after_recovery": true,
+                "canonical_pdf_sha256": "ec4cec263eb653c206c6309678244104833f8606713d536be095b21434535ae0",
+                "outbox_count_after_recovery": 1,
+                "total_certificates_for_participant": 1
+            }
+        },
+        "boundary_08_09_after_pdf_finalize_outbox_failure_and_retry": {
+            "passed": true,
+            "pdf_sha256_unchanged": true,
+            "outbox_before_retry": 0,
+            "outbox_after_retry": 1
+        },
+        "boundary_10_11_12_revocation_and_reissue_preservation": {
+            "passed": true,
+            "original_pdf_sha256_preserved": true,
+            "derived_revoked_pdf_exists": true,
+            "reissue_refused": true
+        }
+    },
+    "all_passed": true
+}
+[UAT-MYSQL] Shutting down mysqld on port 33061...

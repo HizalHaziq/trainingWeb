@@ -1,0 +1,14 @@
+test_both_email_and_password_must_be_explicit (__main__.BrowserCredentialsTest.test_both_email_and_password_must_be_explicit) ... ok
+test_missing_authentication_configuration_fails_closed (__main__.BrowserCredentialsTest.test_missing_authentication_configuration_fails_closed) ... ok
+test_private_role_credentials_work_and_publicly_readable_files_are_rejected (__main__.BrowserCredentialsTest.test_private_role_credentials_work_and_publicly_readable_files_are_rejected) ... ok
+test_getenv_password_defaults_are_detected (__main__.SecretScannerTest.test_getenv_password_defaults_are_detected) ... ok
+test_multiline_defaults_cannot_hide_behind_a_synthetic_marker (__main__.SecretScannerTest.test_multiline_defaults_cannot_hide_behind_a_synthetic_marker) ... ok
+test_no_default_and_empty_default_are_safe (__main__.SecretScannerTest.test_no_default_and_empty_default_are_safe) ... ok
+test_original_environment_default_pattern_is_detected_without_echoing_the_value (__main__.SecretScannerTest.test_original_environment_default_pattern_is_detected_without_echoing_the_value) ... ok
+test_password_broker_and_token_table_names_are_not_credentials (__main__.SecretScannerTest.test_password_broker_and_token_table_names_are_not_credentials) ... ok
+test_php_environment_password_defaults_are_detected (__main__.SecretScannerTest.test_php_environment_password_defaults_are_detected) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.291s
+
+OK

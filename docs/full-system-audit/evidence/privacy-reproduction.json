@@ -1,0 +1,8 @@
+[
+  {
+    "case": "existing participant job title disclosed without email ownership verification",
+    "reproduced": true,
+    "supplied_name_displayed": false,
+    "actual_name_attribute_missing": "\u00b7 SYNTHETIC PRIVATE DEPARTMENT\n\naudit-existing@example.test\n\nRegistered"
+  }
+]

@@ -1,0 +1,13 @@
+{
+    "all_preserved": true,
+    "company_training_diff_tables": [],
+    "company_training_staging_diff_tables": [],
+    "cache_diffs_count": 0,
+    "storage_private_diffs": 0,
+    "storage_public_diffs": 0,
+    "certificate_pdf_diffs": 0,
+    "env_diffs": 0,
+    "tracked_tree_diffs": 0,
+    "laravel_log_unchanged": true,
+    "active_migrations_unchanged": true
+}

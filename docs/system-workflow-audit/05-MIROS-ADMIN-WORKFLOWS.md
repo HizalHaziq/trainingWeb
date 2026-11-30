@@ -1,0 +1,46 @@
+# MIROS administrative workflows
+
+## Staff entry
+
+Open /admin using an active, verified MIROS staff account with admin.access. Filament authenticates through the web guard. Staff revision checks can require a fresh sign-in. Dashboard widgets show permission-specific upcoming dates, work queues, registrations, financial information, certificate counts and shortcuts. Server-side policies and action callbacks govern each resource and mutation. [AdminPanelProvider::panel](../../app/Providers/Filament/AdminPanelProvider.php#L50) · [User::canAccessPanel](../../app/Models/User.php#L25) · [Staff access middleware](../../app/Http/Middleware/RequireCurrentStaffAccess.php#L20) · [Dashboard](../../app/Filament/Pages/Dashboard.php)
+
+## Registration staff
+
+1. Open **Registrations** at /admin/registrations and use the approval/status, sponsorship and session views. Open **View** to inspect the application, participant information, company, fee, seats and timestamps. Participant, payment and history relation managers apply their own read gates. Notes are editable through the resource.
+2. For a new/flagged sponsor, use **Companies** to check corporate identity or resolve the proposal against a verified company. Handle company verification, coordinator verification and registration approval separately.
+3. **Approve** is offered for pending and awaiting-approval registrations. The update policy requires registrations.manage. The callback checks the reviewed status under lock, blocks rejected/inactive sponsors and expired approval holds, and checks capacity. A free or eligible already-cleared registration confirms. A fee-bearing unpaid application gets a fresh payment hold. An error is displayed if the transition is refused.
+4. **Reject** appears for pending/awaiting-approval and requires a reason. **Cancel** is separately available on eligible nonterminal records. Both release seats, cancel pending payments, and record status and audit history. Settled money requires a finance decision. **Resend email** selects the notice for the current state. Eligible individual tracking codes have a separate recovery action.
+5. Public submission retries with the same key recover the existing registration. Distinct submissions can require staff duplicate review. Roster booking separately blocks same-participant active duplicates. Preserve status history when resolving exceptions.
+
+[RegistrationResource actions](../../app/Filament/Resources/Registrations/RegistrationResource.php#L209) · [ViewRegistration](../../app/Filament/Resources/Registrations/Pages/ViewRegistration.php#L15) · [RegistrationPolicy](../../app/Policies/RegistrationPolicy.php) · [BookingService::approve, reject and cancel](../../app/Services/BookingService.php#L431) · [RegistrationAdministrationTest](../../tests/Feature/RegistrationAdministrationTest.php) · [PostAuditRegistrationTransitionsTest](../../tests/Feature/PostAuditRegistrationTransitionsTest.php)
+
+Registration staff and super administrators use **Companies → Review / Edit**, with coordinator, employee, participant and registration tabs where applicable. Actions verify, request correction, reject, deactivate, resolve duplicate, manage coordinators or restore an employee. Billing data has a separate finance read gate. Participant records and registration history are maintained through their resource and related policies. [CompanyResource](../../app/Filament/Resources/Companies/CompanyResource.php#L314) · [CompanyPolicy](../../app/Policies/CompanyPolicy.php) · [ParticipantResource](../../app/Filament/Resources/Participants/ParticipantResource.php)
+
+## Training administrators
+
+| Screen | Work and safeguards |
+| --- | --- |
+| Training categories | Manage name, slug, ordering and active flag. Foreign keys constrain removal of referenced categories. |
+| Training programmes | Set title, slug, category, public descriptions, images and brochures, delivery type, fees, publication and assessment/certificate configuration. Staff can preview with update authority. Publish date controls visibility. Duplication creates a draft. |
+| Programme media | Upload validated images and brochures. Linked public brochures require publication and staff previews require update authority. Media replacement and cleanup have separate lifecycles. |
+| Venues and instructors | Maintain reference records and public instructor details. Instructors have no dedicated portal guard. |
+| Training sessions | Select programme, start/end, deadline, venue, instructor, capacity, fee override and evaluation condition. Fee falls back to promotion then base. Capacity cannot fall below occupied seats. |
+| Training schedule | /admin/training-sessions supports search, month, date, status and operational views. Filament uses Malaysia Time and stores application dates in UTC. Multi-day sessions use one start/end range and a single booking. Capacity and deadline can make an open date unavailable. |
+| Cancellation or postponement | Confirm a status change with update authority and supply a note for cancellation/postponement. Existing bookings, payments and certificates are retained. Contact and refunds require separate handling. |
+| Training completion | Use **Completions** after the session for participant-level review and authorized issuance/upload. A concluded session alone does not approve completion. |
+
+[TrainingResource](../../app/Filament/Resources/Trainings/TrainingResource.php) · [TrainingCategoryResource](../../app/Filament/Resources/TrainingCategories/TrainingCategoryResource.php) · [VenueResource](../../app/Filament/Resources/Venues/VenueResource.php) · [InstructorResource](../../app/Filament/Resources/Instructors/InstructorResource.php) · [TrainingSessionResource](../../app/Filament/Resources/TrainingSessions/TrainingSessionResource.php#L84) · [ViewTrainingSession actions](../../app/Filament/Resources/TrainingSessions/Pages/ViewTrainingSession.php#L39) · [TrainingSession rules](../../app/Models/TrainingSession.php#L129)
+
+Training coverage includes [TrainingAdministrationTest](../../tests/Feature/TrainingAdministrationTest.php) · [AdvancedTrainingManagementTest](../../tests/Feature/AdvancedTrainingManagementTest.php) · [VenueInstructorManagementTest](../../tests/Feature/VenueInstructorManagementTest.php) · [AdminScheduleRedesignTest](/run/media/hizal/3580ab09-4896-4a71-8c51-18b81d10ec1a/@home/hizal/trainingWeb/tests/Feature/AdminScheduleRedesignTest.php) (workspace test).
+
+## Finance staff
+
+Open **Payments** at /admin/payments. Filter by status/provider/environment. Inspect payment, attempt and refund records and download permitted receipts. **Check Gateway** and **Flag for Review** require payments.reconcile. **Request Refund** requires refunds.manage, eligible state, limited amount, reason and policy confirmation. Stripe TEST refunds transition on authoritative provider status. The non-Stripe path supports recording a manually disbursed refund. Export requires payments.view and reports.export, with domain permissions also governing reports. Staff simulation requires payments.reconcile and non-production conditions. The registration-list simulation action also depends on access to that resource. [PaymentResource actions](../../app/Filament/Resources/Payments/PaymentResource.php#L312) · [RefundsRelationManager](../../app/Filament/Resources/Payments/RelationManagers/RefundsRelationManager.php) · [RefundService](../../app/Services/Payment/RefundService.php#L25) · [Payment state](06-BOOKING-PAYMENT-AND-STATE-TRANSITIONS.md)
+
+## Super administration, website and reports
+
+The Super Administrator provisions the operational staff roles and manages their active/access state through StaffAccountService. The management screen protects the acting account and other super administrator accounts from changes. The create-staff command is a separate entry point. The role-permissions action displays the permissions for the available roles. PermissionPolicy denies permission mutations. [StaffAccountService](../../app/Services/StaffAccountService.php#L20) · [CreateStaff](../../app/Console/Commands/CreateStaff.php) · [UserResource](../../app/Filament/Resources/Users/UserResource.php) · [PermissionPolicy](../../app/Policies/PermissionPolicy.php)
+
+/admin/website-settings requires settings.manage. Training and super administrators can manage banners under their own permission, with safe links, media validation and ordering/timing. /admin/audit-history is read-only with audit.view. /admin/reports supplies eight permission-scoped reports with date checks and separate export authority. The finance widget separates verified live payment from Stripe TEST and simulation. Programme popularity reports booking amounts and has different semantics. [ManageSettings](../../app/Filament/Pages/ManageSettings.php) · [BannerResource](../../app/Filament/Resources/Banners/BannerResource.php) · [AuditLogPolicy](../../app/Policies/AuditLogPolicy.php) · [ReportsPage](../../app/Filament/Pages/ReportsPage.php#L38) · [ReportService](../../app/Services/ReportService.php#L26)
+
+See [runtime status](10-ACTIVATION-AND-RUNTIME-STATUS.md) for fresh anonymous and authenticated synthetic browser coverage and the [quick reference](13-STAFF-QUICK-REFERENCE.md) for staff procedures.

@@ -1,0 +1,51 @@
+{
+  "origin": "http://127.0.0.1:8023",
+  "isolation_report": {
+    "app_env": "stage2c-isolated",
+    "database": {
+      "connection": "mysql",
+      "host": "127.0.0.1",
+      "name": "company_training_testing",
+      "user": "training_test"
+    },
+    "storage_root": ".runtime/stage-2c/storage",
+    "disks": {
+      "local": ".runtime/stage-2c/storage/app/private",
+      "public": ".runtime/stage-2c/storage/app/public"
+    },
+    "mail": "array",
+    "queue": "sync",
+    "cache": "file",
+    "session": "file",
+    "timezone": "UTC",
+    "payment": {
+      "live_enabled": false,
+      "external_payments_enabled": false,
+      "stripe_secret": "inert fixture",
+      "stripe_webhook_secret": "inert fixture"
+    },
+    "guard": "passed"
+  },
+  "public_registration_and_payment_guard": {
+    "registration_submitted_name_visible": true,
+    "existing_private_profile_protected": true,
+    "site_guidance_visible": true,
+    "checkout_page_loaded": true,
+    "external_checkout_safely_disabled": true,
+    "anonymous_confirmation_blocked": true,
+    "anonymous_payment_page_blocked": true
+  },
+  "webhook_signature_guard": {
+    "unsigned_post_status": 400,
+    "rejected_cleanly": true
+  },
+  "admin_and_stage2a_boundary": {
+    "admin_login_ok": true,
+    "aud008_completed_lock_preserved": true,
+    "certificates_page_ok": true
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "failed_asset_requests": [],
+  "all_passed": true
+}

@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module ERD — E2. RBAC, Notifications, Auth &amp; Laravel Infrastructure (19 Core Tables) — Company Training System ERD</title>
+<style>
+:root {
+  --gold: #FDB61A;
+  --orange: #FB9709;
+  --black: #111111;
+  --charcoal: #1C1C1C;
+  --white: #FFFFFF;
+  --offwhite: #F7F9FA;
+  --border: #E5E7EB;
+  --muted: #6B7280;
+  --text: #1F2937;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--offwhite);
+  color: var(--text);
+  font-family: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  background: var(--offwhite);
+}
+.topbar {
+  background: var(--black);
+  color: var(--white);
+  border-bottom: 3px solid var(--gold);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+  z-index: 30;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.brand-mark {
+  width: 9px;
+  height: 36px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--gold) 0%, var(--orange) 100%);
+  flex-shrink: 0;
+}
+.title-stack h1 {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--white);
+  line-height: 1.2;
+}
+.title-stack .subtitle {
+  font-size: 12px;
+  color: #D1D5DB;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.pill-gold { background: var(--gold); color: var(--black); }
+.pill-orange { background: var(--orange); color: var(--black); }
+.pill-charcoal { background: #2D2D2D; color: #F9FAFB; border: 1px solid #404040; }
+.pill-outline { background: transparent; color: #FDE68A; border: 1px solid rgba(253,182,26,0.45); }
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.search-box {
+  background: var(--charcoal);
+  border: 1px solid #3F3F46;
+  color: var(--white);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 12px;
+  width: 190px;
+  outline: none;
+}
+.search-box:focus { border-color: var(--gold); }
+.filter-select {
+  background: var(--charcoal);
+  border: 1px solid #3F3F46;
+  color: var(--white);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 12px;
+  outline: none;
+}
+.btn {
+  background: var(--charcoal);
+  color: var(--white);
+  border: 1px solid #3F3F46;
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn:hover { border-color: var(--gold); color: var(--gold); }
+.btn.active { background: var(--gold); color: var(--black); border-color: var(--gold); }
+
+body.capture-mode .interactive-only { display: none !important; }
+body.capture-mode .topbar { padding: 10px 28px; }
+body.capture-mode .title-stack h1 { font-size: 18.5px; }
+
+.viewport {
+  position: relative;
+  flex: 1 1 auto;
+  overflow: hidden;
+  background-color: var(--offwhite);
+  background-image: radial-gradient(#D1D5DB 1px, transparent 1px);
+  background-size: 24px 24px;
+  cursor: grab;
+}
+.viewport.dragging { cursor: grabbing; }
+
+.stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+svg.edges-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 4;
+}
+.zone-backdrop {
+  position: absolute;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1.5px dashed #CBD5E1;
+  z-index: 1;
+  pointer-events: none;
+}
+.zone-label {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #374151;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.92);
+  padding: 2px 9px;
+  border-radius: 6px;
+  border: 1px solid #E5E7EB;
+}
+.zone-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.table-card {
+  position: absolute;
+  background: var(--white);
+  border: 1.5px solid #D1D5DB;
+  border-radius: 9px;
+  box-shadow: 0 4px 14px rgba(17, 17, 17, 0.06);
+  z-index: 6;
+  overflow: hidden;
+  transition: opacity 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.table-card:hover {
+  border-color: var(--gold);
+  box-shadow: 0 10px 24px rgba(17, 17, 17, 0.14);
+  z-index: 15;
+}
+.table-card.selected {
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 0 4px rgba(253, 182, 26, 0.25), 0 12px 28px rgba(17, 17, 17, 0.18);
+  z-index: 16;
+}
+.table-card.dimmed { opacity: 0.22; }
+.table-card.context-card {
+  background: #FAFAFA;
+  border: 1.5px dashed #9CA3AF;
+  box-shadow: 0 2px 8px rgba(17, 17, 17, 0.04);
+}
+.table-card.context-card .card-header {
+  background: #2D3139;
+  border-bottom-color: #9CA3AF;
+}
+
+.card-header {
+  background: var(--charcoal);
+  color: var(--white);
+  padding: 6px 10px;
+  border-bottom: 2.5px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+}
+.card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.card-domain-bar {
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.card-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-meta {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #FCD34D;
+  background: rgba(255,255,255,0.09);
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.context-badge {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #111111;
+  background: #E5E7EB;
+  padding: 1px 5px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.col-list { list-style: none; }
+.col-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 9px;
+  height: 19px;
+  border-bottom: 1px solid #F3F4F6;
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  line-height: 19px;
+}
+.col-row:last-child { border-bottom: none; }
+.col-row.is-pk { background: #FFFBEB; }
+.col-row.is-fk { background: #FFFDF7; }
+.col-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  flex: 1 1 auto;
+}
+.col-name {
+  color: var(--black);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.col-row.is-pk .col-name { font-weight: 800; }
+.col-row.is-fk .col-name { font-weight: 600; color: #1F2937; }
+.null-mark { color: #9CA3AF; font-weight: 400; margin-left: 1px; }
+
+.col-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 1;
+  min-width: 0;
+}
+.col-type {
+  color: #6B7280;
+  font-size: 9.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 138px;
+}
+.kbadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Inter", sans-serif;
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 0 4px;
+  height: 13px;
+  line-height: 13px;
+  border-radius: 3px;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+.kb-pk { background: var(--gold); color: var(--black); }
+.kb-fk { background: var(--charcoal); color: var(--white); }
+.kb-uq { background: #FFF3E0; color: #C2410C; border: 1px solid #FDBA74; }
+.kb-log { background: #FEF3C7; color: #92400E; border: 1px dashed var(--orange); }
+
+/* Full 46-table view typography tuned for 3840x2160 4K legibility */
+.mode-dense .card-header { padding: 5px 8px; }
+.mode-dense .card-title { font-size: 12px; }
+.mode-dense .col-row { height: 17px; line-height: 17px; font-size: 10.2px; padding: 0 8px; }
+.mode-dense .col-type { font-size: 9.2px; max-width: 118px; }
+.mode-dense .kbadge { font-size: 8px; height: 12px; line-height: 12px; padding: 0 3px; }
+
+/* Focused module view typography */
+.mode-module .card-header { padding: 7px 12px; }
+.mode-module .card-title { font-size: 13.5px; }
+.mode-module .col-row { height: 21px; line-height: 21px; font-size: 11px; padding: 0 10px; }
+.mode-module .col-type { font-size: 10px; max-width: 155px; }
+
+.edge-path {
+  fill: none;
+  transition: opacity 0.16s ease, stroke-width 0.16s ease;
+}
+.edge-halo {
+  fill: none;
+  stroke: rgba(247, 249, 250, 0.92);
+}
+.edge-label-pill {
+  position: absolute;
+  background: rgba(255,255,255,0.96);
+  border: 1px solid #CBD5E1;
+  color: #111111;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 8;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.edge-label-pill.logical {
+  background: #FFF7ED;
+  border: 1px dashed var(--orange);
+  color: #9A3412;
+}
+.edge-label-pill.one-to-one {
+  background: #FFFBEB;
+  border-color: var(--gold);
+  color: #78350F;
+}
+
+.legend-bar {
+  background: var(--white);
+  border-top: 1.5px solid var(--border);
+  padding: 8px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  color: #374151;
+  z-index: 30;
+}
+.legend-items {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.legend-line {
+  width: 26px;
+  height: 0;
+  display: inline-block;
+}
+.line-solid-fk { border-top: 2.5px solid var(--charcoal); }
+.line-solid-1to1 { border-top: 2.5px solid #D97706; }
+.line-dashed-logical { border-top: 2.5px dashed var(--orange); }
+
+.callout-banner {
+  background: #FFFBEB;
+  border: 1px solid #FCD34D;
+  color: #78350F;
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.inspector {
+  position: fixed;
+  top: 62px;
+  right: 16px;
+  width: 370px;
+  max-height: calc(100vh - 120px);
+  background: var(--white);
+  border: 2px solid var(--black);
+  border-radius: 10px;
+  box-shadow: 0 20px 44px rgba(17,17,17,0.22);
+  z-index: 50;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+.inspector.open { display: flex; }
+.inspector-hdr {
+  background: var(--black);
+  color: var(--white);
+  padding: 10px 14px;
+  border-bottom: 3px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.inspector-hdr h3 { font-size: 14px; font-weight: 800; }
+.inspector-body {
+  padding: 12px 14px;
+  overflow-y: auto;
+  font-size: 12px;
+}
+.inspector-sec { margin-bottom: 12px; }
+.inspector-sec h4 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6B7280;
+  margin-bottom: 5px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 3px;
+}
+.insp-list { list-style: none; }
+.insp-list li {
+  padding: 3px 0;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  border-bottom: 1px dashed #F3F4F6;
+}
+</style>
+</head>
+<body class="mode-module">
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark"></div>
+      <div class="title-stack">
+        <h1>Module ERD — E2. RBAC, Notifications, Auth &amp; Laravel Infrastructure (19 Core Tables)</h1>
+        <div class="subtitle"><span class="pill pill-gold">19 Tables</span><span class="pill pill-orange">5 Verified FKs + 5 Morph/Logical Links</span><span class="pill pill-charcoal">Spatie RBAC · Sessions · Outbox · Queues · Cache</span></div>
+      </div>
+    </div>
+    <div class="topbar-controls interactive-only">
+      <input id="search-input" class="search-box" type="search" placeholder="Filter tables or columns..." />
+      <select id="domain-filter" class="filter-select">
+        <option value="all">All Modules</option>
+        <option value="training">Training Management</option><option value="registration">Registration &amp; Booking</option><option value="attendance">Attendance &amp; Completion</option><option value="certificates">Certificates &amp; Evaluation</option><option value="payments">Payments &amp; Billing</option><option value="rbac">Users, RBAC &amp; Governance</option><option value="system">Operations &amp; Laravel Infra</option>
+      </select>
+      <button id="btn-keys" class="btn" title="Toggle PK/FK/UQ keys only">Keys Only</button>
+      <button id="btn-zoom-out" class="btn">-</button>
+      <span id="zoom-pct" class="pill pill-charcoal">100%</span>
+      <button id="btn-zoom-in" class="btn">+</button>
+      <button id="btn-fit" class="btn">Fit</button>
+    </div>
+  </header>
+
+  <main id="viewport" class="viewport">
+    <div id="stage" class="stage" style="width:2460px; height:1020px;">
+      <div class="zone-backdrop" style="left:26px; top:18px; width:930px; height:925px;"><div class="zone-label"><span class="zone-dot" style="background:#374151;"></span>Users, Spatie RBAC &amp; Audit Logs (7)</div></div><div class="zone-backdrop" style="left:1018px; top:18px; width:1418px; height:925px;"><div class="zone-label"><span class="zone-dot" style="background:#6B7280;"></span>Notifications, Auth Sessions &amp; Laravel Infrastructure (12)</div></div>
+      <svg id="edges-svg" class="edges-layer" width="2460" height="1020"></svg>
+      <div id="edge-labels"></div>
+      <div class="table-card" data-table="users" data-domain="rbac" style="left:45px; top:60px; width:385px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#374151;"></span><span class="card-title">users</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">9 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row non-key" data-col="name" title="name: varchar(255)"><span class="col-left"><span class="col-name">name</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row" data-col="email" title="email: varchar(255)"><span class="col-left"><span class="col-name">email</span></span><span class="col-right"><span class="kbadge kb-uq">UQ</span><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="email_verified_at" title="email_verified_at: timestamp"><span class="col-left"><span class="col-name">email_verified_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="password" title="password: varchar(255)"><span class="col-left"><span class="col-name">password</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="is_active" title="is_active: tinyint(1)"><span class="col-left"><span class="col-name">is_active</span></span><span class="col-right"><span class="col-type">tinyint(1)</span></span></li><li class="col-row non-key" data-col="remember_token" title="remember_token: varchar(100)"><span class="col-left"><span class="col-name">remember_token<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(100)</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: timestamp"><span class="col-left"><span class="col-name">created_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="updated_at" title="updated_at: timestamp"><span class="col-left"><span class="col-name">updated_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li></ul></div><div class="table-card" data-table="roles" data-domain="rbac" style="left:45px; top:314px; width:385px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#374151;"></span><span class="card-title">roles</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">5 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row" data-col="name" title="name: varchar(255)"><span class="col-left"><span class="col-name">name</span></span><span class="col-right"><span class="kbadge kb-uq">UQ</span><span class="col-type">varchar(255)</span></span></li><li class="col-row" data-col="guard_name" title="guard_name: varchar(255)"><span class="col-left"><span class="col-name">guard_name</span></span><span class="col-right"><span class="kbadge kb-uq">UQ</span><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: timestamp"><span class="col-left"><span class="col-name">created_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="updated_at" title="updated_at: timestamp"><span class="col-left"><span class="col-name">updated_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li></ul></div><div class="table-card" data-table="permissions" data-domain="rbac" style="left:45px; top:484px; width:385px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#374151;"></span><span class="card-title">permissions</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">5 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row" data-col="name" title="name: varchar(255)"><span class="col-left"><span class="col-name">name</span></span><span class="col-right"><span class="kbadge kb-uq">UQ</span><span class="col-type">varchar(255)</span></span></li><li class="col-row" data-col="guard_name" title="guard_name: varchar(255)"><span class="col-left"><span class="col-name">guard_name</span></span><span class="col-right"><span class="kbadge kb-uq">UQ</span><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: timestamp"><span class="col-left"><span class="col-name">created_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="updated_at" title="updated_at: timestamp"><span class="col-left"><span class="col-name">updated_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li></ul></div><div class="table-card" data-table="role_has_permissions" data-domain="rbac" style="left:535px; top:60px; width:395px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#374151;"></span><span class="card-title">role_has_permissions</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">2 cols · 2 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="permission_id" title="permission_id: bigint unsigned"><span class="col-left"><span class="col-name">permission_id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="kbadge kb-fk">FK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row is-pk" data-col="role_id" title="role_id: bigint unsigned"><span class="col-left"><span class="col-name">role_id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="kbadge kb-fk">FK</span><span class="col-type">bigint unsigned</span></span></li></ul></div><div class="table-card" data-table="model_has_roles" data-domain="rbac" style="left:535px; top:167px; width:395px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#374151;"></span><span class="card-title">model_has_roles</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">3 cols · 1 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="role_id" title="role_id: bigint unsigned"><span class="col-left"><span class="col-name">role_id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="kbadge kb-fk">FK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row is-pk" data-col="model_type" title="model_type: varchar(255)"><span class="col-left"><span class="col-name">model_type</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">varchar(255)</span></span></li><li class="col-row is-pk" data-col="model_id" title="model_id: bigint unsigned"><span class="col-left"><span class="col-name">model_id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="kbadge kb-log">LOG</span><span class="col-type">bigint unsigned</span></span></li></ul></div><div class="table-card" data-table="model_has_permissions" data-domain="rbac" style="left:535px; top:295px; width:395px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#374151;"></span><span class="card-title">model_has_permissions</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">3 cols · 1 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="permission_id" title="permission_id: bigint unsigned"><span class="col-left"><span class="col-name">permission_id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="kbadge kb-fk">FK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row is-pk" data-col="model_type" title="model_type: varchar(255)"><span class="col-left"><span class="col-name">model_type</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">varchar(255)</span></span></li><li class="col-row is-pk" data-col="model_id" title="model_id: bigint unsigned"><span class="col-left"><span class="col-name">model_id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="kbadge kb-log">LOG</span><span class="col-type">bigint unsigned</span></span></li></ul></div><div class="table-card" data-table="audit_logs" data-domain="rbac" style="left:535px; top:423px; width:395px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#374151;"></span><span class="card-title">audit_logs</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">7 cols · 1 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row is-fk" data-col="user_id" title="user_id: bigint unsigned"><span class="col-left"><span class="col-name">user_id<span class="null-mark">?</span></span></span><span class="col-right"><span class="kbadge kb-fk">FK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row non-key" data-col="event" title="event: varchar(255)"><span class="col-left"><span class="col-name">event</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="subject_type" title="subject_type: varchar(255)"><span class="col-left"><span class="col-name">subject_type<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row" data-col="subject_id" title="subject_id: bigint unsigned"><span class="col-left"><span class="col-name">subject_id<span class="null-mark">?</span></span></span><span class="col-right"><span class="kbadge kb-log">LOG</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row non-key" data-col="metadata" title="metadata: json"><span class="col-left"><span class="col-name">metadata<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">json</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: timestamp"><span class="col-left"><span class="col-name">created_at</span></span><span class="col-right"><span class="col-type">timestamp</span></span></li></ul></div><div class="table-card" data-table="notifications" data-domain="system" style="left:1045px; top:60px; width:395px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#6B7280;"></span><span class="card-title">notifications</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">8 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: char(36)"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">char(36)</span></span></li><li class="col-row non-key" data-col="type" title="type: varchar(255)"><span class="col-left"><span class="col-name">type</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="notifiable_type" title="notifiable_type: varchar(255)"><span class="col-left"><span class="col-name">notifiable_type</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row" data-col="notifiable_id" title="notifiable_id: bigint unsigned"><span class="col-left"><span class="col-name">notifiable_id</span></span><span class="col-right"><span class="kbadge kb-log">LOG</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row non-key" data-col="data" title="data: text"><span class="col-left"><span class="col-name">data</span></span><span class="col-right"><span class="col-type">text</span></span></li><li class="col-row non-key" data-col="read_at" title="read_at: timestamp"><span class="col-left"><span class="col-name">read_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: timestamp"><span class="col-left"><span class="col-name">created_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="updated_at" title="updated_at: timestamp"><span class="col-left"><span class="col-name">updated_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li></ul></div><div class="table-card" data-table="notification_outbox" data-domain="system" style="left:1045px; top:293px; width:395px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#6B7280;"></span><span class="card-title">notification_outbox</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">11 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row non-key" data-col="recipient_email" title="recipient_email: varchar(255)"><span class="col-left"><span class="col-name">recipient_email</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="notification_type" title="notification_type: varchar(64)"><span class="col-left"><span class="col-name">notification_type</span></span><span class="col-right"><span class="col-type">varchar(64)</span></span></li><li class="col-row non-key" data-col="subject" title="subject: varchar(255)"><span class="col-left"><span class="col-name">subject</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="payload" title="payload: json"><span class="col-left"><span class="col-name">payload</span></span><span class="col-right"><span class="col-type">json</span></span></li><li class="col-row non-key" data-col="status" title="status: enum('pending','sent','failed')"><span class="col-left"><span class="col-name">status</span></span><span class="col-right"><span class="col-type">enum('pending'… +3)</span></span></li><li class="col-row non-key" data-col="error_message" title="error_message: text"><span class="col-left"><span class="col-name">error_message<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">text</span></span></li><li class="col-row non-key" data-col="sent_at" title="sent_at: timestamp"><span class="col-left"><span class="col-name">sent_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="attempts" title="attempts: smallint unsigned"><span class="col-left"><span class="col-name">attempts</span></span><span class="col-right"><span class="col-type">smallint unsigned</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: timestamp"><span class="col-left"><span class="col-name">created_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="updated_at" title="updated_at: timestamp"><span class="col-left"><span class="col-name">updated_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li></ul></div><div class="table-card" data-table="sessions" data-domain="system" style="left:1045px; top:589px; width:395px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#6B7280;"></span><span class="card-title">sessions</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">6 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: varchar(255)"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">varchar(255)</span></span></li><li class="col-row" data-col="user_id" title="user_id: bigint unsigned"><span class="col-left"><span class="col-name">user_id<span class="null-mark">?</span></span></span><span class="col-right"><span class="kbadge kb-log">LOG</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row non-key" data-col="ip_address" title="ip_address: varchar(45)"><span class="col-left"><span class="col-name">ip_address<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(45)</span></span></li><li class="col-row non-key" data-col="user_agent" title="user_agent: text"><span class="col-left"><span class="col-name">user_agent<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">text</span></span></li><li class="col-row non-key" data-col="payload" title="payload: longtext"><span class="col-left"><span class="col-name">payload</span></span><span class="col-right"><span class="col-type">longtext</span></span></li><li class="col-row non-key" data-col="last_activity" title="last_activity: int"><span class="col-left"><span class="col-name">last_activity</span></span><span class="col-right"><span class="col-type">int</span></span></li></ul></div><div class="table-card" data-table="password_reset_tokens" data-domain="system" style="left:1045px; top:780px; width:395px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#6B7280;"></span><span class="card-title">password_reset_tokens</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">3 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="email" title="email: varchar(255)"><span class="col-left"><span class="col-name">email</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="kbadge kb-log">LOG</span><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="token" title="token: varchar(255)"><span class="col-left"><span class="col-name">token</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: timestamp"><span class="col-left"><span class="col-name">created_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li></ul></div><div class="table-card" data-table="site_settings" data-domain="system" style="left:1525px; top:60px; width:405px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#6B7280;"></span><span class="card-title">site_settings</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">6 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row" data-col="key" title="key: varchar(255)"><span class="col-left"><span class="col-name">key</span></span><span class="col-right"><span class="kbadge kb-uq">UQ</span><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="value" title="value: json"><span class="col-left"><span class="col-name">value</span></span><span class="col-right"><span class="col-type">json</span></span></li><li class="col-row non-key" data-col="group" title="group: varchar(255)"><span class="col-left"><span class="col-name">group</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: timestamp"><span class="col-left"><span class="col-name">created_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="updated_at" title="updated_at: timestamp"><span class="col-left"><span class="col-name">updated_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li></ul></div><div class="table-card" data-table="media_cleanup_candidates" data-domain="system" style="left:1525px; top:251px; width:405px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#6B7280;"></span><span class="card-title">media_cleanup_candidates</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">7 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row" data-col="disk" title="disk: varchar(16)"><span class="col-left"><span class="col-name">disk</span></span><span class="col-right"><span class="kbadge kb-uq">UQ</span><span class="col-type">varchar(16)</span></span></li><li class="col-row" data-col="path" title="path: varchar(255)"><span class="col-left"><span class="col-name">path</span></span><span class="col-right"><span class="kbadge kb-uq">UQ</span><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="attempts" title="attempts: int unsigned"><span class="col-left"><span class="col-name">attempts</span></span><span class="col-right"><span class="col-type">int unsigned</span></span></li><li class="col-row non-key" data-col="last_error" title="last_error: varchar(255)"><span class="col-left"><span class="col-name">last_error<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: timestamp"><span class="col-left"><span class="col-name">created_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li><li class="col-row non-key" data-col="updated_at" title="updated_at: timestamp"><span class="col-left"><span class="col-name">updated_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">timestamp</span></span></li></ul></div><div class="table-card" data-table="cache" data-domain="system" style="left:1525px; top:463px; width:405px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#6B7280;"></span><span class="card-title">cache</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">3 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="key" title="key: varchar(255)"><span class="col-left"><span class="col-name">key</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="value" title="value: mediumtext"><span class="col-left"><span class="col-name">value</span></span><span class="col-right"><span class="col-type">mediumtext</span></span></li><li class="col-row non-key" data-col="expiration" title="expiration: bigint"><span class="col-left"><span class="col-name">expiration</span></span><span class="col-right"><span class="col-type">bigint</span></span></li></ul></div><div class="table-card" data-table="cache_locks" data-domain="system" style="left:1525px; top:591px; width:405px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#6B7280;"></span><span class="card-title">cache_locks</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">3 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="key" title="key: varchar(255)"><span class="col-left"><span class="col-name">key</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="owner" title="owner: varchar(255)"><span class="col-left"><span class="col-name">owner</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="expiration" title="expiration: bigint"><span class="col-left"><span class="col-name">expiration</span></span><span class="col-right"><span class="col-type">bigint</span></span></li></ul></div><div class="table-card" data-table="jobs" data-domain="system" style="left:2005px; top:60px; width:405px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#6B7280;"></span><span class="card-title">jobs</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">7 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row non-key" data-col="queue" title="queue: varchar(255)"><span class="col-left"><span class="col-name">queue</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="payload" title="payload: longtext"><span class="col-left"><span class="col-name">payload</span></span><span class="col-right"><span class="col-type">longtext</span></span></li><li class="col-row non-key" data-col="attempts" title="attempts: smallint unsigned"><span class="col-left"><span class="col-name">attempts</span></span><span class="col-right"><span class="col-type">smallint unsigned</span></span></li><li class="col-row non-key" data-col="reserved_at" title="reserved_at: int unsigned"><span class="col-left"><span class="col-name">reserved_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">int unsigned</span></span></li><li class="col-row non-key" data-col="available_at" title="available_at: int unsigned"><span class="col-left"><span class="col-name">available_at</span></span><span class="col-right"><span class="col-type">int unsigned</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: int unsigned"><span class="col-left"><span class="col-name">created_at</span></span><span class="col-right"><span class="col-type">int unsigned</span></span></li></ul></div><div class="table-card" data-table="job_batches" data-domain="system" style="left:2005px; top:272px; width:405px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#6B7280;"></span><span class="card-title">job_batches</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">10 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: varchar(255)"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="name" title="name: varchar(255)"><span class="col-left"><span class="col-name">name</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="total_jobs" title="total_jobs: int"><span class="col-left"><span class="col-name">total_jobs</span></span><span class="col-right"><span class="col-type">int</span></span></li><li class="col-row non-key" data-col="pending_jobs" title="pending_jobs: int"><span class="col-left"><span class="col-name">pending_jobs</span></span><span class="col-right"><span class="col-type">int</span></span></li><li class="col-row non-key" data-col="failed_jobs" title="failed_jobs: int"><span class="col-left"><span class="col-name">failed_jobs</span></span><span class="col-right"><span class="col-type">int</span></span></li><li class="col-row non-key" data-col="failed_job_ids" title="failed_job_ids: longtext"><span class="col-left"><span class="col-name">failed_job_ids</span></span><span class="col-right"><span class="col-type">longtext</span></span></li><li class="col-row non-key" data-col="options" title="options: mediumtext"><span class="col-left"><span class="col-name">options<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">mediumtext</span></span></li><li class="col-row non-key" data-col="cancelled_at" title="cancelled_at: int"><span class="col-left"><span class="col-name">cancelled_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">int</span></span></li><li class="col-row non-key" data-col="created_at" title="created_at: int"><span class="col-left"><span class="col-name">created_at</span></span><span class="col-right"><span class="col-type">int</span></span></li><li class="col-row non-key" data-col="finished_at" title="finished_at: int"><span class="col-left"><span class="col-name">finished_at<span class="null-mark">?</span></span></span><span class="col-right"><span class="col-type">int</span></span></li></ul></div><div class="table-card" data-table="failed_jobs" data-domain="system" style="left:2005px; top:547px; width:405px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#6B7280;"></span><span class="card-title">failed_jobs</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">7 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: bigint unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">bigint unsigned</span></span></li><li class="col-row" data-col="uuid" title="uuid: varchar(255)"><span class="col-left"><span class="col-name">uuid</span></span><span class="col-right"><span class="kbadge kb-uq">UQ</span><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="connection" title="connection: varchar(255)"><span class="col-left"><span class="col-name">connection</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="queue" title="queue: varchar(255)"><span class="col-left"><span class="col-name">queue</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="payload" title="payload: longtext"><span class="col-left"><span class="col-name">payload</span></span><span class="col-right"><span class="col-type">longtext</span></span></li><li class="col-row non-key" data-col="exception" title="exception: longtext"><span class="col-left"><span class="col-name">exception</span></span><span class="col-right"><span class="col-type">longtext</span></span></li><li class="col-row non-key" data-col="failed_at" title="failed_at: timestamp"><span class="col-left"><span class="col-name">failed_at</span></span><span class="col-right"><span class="col-type">timestamp</span></span></li></ul></div><div class="table-card" data-table="migrations" data-domain="system" style="left:2005px; top:759px; width:405px;"><div class="card-header"><div class="card-title-wrap"><span class="card-domain-bar" style="background:#6B7280;"></span><span class="card-title">migrations</span></div><div style="display:flex;align-items:center;gap:4px;"><span class="card-meta">3 cols · 0 FK</span></div></div><ul class="col-list"><li class="col-row is-pk" data-col="id" title="id: int unsigned"><span class="col-left"><span class="col-name">id</span></span><span class="col-right"><span class="kbadge kb-pk">PK</span><span class="col-type">int unsigned</span></span></li><li class="col-row non-key" data-col="migration" title="migration: varchar(255)"><span class="col-left"><span class="col-name">migration</span></span><span class="col-right"><span class="col-type">varchar(255)</span></span></li><li class="col-row non-key" data-col="batch" title="batch: int"><span class="col-left"><span class="col-name">batch</span></span><span class="col-right"><span class="col-type">int</span></span></li></ul></div>
+    </div>
+  </main>
+
+  <footer class="legend-bar">
+    <div class="legend-items">
+      <div class="legend-item"><span class="legend-line line-solid-fk"></span> Verified FK (1:N)</div>
+      <div class="legend-item"><span class="legend-line line-solid-1to1"></span> Verified FK (1:1 Unique)</div>
+      <div class="legend-item"><span class="legend-line line-dashed-logical"></span> Logical / Polymorphic (No DB FK)</div>
+      <div class="legend-item"><span class="kbadge kb-pk">PK</span> Primary Key</div>
+      <div class="legend-item"><span class="kbadge kb-fk">FK</span> Foreign Key</div>
+      <div class="legend-item"><span class="kbadge kb-uq">UQ</span> Unique</div>
+      <div class="legend-item"><span class="null-mark">?</span> Nullable</div>
+      <div class="legend-item" style="color:#6B7280;font-weight:500;">(CASC=Cascade · REST=Restrict · NULL=Set Null)</div>
+    </div>
+    <div class="callout-banner">sessions.user_id, password_reset_tokens.email &amp; polymorphic morphs (model_has_*, notifications, audit_logs) lack DB-enforced FKs</div>
+  </footer>
+</div>
+
+<aside id="inspector" class="inspector interactive-only">
+  <div class="inspector-hdr">
+    <h3 id="insp-title">Table Details</h3>
+    <button id="btn-close-insp" class="btn">Close</button>
+  </div>
+  <div id="insp-body" class="inspector-body"></div>
+</aside>
+
+<script>
+window.__ERD_CONFIG__ = {"stageWidth": 2460, "stageHeight": 1020, "dense": false, "showEdgeLabels": true, "edges": [{"from_table": "audit_logs", "from_col": "user_id", "to_table": "users", "to_col": "id", "cardinality": "1:N", "delete_rule": "SET NULL", "type": "fk", "shortLabel": "1:N (NULL)"}, {"from_table": "model_has_permissions", "from_col": "permission_id", "to_table": "permissions", "to_col": "id", "cardinality": "1:N", "delete_rule": "CASCADE", "type": "fk", "shortLabel": "1:N (CASC)"}, {"from_table": "model_has_roles", "from_col": "role_id", "to_table": "roles", "to_col": "id", "cardinality": "1:N", "delete_rule": "CASCADE", "type": "fk", "shortLabel": "1:N (CASC)"}, {"from_table": "role_has_permissions", "from_col": "permission_id", "to_table": "permissions", "to_col": "id", "cardinality": "1:N", "delete_rule": "CASCADE", "type": "fk", "shortLabel": "1:N (CASC)"}, {"from_table": "role_has_permissions", "from_col": "role_id", "to_table": "roles", "to_col": "id", "cardinality": "1:N", "delete_rule": "CASCADE", "type": "fk", "shortLabel": "1:N (CASC)"}, {"from_table": "model_has_roles", "from_col": "model_id", "to_table": "users", "to_col": "id", "cardinality": "logical", "type": "polymorphic", "shortLabel": "Morph \u00b7 No FK"}, {"from_table": "model_has_permissions", "from_col": "model_id", "to_table": "users", "to_col": "id", "cardinality": "logical", "type": "polymorphic", "shortLabel": "Morph \u00b7 No FK"}, {"from_table": "notifications", "from_col": "notifiable_id", "to_table": "users", "to_col": "id", "cardinality": "logical", "type": "polymorphic", "shortLabel": "Morph \u00b7 No FK"}, {"from_table": "sessions", "from_col": "user_id", "to_table": "users", "to_col": "id", "cardinality": "logical", "type": "logical", "shortLabel": "Logical \u00b7 No FK"}, {"from_table": "password_reset_tokens", "from_col": "email", "to_table": "users", "to_col": "email", "cardinality": "logical", "type": "logical", "shortLabel": "Logical \u00b7 No FK"}], "busYs": [28, 976]};
+window.__ERD_META__ = {"tables": {"jobs": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "queue", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "payload", "column_type": "longtext", "data_type": "longtext", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "attempts", "column_type": "smallint unsigned", "data_type": "smallint", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "reserved_at", "column_type": "int unsigned", "data_type": "int", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "available_at", "column_type": "int unsigned", "data_type": "int", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "int unsigned", "data_type": "int", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}, "notifications": {"columns": [{"name": "id", "column_type": "char(36)", "data_type": "char", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "type", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "notifiable_type", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "notifiable_id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "data", "column_type": "text", "data_type": "text", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "read_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "updated_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}, "roles": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "name", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": true, "extra": "", "fk_target": null}, {"name": "guard_name", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": true, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "updated_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}, "model_has_permissions": {"columns": [{"name": "permission_id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": true, "is_unique": false, "extra": "", "fk_target": {"referenced_table": "permissions", "referenced_column": "id", "constraint": "model_has_permissions_permission_id_foreign", "update_rule": "NO ACTION", "delete_rule": "CASCADE"}}, {"name": "model_type", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "model_id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": [{"constraint_name": "model_has_permissions_permission_id_foreign", "table": "model_has_permissions", "columns": ["permission_id"], "referenced_table": "permissions", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "CASCADE"}]}, "model_has_roles": {"columns": [{"name": "role_id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": true, "is_unique": false, "extra": "", "fk_target": {"referenced_table": "roles", "referenced_column": "id", "constraint": "model_has_roles_role_id_foreign", "update_rule": "NO ACTION", "delete_rule": "CASCADE"}}, {"name": "model_type", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "model_id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": [{"constraint_name": "model_has_roles_role_id_foreign", "table": "model_has_roles", "columns": ["role_id"], "referenced_table": "roles", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "CASCADE"}]}, "permissions": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "name", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": true, "extra": "", "fk_target": null}, {"name": "guard_name", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": true, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "updated_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}, "password_reset_tokens": {"columns": [{"name": "email", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "token", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}, "notification_outbox": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "recipient_email", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "notification_type", "column_type": "varchar(64)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "subject", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "payload", "column_type": "json", "data_type": "json", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "status", "column_type": "enum('pending','sent','failed')", "data_type": "enum", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "error_message", "column_type": "text", "data_type": "text", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "sent_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "attempts", "column_type": "smallint unsigned", "data_type": "smallint", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "updated_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}, "sessions": {"columns": [{"name": "id", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "user_id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "ip_address", "column_type": "varchar(45)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "user_agent", "column_type": "text", "data_type": "text", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "payload", "column_type": "longtext", "data_type": "longtext", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "last_activity", "column_type": "int", "data_type": "int", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}, "migrations": {"columns": [{"name": "id", "column_type": "int unsigned", "data_type": "int", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "migration", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "batch", "column_type": "int", "data_type": "int", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}, "site_settings": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "key", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": true, "extra": "", "fk_target": null}, {"name": "value", "column_type": "json", "data_type": "json", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "group", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "updated_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}, "job_batches": {"columns": [{"name": "id", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "name", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "total_jobs", "column_type": "int", "data_type": "int", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "pending_jobs", "column_type": "int", "data_type": "int", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "failed_jobs", "column_type": "int", "data_type": "int", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "failed_job_ids", "column_type": "longtext", "data_type": "longtext", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "options", "column_type": "mediumtext", "data_type": "mediumtext", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "cancelled_at", "column_type": "int", "data_type": "int", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "int", "data_type": "int", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "finished_at", "column_type": "int", "data_type": "int", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}, "role_has_permissions": {"columns": [{"name": "permission_id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": true, "is_unique": false, "extra": "", "fk_target": {"referenced_table": "permissions", "referenced_column": "id", "constraint": "role_has_permissions_permission_id_foreign", "update_rule": "NO ACTION", "delete_rule": "CASCADE"}}, {"name": "role_id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": true, "is_unique": false, "extra": "", "fk_target": {"referenced_table": "roles", "referenced_column": "id", "constraint": "role_has_permissions_role_id_foreign", "update_rule": "NO ACTION", "delete_rule": "CASCADE"}}], "foreign_keys": [{"constraint_name": "role_has_permissions_permission_id_foreign", "table": "role_has_permissions", "columns": ["permission_id"], "referenced_table": "permissions", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "CASCADE"}, {"constraint_name": "role_has_permissions_role_id_foreign", "table": "role_has_permissions", "columns": ["role_id"], "referenced_table": "roles", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "CASCADE"}]}, "cache_locks": {"columns": [{"name": "key", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "owner", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "expiration", "column_type": "bigint", "data_type": "bigint", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}, "audit_logs": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "user_id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": true, "is_pk": false, "is_fk": true, "is_unique": false, "extra": "", "fk_target": {"referenced_table": "users", "referenced_column": "id", "constraint": "audit_logs_user_id_foreign", "update_rule": "NO ACTION", "delete_rule": "SET NULL"}}, {"name": "event", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "subject_type", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "subject_id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "metadata", "column_type": "json", "data_type": "json", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "DEFAULT_GENERATED", "fk_target": null}], "foreign_keys": [{"constraint_name": "audit_logs_user_id_foreign", "table": "audit_logs", "columns": ["user_id"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL"}]}, "cache": {"columns": [{"name": "key", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "value", "column_type": "mediumtext", "data_type": "mediumtext", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "expiration", "column_type": "bigint", "data_type": "bigint", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}, "users": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "name", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "email", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": true, "extra": "", "fk_target": null}, {"name": "email_verified_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "password", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "is_active", "column_type": "tinyint(1)", "data_type": "tinyint", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "remember_token", "column_type": "varchar(100)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "updated_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}, "failed_jobs": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "uuid", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": true, "extra": "", "fk_target": null}, {"name": "connection", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "queue", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "payload", "column_type": "longtext", "data_type": "longtext", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "exception", "column_type": "longtext", "data_type": "longtext", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "failed_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "DEFAULT_GENERATED", "fk_target": null}], "foreign_keys": []}, "media_cleanup_candidates": {"columns": [{"name": "id", "column_type": "bigint unsigned", "data_type": "bigint", "nullable": false, "is_pk": true, "is_fk": false, "is_unique": false, "extra": "auto_increment", "fk_target": null}, {"name": "disk", "column_type": "varchar(16)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": true, "extra": "", "fk_target": null}, {"name": "path", "column_type": "varchar(255)", "data_type": "varchar", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": true, "extra": "", "fk_target": null}, {"name": "attempts", "column_type": "int unsigned", "data_type": "int", "nullable": false, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "last_error", "column_type": "varchar(255)", "data_type": "varchar", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "created_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}, {"name": "updated_at", "column_type": "timestamp", "data_type": "timestamp", "nullable": true, "is_pk": false, "is_fk": false, "is_unique": false, "extra": "", "fk_target": null}], "foreign_keys": []}}, "relations": [{"constraint_name": "attendance_histories_changed_by_user_id_foreign", "table": "attendance_histories", "columns": ["changed_by_user_id"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "attendance_records_recorded_by_foreign", "table": "attendance_records", "columns": ["recorded_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "RESTRICT", "cardinality": "1:N"}, {"constraint_name": "audit_logs_user_id_foreign", "table": "audit_logs", "columns": ["user_id"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "certificates_approved_by_foreign", "table": "certificates", "columns": ["approved_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "RESTRICT", "cardinality": "1:N"}, {"constraint_name": "certificates_reissued_by_foreign", "table": "certificates", "columns": ["reissued_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "certificates_revoked_by_foreign", "table": "certificates", "columns": ["revoked_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "RESTRICT", "cardinality": "1:N"}, {"constraint_name": "model_has_permissions_permission_id_foreign", "table": "model_has_permissions", "columns": ["permission_id"], "referenced_table": "permissions", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "CASCADE", "cardinality": "1:N"}, {"constraint_name": "model_has_roles_role_id_foreign", "table": "model_has_roles", "columns": ["role_id"], "referenced_table": "roles", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "CASCADE", "cardinality": "1:N"}, {"constraint_name": "participant_checkin_tokens_used_by_user_id_foreign", "table": "participant_checkin_tokens", "columns": ["used_by_user_id"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "participants_user_id_foreign", "table": "participants", "columns": ["user_id"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:1"}, {"constraint_name": "refunds_authorized_by_foreign", "table": "refunds", "columns": ["authorized_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "RESTRICT", "cardinality": "1:N"}, {"constraint_name": "refunds_disbursed_by_foreign", "table": "refunds", "columns": ["disbursed_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "registration_status_histories_changed_by_foreign", "table": "registration_status_histories", "columns": ["changed_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "registrations_resolved_by_foreign", "table": "registrations", "columns": ["resolved_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "registrations_user_id_foreign", "table": "registrations", "columns": ["user_id"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "RESTRICT", "cardinality": "1:N"}, {"constraint_name": "role_has_permissions_permission_id_foreign", "table": "role_has_permissions", "columns": ["permission_id"], "referenced_table": "permissions", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "CASCADE", "cardinality": "1:N"}, {"constraint_name": "role_has_permissions_role_id_foreign", "table": "role_has_permissions", "columns": ["role_id"], "referenced_table": "roles", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "CASCADE", "cardinality": "1:N"}, {"constraint_name": "training_completion_records_approved_by_foreign", "table": "training_completion_records", "columns": ["approved_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "training_completion_records_locked_by_foreign", "table": "training_completion_records", "columns": ["locked_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "training_completion_records_reopened_by_foreign", "table": "training_completion_records", "columns": ["reopened_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "training_sessions_attendance_locked_by_foreign", "table": "training_sessions", "columns": ["attendance_locked_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}, {"constraint_name": "training_sessions_completion_finalized_by_foreign", "table": "training_sessions", "columns": ["completion_finalized_by"], "referenced_table": "users", "referenced_columns": ["id"], "update_rule": "NO ACTION", "delete_rule": "SET NULL", "cardinality": "1:N"}], "unconstrained": [{"table": "audit_logs", "column": "subject_type", "column_type": "varchar(255)", "nullable": true}, {"table": "audit_logs", "column": "subject_id", "column_type": "bigint unsigned", "nullable": true}, {"table": "model_has_permissions", "column": "model_type", "column_type": "varchar(255)", "nullable": false}, {"table": "model_has_permissions", "column": "model_id", "column_type": "bigint unsigned", "nullable": false}, {"table": "model_has_roles", "column": "model_type", "column_type": "varchar(255)", "nullable": false}, {"table": "model_has_roles", "column": "model_id", "column_type": "bigint unsigned", "nullable": false}, {"table": "notification_outbox", "column": "notification_type", "column_type": "varchar(64)", "nullable": false}, {"table": "notifications", "column": "notifiable_type", "column_type": "varchar(255)", "nullable": false}, {"table": "notifications", "column": "notifiable_id", "column_type": "bigint unsigned", "nullable": false}, {"table": "payment_attempts", "column": "bill_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payment_attempts", "column": "checkout_session_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payment_attempts", "column": "payment_intent_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payment_transactions", "column": "provider_event_id", "column_type": "varchar(255)", "nullable": false}, {"table": "payment_webhook_events", "column": "provider_bill_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payment_webhook_events", "column": "event_type", "column_type": "varchar(64)", "nullable": false}, {"table": "payment_webhook_events", "column": "provider_event_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payments", "column": "provider_payment_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payments", "column": "provider_bill_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payments", "column": "provider_transaction_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payments", "column": "checkout_session_id", "column_type": "varchar(255)", "nullable": true}, {"table": "payments", "column": "payment_intent_id", "column_type": "varchar(255)", "nullable": true}, {"table": "refunds", "column": "provider_refund_id", "column_type": "varchar(255)", "nullable": true}, {"table": "sessions", "column": "user_id", "column_type": "bigint unsigned", "nullable": true}, {"table": "training_completion_records", "column": "clearance_type", "column_type": "varchar(50)", "nullable": true}, {"table": "trainings", "column": "public_id", "column_type": "char(36)", "nullable": false}, {"table": "trainings", "column": "delivery_type", "column_type": "enum('physical','online','hybrid')", "nullable": false}]};
+
+(function () {
+  const CFG = window.__ERD_CONFIG__;
+  const META = window.__ERD_META__;
+  const viewport = document.getElementById("viewport");
+  const stage = document.getElementById("stage");
+  const svg = document.getElementById("edges-svg");
+  const labelsHost = document.getElementById("edge-labels");
+
+  const params = new URLSearchParams(window.location.search);
+  const isCapture = params.get("capture") === "1";
+  if (isCapture) document.body.classList.add("capture-mode");
+
+  let scale = 1;
+  let tx = 0;
+  let ty = 0;
+  let selectedTable = null;
+  let compactKeysOnly = false;
+
+  function applyTransform() {
+    stage.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+    const zEl = document.getElementById("zoom-pct");
+    if (zEl) zEl.textContent = Math.round(scale * 100) + "%";
+  }
+
+  function fitToViewport() {
+    const vw = viewport.clientWidth;
+    const vh = viewport.clientHeight;
+    const sw = CFG.stageWidth;
+    const sh = CFG.stageHeight;
+    const pad = isCapture ? 8 : 22;
+    const s = Math.min((vw - pad * 2) / sw, (vh - pad * 2) / sh);
+    scale = Math.max(0.2, Math.min(2.2, s));
+    tx = (vw - sw * scale) / 2;
+    ty = (vh - sh * scale) / 2;
+    applyTransform();
+  }
+
+  function getRowAnchor(tableName, colName, side) {
+    const card = document.querySelector(`.table-card[data-table="${tableName}"]`);
+    if (!card) return null;
+    const cx = parseFloat(card.style.left);
+    const cy = parseFloat(card.style.top);
+    const cw = card.offsetWidth;
+    const ch = card.offsetHeight;
+    const row = card.querySelector(`.col-row[data-col="${colName}"]`);
+    let ry = cy + Math.min(28, ch / 2);
+    if (row && row.offsetParent !== null) {
+      ry = cy + row.offsetTop + row.offsetHeight / 2;
+    }
+    return {
+      x: side === "left" ? cx : cx + cw,
+      y: ry,
+      cx, cy, cw, ch
+    };
+  }
+
+  function rectIntersectsHSeg(x1, x2, y, cardRect) {
+    const minX = Math.min(x1, x2), maxX = Math.max(x1, x2);
+    return y > cardRect.top - 5 && y < cardRect.bottom + 5 && maxX > cardRect.left - 3 && minX < cardRect.right + 3;
+  }
+
+  function rectIntersectsVSeg(x, y1, y2, cardRect) {
+    const minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
+    return x > cardRect.left - 5 && x < cardRect.right + 5 && maxY > cardRect.top - 3 && minY < cardRect.bottom + 3;
+  }
+
+  function rectsOverlap(a, b) {
+    return !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+  }
+
+  function collectCardRects() {
+    const rects = [];
+    document.querySelectorAll(".table-card").forEach(el => {
+      if (el.style.display === "none") return;
+      rects.push({
+        name: el.dataset.table,
+        left: parseFloat(el.style.left),
+        top: parseFloat(el.style.top),
+        right: parseFloat(el.style.left) + el.offsetWidth,
+        bottom: parseFloat(el.style.top) + el.offsetHeight,
+      });
+    });
+    return rects;
+  }
+
+  function roundedOrthoPath(pts, r = 6) {
+    if (pts.length < 2) return "";
+    let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
+      const dx1 = p1.x - p0.x, dy1 = p1.y - p0.y;
+      const dx2 = p2.x - p1.x, dy2 = p2.y - p1.y;
+      const len1 = Math.hypot(dx1, dy1), len2 = Math.hypot(dx2, dy2);
+      const rad = Math.min(r, len1 / 2, len2 / 2);
+      if (rad < 1) {
+        d += ` L ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+      } else {
+        const ax = p1.x - (dx1 / len1) * rad;
+        const ay = p1.y - (dy1 / len1) * rad;
+        const bx = p1.x + (dx2 / len2) * rad;
+        const by = p1.y + (dy2 / len2) * rad;
+        d += ` L ${ax.toFixed(1)} ${ay.toFixed(1)} Q ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`;
+      }
+    }
+    const last = pts[pts.length - 1];
+    d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
+    return d;
+  }
+
+  function findClearLabelPos(pts, text, cardRects, placedLabels) {
+    const estW = Math.max(38, text.length * 6.2 + 14);
+    const estH = 17;
+    const candidates = [];
+    // Generate sample points along the longer interior segments
+    for (let i = 1; i < pts.length - 1; i++) {
+      const p1 = pts[i], p2 = pts[i + 1];
+      const len = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      if (len < 28) continue;
+      [0.5, 0.32, 0.68, 0.2, 0.8].forEach(t => {
+        candidates.push({
+          x: p1.x + (p2.x - p1.x) * t - estW / 2,
+          y: p1.y + (p2.y - p1.y) * t - estH / 2,
+          prio: Math.abs(p2.x - p1.x) > Math.abs(p2.y - p1.y) ? 0 : 1,
+        });
+      });
+    }
+    candidates.sort((a, b) => a.prio - b.prio);
+    for (const c of candidates) {
+      const box = { left: c.x - 2, top: c.y - 2, right: c.x + estW + 2, bottom: c.y + estH + 2 };
+      let hit = false;
+      for (const cr of cardRects) {
+        if (rectsOverlap(box, cr)) { hit = true; break; }
+      }
+      if (!hit) {
+        for (const pl of placedLabels) {
+          if (rectsOverlap(box, pl)) { hit = true; break; }
+        }
+      }
+      if (!hit) {
+        placedLabels.push(box);
+        return { x: c.x, y: c.y };
+      }
+    }
+    return null;
+  }
+
+  function renderEdges() {
+    svg.innerHTML = "";
+    labelsHost.innerHTML = "";
+    const rects = collectCardRects();
+    const rectMap = Object.fromEntries(rects.map(r => [r.name, r]));
+    const placedLabels = [];
+
+    const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+    function addMarker(id, stroke, type) {
+      const m = document.createElementNS("http://www.w3.org/2000/svg", "marker");
+      m.setAttribute("id", id);
+      m.setAttribute("viewBox", "0 0 12 12");
+      m.setAttribute("refX", "10");
+      m.setAttribute("refY", "6");
+      m.setAttribute("markerWidth", "10");
+      m.setAttribute("markerHeight", "10");
+      m.setAttribute("orient", "auto-start-reverse");
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      if (type === "crowsfoot") {
+        p.setAttribute("d", "M 0 1 L 10 6 L 0 11 M 10 6 L 0 6 M 10 1.5 L 10 10.5");
+        p.setAttribute("fill", "none");
+      } else if (type === "one") {
+        p.setAttribute("d", "M 6 1.5 L 6 10.5 M 9.5 1.5 L 9.5 10.5");
+        p.setAttribute("fill", "none");
+      } else if (type === "arrow") {
+        p.setAttribute("d", "M 2 2 L 10 6 L 2 10");
+        p.setAttribute("fill", "none");
+      }
+      p.setAttribute("stroke", stroke);
+      p.setAttribute("stroke-width", "1.6");
+      m.appendChild(p);
+      defs.appendChild(m);
+    }
+    addMarker("m-one-dark", "#1C1C1C", "one");
+    addMarker("m-one-gold", "#D97706", "one");
+    addMarker("m-many-dark", "#1C1C1C", "crowsfoot");
+    addMarker("m-many-gold", "#D97706", "crowsfoot");
+    addMarker("m-arrow-orange", "#FB9709", "arrow");
+    svg.appendChild(defs);
+
+    const candidateEdges = CFG.edges;
+    const laneCounter = {};
+    const horizontalBuses = CFG.busYs || [22, CFG.stageHeight - 24];
+    const busTrackCount = {};
+
+    candidateEdges.forEach((edge, idx) => {
+      const fromR = rectMap[edge.from_table];
+      const toR = rectMap[edge.to_table];
+      if (!fromR || !toR) return;
+
+      const isSelf = edge.from_table === edge.to_table;
+      let pts = [];
+
+      if (isSelf) {
+        const a1 = getRowAnchor(edge.from_table, edge.from_col, "right");
+        const a2 = getRowAnchor(edge.to_table, edge.to_col, "right");
+        if (!a1 || !a2) return;
+        const loopX = Math.max(a1.x, a2.x) + 38;
+        pts = [
+          { x: a1.x, y: a1.y },
+          { x: loopX, y: a1.y },
+          { x: loopX, y: a2.y },
+          { x: a2.x, y: a2.y },
+        ];
+      } else {
+        const fromCx = (fromR.left + fromR.right) / 2;
+        const toCx = (toR.left + toR.right) / 2;
+        let fromSide = "right", toSide = "left";
+        if (Math.abs(fromCx - toCx) < 40) {
+          fromSide = "right";
+          toSide = "right";
+        } else if (fromCx > toCx) {
+          fromSide = "left";
+          toSide = "right";
+        }
+        const a1 = getRowAnchor(edge.from_table, edge.from_col, fromSide);
+        const a2 = getRowAnchor(edge.to_table, edge.to_col, toSide);
+        if (!a1 || !a2) return;
+
+        const gutterKey1 = `${fromSide}:${Math.round(a1.x / 60)}`;
+        laneCounter[gutterKey1] = (laneCounter[gutterKey1] || 0) + 1;
+        const offset1 = 14 + ((laneCounter[gutterKey1] - 1) % 7) * 8;
+
+        const gutterKey2 = `${toSide}:${Math.round(a2.x / 60)}`;
+        laneCounter[gutterKey2] = (laneCounter[gutterKey2] || 0) + 1;
+        const offset2 = 14 + ((laneCounter[gutterKey2] - 1) % 7) * 8;
+
+        const x1Out = fromSide === "right" ? a1.x + offset1 : a1.x - offset1;
+        const x2Out = toSide === "right" ? a2.x + offset2 : a2.x - offset2;
+
+        if (fromSide === toSide && Math.abs(fromCx - toCx) < 40) {
+          const rx = Math.max(a1.x, a2.x) + 18 + ((idx % 5) * 9);
+          // Check if rx vertical segment crosses any card in the same column
+          let sameColBlocked = false;
+          for (const cr of rects) {
+            if (cr.name === edge.from_table || cr.name === edge.to_table) continue;
+            if (rectIntersectsVSeg(rx, a1.y, a2.y, cr)) { sameColBlocked = true; break; }
+          }
+          const finalRx = sameColBlocked ? Math.max(a1.x, a2.x) + 46 : rx;
+          pts = [
+            { x: a1.x, y: a1.y },
+            { x: finalRx, y: a1.y },
+            { x: finalRx, y: a2.y },
+            { x: a2.x, y: a2.y },
+          ];
+        } else {
+          // Prefer direct gutter Z-route if completely unobstructed
+          const gapSpread = ((idx % 7) - 3) * 7;
+          const midX = (x1Out + x2Out) / 2 + gapSpread;
+          let blocked = false;
+          for (const cr of rects) {
+            if (cr.name === edge.from_table || cr.name === edge.to_table) continue;
+            if (
+              rectIntersectsHSeg(a1.x, midX, a1.y, cr) ||
+              rectIntersectsHSeg(midX, a2.x, a2.y, cr) ||
+              rectIntersectsVSeg(midX, a1.y, a2.y, cr)
+            ) {
+              blocked = true;
+              break;
+            }
+          }
+          if (!blocked) {
+            pts = [
+              { x: a1.x, y: a1.y },
+              { x: midX, y: a1.y },
+              { x: midX, y: a2.y },
+              { x: a2.x, y: a2.y },
+            ];
+          } else {
+            // Pick cleanest horizontal bus channel (top or bottom highway) with wide track separation
+            const avgY = (a1.y + a2.y) / 2;
+            let bestBusIdx = 0;
+            let bestScore = Infinity;
+            horizontalBuses.forEach((by, bi) => {
+              let hits = 0;
+              for (const cr of rects) {
+                if (rectIntersectsHSeg(x1Out, x2Out, by, cr)) hits++;
+                if (rectIntersectsVSeg(x1Out, a1.y, by, cr) && cr.name !== edge.from_table) hits += 0.25;
+                if (rectIntersectsVSeg(x2Out, a2.y, by, cr) && cr.name !== edge.to_table) hits += 0.25;
+              }
+              const score = hits * 5000 + Math.abs(by - avgY);
+              if (score < bestScore) { bestScore = score; bestBusIdx = bi; }
+            });
+            const tIdx = busTrackCount[bestBusIdx] || 0;
+            busTrackCount[bestBusIdx] = tIdx + 1;
+            const spread = ((tIdx % 6) - 2.5) * 9;
+            const by = horizontalBuses[bestBusIdx] + spread;
+            pts = [
+              { x: a1.x, y: a1.y },
+              { x: x1Out, y: a1.y },
+              { x: x1Out, y: by },
+              { x: x2Out, y: by },
+              { x: x2Out, y: a2.y },
+              { x: a2.x, y: a2.y },
+            ];
+          }
+        }
+      }
+
+      const d = roundedOrthoPath(pts, CFG.dense ? 4 : 7);
+      const isLogical = edge.type === "logical" || edge.type === "polymorphic";
+      const isOneToOne = edge.cardinality === "1:1";
+      const stroke = isLogical ? "#FB9709" : (isOneToOne ? "#D97706" : "#1C1C1C");
+
+      const halo = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      halo.setAttribute("d", d);
+      halo.setAttribute("class", "edge-halo");
+      halo.setAttribute("stroke-width", CFG.dense ? "3" : "4.2");
+      svg.appendChild(halo);
+
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", d);
+      p.setAttribute("class", "edge-path");
+      p.setAttribute("data-from", edge.from_table);
+      p.setAttribute("data-to", edge.to_table);
+      p.setAttribute("stroke", stroke);
+      p.setAttribute("stroke-width", isLogical ? (CFG.dense ? "1.5" : "2.0") : (CFG.dense ? "1.3" : "1.8"));
+      p.setAttribute("stroke-opacity", CFG.dense ? "0.75" : "0.88");
+      if (isLogical) {
+        p.setAttribute("stroke-dasharray", "6 4");
+        p.setAttribute("marker-end", "url(#m-arrow-orange)");
+      } else if (isOneToOne) {
+        p.setAttribute("marker-start", "url(#m-one-gold)");
+        p.setAttribute("marker-end", "url(#m-one-gold)");
+      } else {
+        p.setAttribute("marker-start", "url(#m-many-dark)");
+        p.setAttribute("marker-end", "url(#m-one-dark)");
+      }
+      svg.appendChild(p);
+
+      if (CFG.showEdgeLabels) {
+        const pos = findClearLabelPos(pts, edge.shortLabel, rects, placedLabels);
+        if (pos) {
+          const pill = document.createElement("div");
+          pill.className = "edge-label-pill" + (isLogical ? " logical" : (isOneToOne ? " one-to-one" : ""));
+          pill.textContent = edge.shortLabel;
+          pill.style.left = pos.x + "px";
+          pill.style.top = pos.y + "px";
+          pill.dataset.from = edge.from_table;
+          pill.dataset.to = edge.to_table;
+          labelsHost.appendChild(pill);
+        }
+      }
+    });
+  }
+
+  function highlightTable(tblName) {
+    selectedTable = tblName;
+    const connected = new Set();
+    if (tblName) {
+      connected.add(tblName);
+      CFG.edges.forEach(e => {
+        if (e.from_table === tblName) connected.add(e.to_table);
+        if (e.to_table === tblName) connected.add(e.from_table);
+      });
+    }
+    document.querySelectorAll(".table-card").forEach(card => {
+      const n = card.dataset.table;
+      card.classList.toggle("selected", n === tblName);
+      card.classList.toggle("dimmed", Boolean(tblName && !connected.has(n)));
+    });
+    svg.querySelectorAll(".edge-path").forEach(p => {
+      const rel = !tblName || p.dataset.from === tblName || p.dataset.to === tblName;
+      p.style.opacity = rel ? "1" : "0.12";
+      p.style.strokeWidth = tblName && rel ? "2.8" : "";
+    });
+    if (tblName) openInspector(tblName);
+  }
+
+  function openInspector(tblName) {
+    const insp = document.getElementById("inspector");
+    if (!insp || isCapture) return;
+    const info = META.tables[tblName];
+    if (!info) return;
+    document.getElementById("insp-title").textContent = tblName + ` (${info.columns.length} cols)`;
+    const outFks = META.relations.filter(r => r.table === tblName);
+    const inFks = META.relations.filter(r => r.referenced_table === tblName);
+    const unc = META.unconstrained.filter(u => u.table === tblName);
+    const body = document.getElementById("insp-body");
+    body.innerHTML = `
+      <div class="inspector-sec">
+        <h4>Columns (${info.columns.length})</h4>
+        <ul class="insp-list">
+          ${info.columns.map(c => `<li><strong>${c.name}</strong> : ${c.column_type}${c.nullable ? "?" : ""} ${c.is_pk ? "[PK]" : ""}${c.is_fk ? "[FK]" : ""}${c.is_unique ? "[UQ]" : ""}</li>`).join("")}
+        </ul>
+      </div>
+      <div class="inspector-sec">
+        <h4>Outgoing Foreign Keys (${outFks.length})</h4>
+        <ul class="insp-list">
+          ${outFks.length ? outFks.map(r => `<li>${r.columns.join(",")} → <strong>${r.referenced_table}.${r.referenced_columns.join(",")}</strong> [${r.cardinality}, ON DELETE ${r.delete_rule}]</li>`).join("") : "<li>None enforced in MySQL</li>"}
+        </ul>
+      </div>
+      <div class="inspector-sec">
+        <h4>Incoming References (${inFks.length})</h4>
+        <ul class="insp-list">
+          ${inFks.length ? inFks.map(r => `<li><strong>${r.table}.${r.columns.join(",")}</strong> [${r.cardinality}, ON DELETE ${r.delete_rule}]</li>`).join("") : "<li>None</li>"}
+        </ul>
+      </div>
+      ${unc.length ? `<div class="inspector-sec"><h4>Unconstrained *_id / *_type Candidates (${unc.length})</h4><ul class="insp-list">${unc.map(u => `<li>${u.column} (${u.column_type})</li>`).join("")}</ul></div>` : ""}
+    `;
+    insp.classList.add("open");
+  }
+
+  let dragging = false, startX = 0, startY = 0;
+  viewport.addEventListener("pointerdown", e => {
+    if (e.target.closest(".table-card")) return;
+    dragging = true;
+    startX = e.clientX - tx;
+    startY = e.clientY - ty;
+    viewport.classList.add("dragging");
+  });
+  window.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    tx = e.clientX - startX;
+    ty = e.clientY - startY;
+    applyTransform();
+  });
+  window.addEventListener("pointerup", () => {
+    dragging = false;
+    viewport.classList.remove("dragging");
+  });
+  viewport.addEventListener("wheel", e => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.09 : 0.92;
+    const rect = viewport.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const next = Math.max(0.2, Math.min(2.5, scale * factor));
+    tx = mx - (mx - tx) * (next / scale);
+    ty = my - (my - ty) * (next / scale);
+    scale = next;
+    applyTransform();
+  }, { passive: false });
+
+  document.querySelectorAll(".table-card").forEach(card => {
+    card.addEventListener("click", e => {
+      e.stopPropagation();
+      const t = card.dataset.table;
+      if (selectedTable === t) {
+        highlightTable(null);
+        const insp = document.getElementById("inspector");
+        if (insp) insp.classList.remove("open");
+      } else {
+        highlightTable(t);
+      }
+    });
+  });
+
+  viewport.addEventListener("click", () => {
+    if (selectedTable) {
+      highlightTable(null);
+      const insp = document.getElementById("inspector");
+      if (insp) insp.classList.remove("open");
+    }
+  });
+
+  const searchInput = document.getElementById("search-input");
+  if (searchInput) {
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        document.querySelectorAll(".table-card").forEach(c => c.classList.remove("dimmed"));
+        svg.querySelectorAll(".edge-path").forEach(p => p.style.opacity = "");
+        return;
+      }
+      document.querySelectorAll(".table-card").forEach(c => {
+        const match = c.dataset.table.toLowerCase().includes(q) || c.innerText.toLowerCase().includes(q);
+        c.classList.toggle("dimmed", !match);
+      });
+    });
+  }
+
+  const domainFilter = document.getElementById("domain-filter");
+  if (domainFilter) {
+    domainFilter.addEventListener("change", () => {
+      const val = domainFilter.value;
+      document.querySelectorAll(".table-card").forEach(c => {
+        const match = val === "all" || c.dataset.domain === val;
+        c.classList.toggle("dimmed", !match);
+      });
+    });
+  }
+
+  const btnIn = document.getElementById("btn-zoom-in");
+  const btnOut = document.getElementById("btn-zoom-out");
+  const btnFit = document.getElementById("btn-fit");
+  const btnKeys = document.getElementById("btn-keys");
+  const btnCloseInsp = document.getElementById("btn-close-insp");
+  if (btnIn) btnIn.onclick = () => { scale = Math.min(2.4, scale * 1.15); applyTransform(); };
+  if (btnOut) btnOut.onclick = () => { scale = Math.max(0.2, scale * 0.87); applyTransform(); };
+  if (btnFit) btnFit.onclick = () => fitToViewport();
+  if (btnCloseInsp) btnCloseInsp.onclick = () => {
+    document.getElementById("inspector").classList.remove("open");
+    highlightTable(null);
+  };
+  if (btnKeys) {
+    btnKeys.onclick = () => {
+      compactKeysOnly = !compactKeysOnly;
+      btnKeys.classList.toggle("active", compactKeysOnly);
+      document.querySelectorAll(".col-row.non-key").forEach(r => {
+        r.style.display = compactKeysOnly ? "none" : "flex";
+      });
+      renderEdges();
+    };
+  }
+
+  window.addEventListener("resize", fitToViewport);
+  fitToViewport();
+  renderEdges();
+  window.__ERD_READY = true;
+})();
+
+</script>
+</body>
+</html>

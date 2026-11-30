@@ -1,0 +1,105 @@
+{
+  "timestamp": "2026-11-13T01:52:48Z",
+  "environment": {
+    "url": "http://127.0.0.1:8031",
+    "database": "company_training_f1_uat",
+    "mysql_port": 33061,
+    "isolation": "bubblewrap uat-jail"
+  },
+  "journeys": {
+    "journey_7_unauthorized_access": {
+      "passed": true,
+      "guest_redirected": true,
+      "finance_staff_status": 403,
+      "registration_staff_status": 200,
+      "registration_staff_assessment_omitted": true,
+      "registration_staff_scores_masked": true,
+      "registration_staff_buttons_zero": true,
+      "screenshot": "09-unauthorized-access-denied.png"
+    },
+    "journey_4_missing_threshold": {
+      "passed": true,
+      "alert_text": "Assessment configuration incomplete\n\nSet an explicit passing score from 0.00 to 100.00 in the training programme settings. Assessment approval and certificate issuance are blocked. There is no default passing percentage.",
+      "draft_button_hidden": true,
+      "screenshot": "06-missing-threshold-blocked.png"
+    },
+    "journey_1_passing_assessment": {
+      "passed": true,
+      "cert_number": "CERT-2026-000006",
+      "verification_url": "http://127.0.0.1:8031/verify-certificate/99158913-792a-49cf-90d3-3cf5379be3a8",
+      "screenshots": [
+        "01-passing-awaiting-review.png",
+        "02-passing-approved-issued.png",
+        "03-public-verification-passed.png"
+      ]
+    },
+    "journey_2_failing_assessment": {
+      "passed": true,
+      "status_text": "Approved \u2014 Failed \u00b7 60.00%",
+      "issue_certificate_blocked": true,
+      "screenshot": "04-failing-approved-ineligible.png"
+    },
+    "journey_3_self_approval_blocked": {
+      "passed": true,
+      "notice_message": "A different administrator must approve or return your submission.",
+      "approve_button_absent": true,
+      "screenshot": "05-self-approval-blocked.png"
+    },
+    "journey_5_audited_amendment": {
+      "passed": true,
+      "amended_score": "82.00",
+      "written_reason": "Corrected clerical mark entry error from exam sheet",
+      "audit_history_verified": true,
+      "screenshot": "07-audited-amendment-history.png"
+    },
+    "journey_6_non_assessed_course": {
+      "passed": true,
+      "cert_number": "CERT-2026-000007",
+      "screenshot": "08-non-assessed-course-issued.png"
+    },
+    "journey_8_mobile_accessibility": {
+      "passed": true,
+      "no_horizontal_overflow": true,
+      "touch_violations_count": 0,
+      "validation_message_visible": true,
+      "axe_critical_serious_mobile": 0,
+      "axe_critical_serious_desktop": 0,
+      "screenshots": [
+        "10-mobile-validation-error-390px.png",
+        "11-desktop-overview-1440px.png"
+      ]
+    }
+  },
+  "touch_targets": [
+    {
+      "label": "Re-Evaluate Criteria",
+      "width": 165,
+      "height": 44
+    },
+    {
+      "label": "Batch Issue Eligible Certifica",
+      "width": 229,
+      "height": 44
+    },
+    {
+      "label": "Dispatch Feedback Invites",
+      "width": 203,
+      "height": 44
+    },
+    {
+      "label": "Finalize & Lock Completions",
+      "width": 214,
+      "height": 44
+    },
+    {
+      "label": "Enter draft score",
+      "width": 122,
+      "height": 44
+    }
+  ],
+  "axe_violations": {
+    "mobile": [],
+    "desktop": []
+  },
+  "verdict": "F1 ISOLATED UAT VERIFIED"
+}

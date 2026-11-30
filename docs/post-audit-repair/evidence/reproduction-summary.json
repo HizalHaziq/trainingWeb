@@ -1,0 +1,36 @@
+{
+  "before_fix": {
+    "tests": 27,
+    "passed": 9,
+    "failed": 18,
+    "assertions": 47
+  },
+  "failed_test_names": [
+    "Tests\\Feature\\PostAuditCertificateVersioningTest::test_reissue_cannot_destroy_existing_identity_while_schema_approval_is_pending",
+    "Tests\\Feature\\PostAuditCertificateVersioningTest::test_revoked_certificate_cannot_be_implicitly_overwritten_by_normal_issuance",
+    "Tests\\Feature\\PostAuditCompletionLifecycleTest::test_early_completion_review_then_attendance_can_complete_and_issue_a_verifiable_certificate",
+    "Tests\\Feature\\PostAuditCompletionLifecycleTest::test_resync_does_not_reuse_a_stale_positive_attendance_percentage",
+    "Tests\\Feature\\PostAuditCompletionLifecycleTest::test_a_future_session_is_not_concluded_even_when_marked_closed",
+    "Tests\\Feature\\PostAuditCompletionLifecycleTest::test_locked_completions_are_not_automatically_modified",
+    "Tests\\Feature\\PostAuditCompletionLifecycleTest::test_viewing_completion_management_does_not_rewrite_historical_records",
+    "Tests\\Feature\\PostAuditRegistrationPrivacyTest::test_confirmation_only_contains_this_bookings_submitted_profile with data set #0",
+    "Tests\\Feature\\PostAuditRegistrationPrivacyTest::test_confirmation_only_contains_this_bookings_submitted_profile with data set #1",
+    "Tests\\Feature\\PostAuditRegistrationPrivacyTest::test_confirmation_only_contains_this_bookings_submitted_profile with data set #2",
+    "Tests\\Feature\\PostAuditRegistrationPrivacyTest::test_booking_with_a_staff_email_does_not_change_the_existing_account_or_roles",
+    "Tests\\Feature\\PostAuditRegistrationTransitionsTest::test_stale_administrative_decisions_do_not_override_the_latest_decision with data set #0",
+    "Tests\\Feature\\PostAuditRegistrationTransitionsTest::test_stale_administrative_decisions_do_not_override_the_latest_decision with data set #1",
+    "Tests\\Feature\\PostAuditRegistrationTransitionsTest::test_stale_administrative_decisions_do_not_override_the_latest_decision with data set #2",
+    "Tests\\Feature\\PostAuditRegistrationTransitionsTest::test_stale_administrative_decisions_do_not_override_the_latest_decision with data set #3",
+    "Tests\\Feature\\PostAuditRegistrationTransitionsTest::test_stale_administrative_decisions_do_not_override_the_latest_decision with data set #4",
+    "Tests\\Feature\\PostAuditRegistrationTransitionsTest::test_stale_administrative_decisions_do_not_override_the_latest_decision with data set #5",
+    "Tests\\Feature\\PostAuditRegistrationTransitionsTest::test_stale_simulation_cannot_revive_a_rejected_registration"
+  ],
+  "errors_after_fixture_correction": 0,
+  "notes": "Raw failed assertions stay private. Initial fixture/default-value comparison mistakes were corrected; all regressions were retained. Initial 18 failures are test outcomes, not 18 independent defects.",
+  "protected_marker_in_pre_fix_confirmation_response": true,
+  "dialog_race_before_fix": {
+    "tests": 2,
+    "passed": 0,
+    "failed": 2
+  }
+}

@@ -1,0 +1,939 @@
+{
+  "origin": "http://127.0.0.1:8013",
+  "journey_a_attendance": {
+    "completed_badge_visible": true,
+    "completed_unlock_button_count": 0,
+    "completed_direct_present_blocked": true,
+    "completed_override_succeeded": true,
+    "open_locked_unlock_succeeded": true,
+    "finance_role_denied_403": true
+  },
+  "journey_b_settings": {
+    "saved_and_rendered_home": true,
+    "saved_and_rendered_status": true,
+    "saved_and_rendered_registration": true,
+    "per_training_notes_preserved": true,
+    "saved_and_rendered_confirmation": true,
+    "empty_settings_omitted_cleanly": true
+  },
+  "journey_c_touch_and_responsive": {
+    "mobile_390_light": {
+      "appearance": {
+        "width": 44,
+        "height": 44,
+        "label": "Appearance (Light)"
+      },
+      "chips": [
+        {
+          "width": 242,
+          "height": 44,
+          "label": "First Aid & Emergency Response 1"
+        },
+        {
+          "width": 272,
+          "height": 44,
+          "label": "Supervisor demonstration (fictional) 1"
+        },
+        {
+          "width": 208,
+          "height": 44,
+          "label": "Workplace Safety & Health 2"
+        }
+      ],
+      "dots": [
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Go to slide 1: Stage 2B Safety Announcement 1"
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Go to slide 2: Stage 2B Safety Announcement 2"
+        }
+      ],
+      "arrows": [
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Previous training update"
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Next training update"
+        }
+      ],
+      "shortcuts": [
+        {
+          "width": 168,
+          "height": 44,
+          "label": "Browse training courses"
+        },
+        {
+          "width": 132,
+          "height": 44,
+          "label": "Upcoming training"
+        },
+        {
+          "width": 135,
+          "height": 44,
+          "label": "Training categories"
+        },
+        {
+          "width": 189,
+          "height": 44,
+          "label": "Choose a course to register"
+        },
+        {
+          "width": 221,
+          "height": 44,
+          "label": "Individual & company bookings"
+        },
+        {
+          "width": 177,
+          "height": 44,
+          "label": "Check registration status"
+        },
+        {
+          "width": 123,
+          "height": 44,
+          "label": "Training schedule"
+        },
+        {
+          "width": 102,
+          "height": 44,
+          "label": "My certificates"
+        },
+        {
+          "width": 124,
+          "height": 44,
+          "label": "Contact our team"
+        }
+      ],
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "appearance_menu": {
+        "items": [
+          {
+            "width": 246,
+            "height": 44,
+            "label": "Light"
+          },
+          {
+            "width": 246,
+            "height": 44,
+            "label": "Dark"
+          },
+          {
+            "width": 246,
+            "height": 44,
+            "label": "System"
+          }
+        ],
+        "fonts": [
+          {
+            "width": 77.06,
+            "height": 46.78,
+            "label": "Normal"
+          },
+          {
+            "width": 77.08,
+            "height": 46.78,
+            "label": "Large"
+          },
+          {
+            "width": 77.06,
+            "height": 46.78,
+            "label": "Extra large"
+          }
+        ]
+      }
+    },
+    "mobile_390_dark": {
+      "appearance": {
+        "width": 44,
+        "height": 44,
+        "label": "Appearance (Dark)"
+      },
+      "chips": [
+        {
+          "width": 242,
+          "height": 44,
+          "label": "First Aid & Emergency Response 1"
+        },
+        {
+          "width": 272,
+          "height": 44,
+          "label": "Supervisor demonstration (fictional) 1"
+        },
+        {
+          "width": 208,
+          "height": 44,
+          "label": "Workplace Safety & Health 2"
+        }
+      ],
+      "dots": [
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Go to slide 1: Stage 2B Safety Announcement 1"
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Go to slide 2: Stage 2B Safety Announcement 2"
+        }
+      ],
+      "arrows": [
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Previous training update"
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Next training update"
+        }
+      ],
+      "shortcuts": [
+        {
+          "width": 168,
+          "height": 44,
+          "label": "Browse training courses"
+        },
+        {
+          "width": 132,
+          "height": 44,
+          "label": "Upcoming training"
+        },
+        {
+          "width": 135,
+          "height": 44,
+          "label": "Training categories"
+        },
+        {
+          "width": 189,
+          "height": 44,
+          "label": "Choose a course to register"
+        },
+        {
+          "width": 221,
+          "height": 44,
+          "label": "Individual & company bookings"
+        },
+        {
+          "width": 177,
+          "height": 44,
+          "label": "Check registration status"
+        },
+        {
+          "width": 123,
+          "height": 44,
+          "label": "Training schedule"
+        },
+        {
+          "width": 102,
+          "height": 44,
+          "label": "My certificates"
+        },
+        {
+          "width": 124,
+          "height": 44,
+          "label": "Contact our team"
+        }
+      ],
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    "tablet_768_light": {
+      "appearance": {
+        "width": 44,
+        "height": 44,
+        "label": "Appearance (Light)"
+      },
+      "chips": [
+        {
+          "width": 242,
+          "height": 44,
+          "label": "First Aid & Emergency Response 1"
+        },
+        {
+          "width": 272,
+          "height": 44,
+          "label": "Supervisor demonstration (fictional) 1"
+        },
+        {
+          "width": 208,
+          "height": 44,
+          "label": "Workplace Safety & Health 2"
+        }
+      ],
+      "dots": [
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Go to slide 1: Stage 2B Safety Announcement 1"
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Go to slide 2: Stage 2B Safety Announcement 2"
+        }
+      ],
+      "arrows": [
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Previous training update"
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Next training update"
+        }
+      ],
+      "shortcuts": [
+        {
+          "width": 168,
+          "height": 44,
+          "label": "Browse training courses"
+        },
+        {
+          "width": 132,
+          "height": 44,
+          "label": "Upcoming training"
+        },
+        {
+          "width": 135,
+          "height": 44,
+          "label": "Training categories"
+        },
+        {
+          "width": 189,
+          "height": 44,
+          "label": "Choose a course to register"
+        },
+        {
+          "width": 218.67,
+          "height": 60.63,
+          "label": "Individual & company bookings"
+        },
+        {
+          "width": 177,
+          "height": 44,
+          "label": "Check registration status"
+        },
+        {
+          "width": 123,
+          "height": 44,
+          "label": "Training schedule"
+        },
+        {
+          "width": 102,
+          "height": 44,
+          "label": "My certificates"
+        },
+        {
+          "width": 124,
+          "height": 44,
+          "label": "Contact our team"
+        }
+      ],
+      "scrollWidth": 768,
+      "innerWidth": 768
+    },
+    "tablet_768_dark": {
+      "appearance": {
+        "width": 44,
+        "height": 44,
+        "label": "Appearance (Dark)"
+      },
+      "chips": [
+        {
+          "width": 242,
+          "height": 44,
+          "label": "First Aid & Emergency Response 1"
+        },
+        {
+          "width": 272,
+          "height": 44,
+          "label": "Supervisor demonstration (fictional) 1"
+        },
+        {
+          "width": 208,
+          "height": 44,
+          "label": "Workplace Safety & Health 2"
+        }
+      ],
+      "dots": [
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Go to slide 1: Stage 2B Safety Announcement 1"
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Go to slide 2: Stage 2B Safety Announcement 2"
+        }
+      ],
+      "arrows": [
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Previous training update"
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Next training update"
+        }
+      ],
+      "shortcuts": [
+        {
+          "width": 168,
+          "height": 44,
+          "label": "Browse training courses"
+        },
+        {
+          "width": 132,
+          "height": 44,
+          "label": "Upcoming training"
+        },
+        {
+          "width": 135,
+          "height": 44,
+          "label": "Training categories"
+        },
+        {
+          "width": 189,
+          "height": 44,
+          "label": "Choose a course to register"
+        },
+        {
+          "width": 218.67,
+          "height": 60.63,
+          "label": "Individual & company bookings"
+        },
+        {
+          "width": 177,
+          "height": 44,
+          "label": "Check registration status"
+        },
+        {
+          "width": 123,
+          "height": 44,
+          "label": "Training schedule"
+        },
+        {
+          "width": 102,
+          "height": 44,
+          "label": "My certificates"
+        },
+        {
+          "width": 124,
+          "height": 44,
+          "label": "Contact our team"
+        }
+      ],
+      "scrollWidth": 768,
+      "innerWidth": 768
+    },
+    "laptop_1024_light": {
+      "appearance": {
+        "width": 44,
+        "height": 44,
+        "label": "Appearance (Light)"
+      },
+      "chips": [
+        {
+          "width": 242,
+          "height": 44,
+          "label": "First Aid & Emergency Response 1"
+        },
+        {
+          "width": 272,
+          "height": 44,
+          "label": "Supervisor demonstration (fictional) 1"
+        },
+        {
+          "width": 208,
+          "height": 44,
+          "label": "Workplace Safety & Health 2"
+        }
+      ],
+      "dots": [
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Go to slide 1: Stage 2B Safety Announcement 1"
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Go to slide 2: Stage 2B Safety Announcement 2"
+        }
+      ],
+      "arrows": [
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Previous training update"
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Next training update"
+        }
+      ],
+      "shortcuts": [
+        {
+          "width": 168,
+          "height": 44,
+          "label": "Browse training courses"
+        },
+        {
+          "width": 132,
+          "height": 44,
+          "label": "Upcoming training"
+        },
+        {
+          "width": 135,
+          "height": 44,
+          "label": "Training categories"
+        },
+        {
+          "width": 189,
+          "height": 44,
+          "label": "Choose a course to register"
+        },
+        {
+          "width": 221,
+          "height": 44,
+          "label": "Individual & company bookings"
+        },
+        {
+          "width": 177,
+          "height": 44,
+          "label": "Check registration status"
+        },
+        {
+          "width": 123,
+          "height": 44,
+          "label": "Training schedule"
+        },
+        {
+          "width": 102,
+          "height": 44,
+          "label": "My certificates"
+        },
+        {
+          "width": 124,
+          "height": 44,
+          "label": "Contact our team"
+        }
+      ],
+      "scrollWidth": 1024,
+      "innerWidth": 1024
+    },
+    "laptop_1024_dark": {
+      "appearance": {
+        "width": 44,
+        "height": 44,
+        "label": "Appearance (Dark)"
+      },
+      "chips": [
+        {
+          "width": 242,
+          "height": 44,
+          "label": "First Aid & Emergency Response 1"
+        },
+        {
+          "width": 272,
+          "height": 44,
+          "label": "Supervisor demonstration (fictional) 1"
+        },
+        {
+          "width": 208,
+          "height": 44,
+          "label": "Workplace Safety & Health 2"
+        }
+      ],
+      "dots": [
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Go to slide 1: Stage 2B Safety Announcement 1"
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Go to slide 2: Stage 2B Safety Announcement 2"
+        }
+      ],
+      "arrows": [
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Previous training update"
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Next training update"
+        }
+      ],
+      "shortcuts": [
+        {
+          "width": 168,
+          "height": 44,
+          "label": "Browse training courses"
+        },
+        {
+          "width": 132,
+          "height": 44,
+          "label": "Upcoming training"
+        },
+        {
+          "width": 135,
+          "height": 44,
+          "label": "Training categories"
+        },
+        {
+          "width": 189,
+          "height": 44,
+          "label": "Choose a course to register"
+        },
+        {
+          "width": 221,
+          "height": 44,
+          "label": "Individual & company bookings"
+        },
+        {
+          "width": 177,
+          "height": 44,
+          "label": "Check registration status"
+        },
+        {
+          "width": 123,
+          "height": 44,
+          "label": "Training schedule"
+        },
+        {
+          "width": 102,
+          "height": 44,
+          "label": "My certificates"
+        },
+        {
+          "width": 124,
+          "height": 44,
+          "label": "Contact our team"
+        }
+      ],
+      "scrollWidth": 1024,
+      "innerWidth": 1024
+    },
+    "desktop_1440_light": {
+      "appearance": {
+        "width": 44,
+        "height": 44,
+        "label": "Appearance (Light)"
+      },
+      "chips": [
+        {
+          "width": 242,
+          "height": 44,
+          "label": "First Aid & Emergency Response 1"
+        },
+        {
+          "width": 272,
+          "height": 44,
+          "label": "Supervisor demonstration (fictional) 1"
+        },
+        {
+          "width": 208,
+          "height": 44,
+          "label": "Workplace Safety & Health 2"
+        }
+      ],
+      "dots": [
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Go to slide 1: Stage 2B Safety Announcement 1"
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Go to slide 2: Stage 2B Safety Announcement 2"
+        }
+      ],
+      "arrows": [
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Previous training update"
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Next training update"
+        }
+      ],
+      "shortcuts": [
+        {
+          "width": 168,
+          "height": 44,
+          "label": "Browse training courses"
+        },
+        {
+          "width": 132,
+          "height": 44,
+          "label": "Upcoming training"
+        },
+        {
+          "width": 135,
+          "height": 44,
+          "label": "Training categories"
+        },
+        {
+          "width": 189,
+          "height": 44,
+          "label": "Choose a course to register"
+        },
+        {
+          "width": 221,
+          "height": 44,
+          "label": "Individual & company bookings"
+        },
+        {
+          "width": 177,
+          "height": 44,
+          "label": "Check registration status"
+        },
+        {
+          "width": 123,
+          "height": 44,
+          "label": "Training schedule"
+        },
+        {
+          "width": 102,
+          "height": 44,
+          "label": "My certificates"
+        },
+        {
+          "width": 124,
+          "height": 44,
+          "label": "Contact our team"
+        }
+      ],
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "desktop_1440_dark": {
+      "appearance": {
+        "width": 44,
+        "height": 44,
+        "label": "Appearance (Dark)"
+      },
+      "chips": [
+        {
+          "width": 242,
+          "height": 44,
+          "label": "First Aid & Emergency Response 1"
+        },
+        {
+          "width": 272,
+          "height": 44,
+          "label": "Supervisor demonstration (fictional) 1"
+        },
+        {
+          "width": 208,
+          "height": 44,
+          "label": "Workplace Safety & Health 2"
+        }
+      ],
+      "dots": [
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Go to slide 1: Stage 2B Safety Announcement 1"
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Go to slide 2: Stage 2B Safety Announcement 2"
+        }
+      ],
+      "arrows": [
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Previous training update"
+        },
+        {
+          "width": 44,
+          "height": 44,
+          "label": "Next training update"
+        }
+      ],
+      "shortcuts": [
+        {
+          "width": 168,
+          "height": 44,
+          "label": "Browse training courses"
+        },
+        {
+          "width": 132,
+          "height": 44,
+          "label": "Upcoming training"
+        },
+        {
+          "width": 135,
+          "height": 44,
+          "label": "Training categories"
+        },
+        {
+          "width": 189,
+          "height": 44,
+          "label": "Choose a course to register"
+        },
+        {
+          "width": 221,
+          "height": 44,
+          "label": "Individual & company bookings"
+        },
+        {
+          "width": 177,
+          "height": 44,
+          "label": "Check registration status"
+        },
+        {
+          "width": 123,
+          "height": 44,
+          "label": "Training schedule"
+        },
+        {
+          "width": 102,
+          "height": 44,
+          "label": "My certificates"
+        },
+        {
+          "width": 124,
+          "height": 44,
+          "label": "Contact our team"
+        }
+      ],
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    }
+  },
+  "journey_d_smoke": {
+    "catalogue_ok": true,
+    "registration_wizard_ok": true,
+    "status_lookup_ok": true
+  },
+  "journey_e_assets": {
+    "failed_requests": [],
+    "imgCount": 3,
+    "brokenCount": 0,
+    "fontsStatus": "loaded"
+  },
+  "axe_checks": [
+    {
+      "surface": "admin-attendance-light",
+      "violations": [],
+      "passes": 32
+    },
+    {
+      "surface": "admin-settings-light",
+      "violations": [],
+      "passes": 29
+    },
+    {
+      "surface": "home-mobile_390-light",
+      "violations": [],
+      "passes": 30
+    },
+    {
+      "surface": "catalogue-mobile_390-light",
+      "violations": [],
+      "passes": 24
+    },
+    {
+      "surface": "register-mobile_390-light",
+      "violations": [],
+      "passes": 23
+    },
+    {
+      "surface": "status-mobile_390-light",
+      "violations": [],
+      "passes": 21
+    },
+    {
+      "surface": "home-mobile_390-dark",
+      "violations": [],
+      "passes": 30
+    },
+    {
+      "surface": "catalogue-mobile_390-dark",
+      "violations": [],
+      "passes": 24
+    },
+    {
+      "surface": "register-mobile_390-dark",
+      "violations": [],
+      "passes": 23
+    },
+    {
+      "surface": "status-mobile_390-dark",
+      "violations": [],
+      "passes": 21
+    },
+    {
+      "surface": "home-desktop_1440-light",
+      "violations": [],
+      "passes": 30
+    },
+    {
+      "surface": "catalogue-desktop_1440-light",
+      "violations": [],
+      "passes": 25
+    },
+    {
+      "surface": "register-desktop_1440-light",
+      "violations": [],
+      "passes": 24
+    },
+    {
+      "surface": "status-desktop_1440-light",
+      "violations": [],
+      "passes": 22
+    },
+    {
+      "surface": "home-desktop_1440-dark",
+      "violations": [],
+      "passes": 30
+    },
+    {
+      "surface": "catalogue-desktop_1440-dark",
+      "violations": [],
+      "passes": 25
+    },
+    {
+      "surface": "register-desktop_1440-dark",
+      "violations": [],
+      "passes": 24
+    },
+    {
+      "surface": "status-desktop_1440-dark",
+      "violations": [],
+      "passes": 22
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "all_passed": true
+}

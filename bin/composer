@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+COMPOSER_EXECUTABLE="${COMPOSER_BINARY:-$(command -v composer || true)}"
+if [[ -z "$COMPOSER_EXECUTABLE" && -f "$HOME/.local/bin/composer" ]]; then COMPOSER_EXECUTABLE="$HOME/.local/bin/composer"; fi
+if [[ -z "$COMPOSER_EXECUTABLE" ]]; then echo 'Install Composer 2: https://getcomposer.org/download/' >&2; exit 1; fi
+exec "$PROJECT_ROOT/bin/php" "$COMPOSER_EXECUTABLE" "$@"

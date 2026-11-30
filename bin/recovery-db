@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+RUNTIME="$PROJECT_ROOT/.runtime/new-computer-recovery"
+MYSQL_ROOT="$RUNTIME/tools/mysql"
+MYSQL_ADMIN="$MYSQL_ROOT/bin/mysqladmin"
+CLIENT_CONFIG="$RUNTIME/root-client.cnf"
+SOCKET="$RUNTIME/mysql.sock"
+
+[[ -x "$MYSQL_ROOT/bin/mysqld" && -f "$RUNTIME/mysql-data/auto.cnf" && -f "$CLIENT_CONFIG" ]] || {
+    echo 'Recovered MySQL installation or data is missing. This helper will not initialize an empty replacement.' >&2
+    exit 1
+}
+
+case "${1:-status}" in
+    start)
+        if "$MYSQL_ADMIN" --defaults-file="$CLIENT_CONFIG" ping --silent >/dev/null 2>&1; then
+            echo 'Recovered MySQL is already running.'
+            exit 0
+        fi
+        if ss -ltnH 'sport = :33060' | read -r _; then
+            echo 'Port 33060 is occupied. Inspect the existing service before starting another database.' >&2
+            exit 1
+        fi
+        "$MYSQL_ROOT/bin/mysqld" --no-defaults \
+            --basedir="$MYSQL_ROOT" --datadir="$RUNTIME/mysql-data" \
+            --socket="$SOCKET" --pid-file="$RUNTIME/mysql.pid" \
+            --log-error="$RUNTIME/mysql.log" --bind-address=127.0.0.1 \
+            --port=33060 --mysqlx=0 --local-infile=0 \
+            --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --daemonize
+        "$MYSQL_ADMIN" --defaults-file="$CLIENT_CONFIG" ping --silent
+        echo 'Recovered MySQL 8.4 is listening on 127.0.0.1:33060.'
+        ;;
+    stop)
+        "$MYSQL_ADMIN" --defaults-file="$CLIENT_CONFIG" shutdown
+        echo 'Project recovery database stopped cleanly.'
+        ;;
+    status)
+        "$MYSQL_ADMIN" --defaults-file="$CLIENT_CONFIG" ping
+        ;;
+    backup)
+        BACKUP_DIR="$RUNTIME/backups/$(date +%Y%m%d-%H%M%S)-$$"
+        mkdir -p "$BACKUP_DIR"
+        for database in company_training company_training_staging; do
+            "$MYSQL_ROOT/bin/mysqldump" --defaults-file="$CLIENT_CONFIG" \
+                --single-transaction --routines --triggers --events --hex-blob \
+                --set-gtid-purged=OFF --no-tablespaces "$database" > "$BACKUP_DIR/$database.sql"
+            [[ -s "$BACKUP_DIR/$database.sql" ]]
+        done
+        (cd "$BACKUP_DIR" && sha256sum ./*.sql > SHA256SUMS)
+        echo "Private database backups: $BACKUP_DIR"
+        ;;
+    *)
+        echo 'Usage: bin/recovery-db [start|stop|status|backup]' >&2
+        exit 1
+        ;;
+esac

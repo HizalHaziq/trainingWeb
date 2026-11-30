@@ -1,0 +1,72 @@
+# Production Security & Privacy Review — MIROS Training Portal
+
+**Application:** MIROS Training Portal  
+**Assessment Date:** 23 November 2026  
+**Scope:** Static source code review, dependency vulnerability audit (`composer audit` + `npm audit`), secret scan (`bin/audit-report-secrets`), and automated security regression testing (517 PHPUnit tests + 23 Python security/recovery unit tests).  
+**Compliance Disclaimer:** This engineering review documents verified technical controls and open remediation items. **It does not constitute formal PDPA, Malaysian public-sector (MAMPU/NACSA/MyGovCloud), PCI-DSS, or ISO 27001 certification.** Formal organizational security and privacy review must be conducted by MIROS IT Security and Legal/Governance teams prior to public exposure.
+
+---
+
+## 1. Security Control Assessment Matrix (16 Areas)
+
+| # | Domain | Verified Technical Controls | Status | Residual Risk / Required MIROS Action |
+| --- | --- | --- | --- | --- |
+| 1 | **Authentication** | Filament 5 staff login (`App\Filament\Auth\Login`) with dual rate limiting (5 attempts/min per account hash, 30/min per IP hash); 12-char mixed-case/number/symbol password policy (`Password::defaults()`); active & verified account check (`User::canAccessPanel()`). Auth events (`login`, `logout`, `failed`, `password_reset`) logged to `audit_logs`. | **Verified** | Enable MFA/SSO in a future phase if required by MIROS IT policy; provision initial Super Administrator securely via console `php artisan app:create-staff` (never `--local-admin`). |
+| 2 | **Authorization & Privilege Escalation** | 5-role Spatie Permission matrix (`SuperAdministrator`, `TrainingAdministrator`, `RegistrationStaff`, `FinanceStaff`, `Participant` with 0 admin permissions). `Gate::before()` enforces `is_active && email_verified_at !== null`. `User::checkPermissionTo()` repeats active+verified gate. `StaffAccountService::canChangeAccount()` blocks self-modification and Super Admin takeover; Livewire actions authorize via `Gate::authorize()` / policies. | **Verified** | Review initial staff roster and assign least-privilege roles per MIROS department before launch. |
+| 3 | **Session Management** | `config/session.php` defaults to `http_only=true`, `same_site=lax`, `serialization=json`, and now fails secure (`encrypt=true`, `secure=true`) when `APP_ENV=production`. `RequireCurrentStaffAccess` middleware validates a per-staff `staff.access_revision` against `audit_logs` on every web/admin request and immediately invalidates sessions and rotates remember tokens upon deactivation or role change; DB sessions for deactivated staff are deleted immediately. | **Verified** | Confirm `SESSION_DRIVER=database` and HTTPS termination in production `.env`. |
+| 4 | **Password Resets** | Custom `App\Filament\Auth\RequestPasswordReset` prevents account enumeration by returning identical generic responses on success and failure, and adapts messaging when external mail is disabled. | **Verified** | Password reset delivery requires approved MIROS SMTP relay (`MAIL_MAILER=smtp`) to be active. |
+| 5 | **Sensitive Information Exposure** | `APP_DEBUG=false` enforced in templates & deploy script; `Participant` NRIC masked in admin displays; `NotificationService` redacts mail-transport exception details before persisting to `notification_outbox` and encrypts status-verification URLs via `Crypt::encryptString()`; CSV exports neutralize spreadsheet formulas via `SafeCsv::writeRow()`; `SecurityHeaders` enforces `Cache-Control: no-store, private` on admin, Livewire, preview, confirmation, status, checkout, certificate portfolio, and feedback routes; `User::getFilamentAvatarUrl()` uses an inline SVG (zero third-party avatar requests); `bin/audit-report-secrets` passes (`PASS`). | **Verified** | Configure Nginx `server_tokens off`, PHP `expose_php = Off`, and block dotfiles (`.env`, `.git`) per `deploy/nginx/miros-training-portal.conf`. Confirm MIROS PDPA notice copy on `/information/privacy`. |
+| 6 | **SQL Injection Protections** | Eloquent ORM and parameterized PDO queries throughout. All 7 `selectRaw` / `whereRaw` / `orderByRaw` occurrences audited (`Participant`, `RegistrationActivity`, `TrainingCatalogue`, `PaymentReconciliationService`, `ReportService`): all use static SQL expressions or bound parameter placeholders (`?`). Zero string interpolation of user input into SQL. | **Verified** | Maintain parameterized query discipline in code reviews. |
+| 7 | **XSS, CSP & Security Headers** | Blade `{{ }}` escaping throughout; only 1 HTML-rendering site in public views (`resources/views/public/training.blade.php:180`), protected by `Str::sanitizeHtml()`. `SecurityHeaders` emits `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, route-scoped `Permissions-Policy` (`camera=(self)` ONLY on `admin/attendance`, `camera=()` everywhere else), and `Strict-Transport-Security: max-age=31536000; includeSubDomains` under HTTPS in production. | **Verified** | A strict nonce-based Content-Security-Policy (CSP) is not currently enabled due to Livewire/Alpine inline evaluation; evaluate CSP hardening in staging once Livewire 4 CSP nonce compatibility is tested. |
+| 8 | **CSRF & CORS** | Laravel `PreventRequestForgery` enforced on all web/Filament POST routes; CSRF exemption limited strictly to server-to-server payment webhooks (`/payments/billplz/callback`, `/payments/stripe/webhook`), both of which require cryptographic HMAC signature verification. Explicit restrictive `config/cors.php` added (`paths => []`, no `*` origins, `supports_credentials => false`). | **Verified** | Confirm no unapproved reverse-proxy headers add `Access-Control-Allow-Origin: *`. |
+| 9 | **File Upload Safety** | PDF brochures validated by `App\Rules\SafePdf`: enforces `.pdf` extension, `application/pdf` MIME, `<= 5 MB`, `%PDF-` / `%%EOF` framing, hex-decoded keyword scan blocking `/JavaScript`, `/JS`, `/OpenAction`, `/AA`, `/Launch`, `/EmbeddedFile`, `/XFA`, `/Encrypt`, `/ObjStm`, `<?php`, `<script`, plus Poppler `pdfinfo` (`<= 100 pages`, `JavaScript: no`, `Encrypted: no`, `Form: none`) and `pdfdetach` (`0 embedded files`), stored with UUID filenames on private `local` disk. Images validated by `SafeImageUpload`; Nginx blocks `.php` execution inside `/storage/`. | **Verified** | Install `poppler-utils` (`pdfinfo`, `pdfdetach`) on production server; otherwise brochure uploads fail closed safely. |
+| 10 | **Private File Delivery** | Certificates (`certificates/*.pdf`), receipts (`receipts/*.pdf`), and brochures (`trainings/brochures/*.pdf`) stored exclusively on private `local` disk outside `public/`. Downloads check email-verified session ownership, valid temporary signed URL (`expires` required), or staff permission (`certificates.view` / `payments.view`), validate strict filename regex / SHA-256 hash integrity (`CertificatePdfService::download`, `ReceiptService::getStoragePath`), and stream with `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`. | **Verified** | Verify `storage/app/private` is never symlinked under `public/`. |
+| 11 | **Webhook Verification** | `StripeGateway::verifiedEvent()` verifies `Stripe-Signature` HMAC + 300s timestamp tolerance, enforces `livemode === false`, caps payload at 1 MB, deduplicates by `provider_event_id`, re-fetches authoritative state from Stripe API, and now **refuses all Stripe test webhooks in `APP_ENV=production`**. `BillplzGateway::verifyWebhookSignature()` verifies sorted pipe-delimited HMAC-SHA256 with `hash_equals()` and validates `collection_id`. | **Verified** | Rotate Stripe TEST keys in staging; never reuse the previously exposed Stripe secret key. |
+| 12 | **Rate Limiting** | Staff login throttled (5/min per email hash, 30/min per IP hash); participant status lookup & certificate lookup throttled (5/10min per IP); payment initiation throttled (5/min per IP). `TrustApprovedProxies` prevents `X-Forwarded-For` spoofing from resetting IP rate limits. | **Verified** | Add Nginx `limit_req_zone` edge rate limiting if MIROS deploys publicly behind Nginx. |
+| 13 | **Secure Redirects & Proxy Hardening** | `TrustApprovedProxies` rejects wildcard proxies and ignores `X-Forwarded-Host` / `X-Forwarded-Port` to prevent host-header poisoning and open-redirect forgery. Hosted checkout redirects strictly validate `https://checkout.stripe.com` (Stripe) or gateway-returned bill URLs. | **Verified** | Populate `TRUSTED_PROXIES` with exact Nginx / load-balancer IP(s) only. |
+| 14 | **Audit Logging** | Append-oriented `audit_logs` records auth events, staff provisioning/role/deactivation changes, registration approvals/rejections/cancellations, attendance printing, payment/refund transitions, and certificate actions. Viewable in Filament `AuditHistory` page only by authorized `audit.view` role (`SuperAdministrator`). | **Verified** | Ship application/Nginx logs to MIROS centralized SIEM/log server if available. |
+| 15 | **Backups & Retention** | `deploy/scripts/backup-portal.sh` enforces `umask 077`, `0600` credential file, SHA-256 verification, and `age`/`gpg` encryption hooks. Recovered databases backed up and restore-verified in isolation (`46/46` checksum matches each). | **Verified (Scripts & Rehearsal)** | Provision MIROS off-server encrypted backup storage and retention policy before Stage D. |
+| 16 | **Least-Privilege DB & Admin Restrictions** | `DB::prohibitDestructiveCommands($this->app->isProduction())` blocks `migrate:fresh`/`db:wipe` in production. Ordinary `Participant` users cannot access `/admin` (`canAccessPanel()` returns `false`). `App\Services\Payment` now hard-blocks simulated payments and Stripe TEST checkout in `APP_ENV=production`, and enforces `PAYMENT_LIVE_ENABLED=true` for Billplz live mode. | **Verified** | Create separate `miros_training_app` (DML-only) and `miros_training_migrator` (DDL) MySQL users on the production DB server. |
+
+---
+
+## 2. Production Hardening Fixes Applied in This Release Candidate
+
+During pre-release security inspection on 23 November 2026, six concrete production-safety defects were identified and fixed (with regression coverage in [`tests/Feature/ProductionReadinessHardeningTest.php`](../../tests/Feature/ProductionReadinessHardeningTest.php)):
+
+1. **Simulated Payments Hard-Blocked in Production:** `BookingService::simulatePayment()`, `SimulatePaymentCommand`, `RegistrationResource`'s `simulate_payment` action, and `PaymentService::isCheckoutAvailable('simulated'|'fake')` now unconditionally fail closed in `APP_ENV=production`.
+2. **Stripe TEST Blocked in Production:** `StripeGateway::isConfigured()` now returns `false` and `StripeGateway::verifiedEvent()` throws `PaymentException` in `APP_ENV=production`, guaranteeing Stripe TEST can never be presented as a live payment option even if test credentials are misconfigured.
+3. **`PAYMENT_LIVE_ENABLED` Enforced in Code:** `PaymentService::isCheckoutAvailable('billplz')` and `BillplzGateway::__construct()` now enforce `PAYMENT_LIVE_ENABLED=true` (in addition to `APP_ENV=production` and `BILLPLZ_MODE=live`) before live payment processing can activate.
+4. **Fail-Secure Production Config Defaults:** `config/session.php` (`secure`, `encrypt`), `config/training.php` (`demo_site`, `payment_mode`), and `config/payment.php` (`mode`, `simulated.enabled`) now default safely when `APP_ENV=production`.
+5. **Participant PII Cache Protection & Explicit CORS Policy:** `SecurityHeaders` now emits `Cache-Control: no-store, private` on `/registration/confirmation/*`, `/registration/status*`, `/registration/payment/*`, `/my-certificates*`, and `/training-feedback/*`; explicit restrictive [`config/cors.php`](../../config/cors.php) eliminates Laravel's default wildcard CORS config.
+6. **Production Environment Template Hardened:** [`.env.production.example`](../../.env.production.example) purged of pre-MIROS fake corporate details and fixed for Laravel 13 (`MAIL_SCHEME`, `MYSQL_ATTR_SSL_CA`, `TRUSTED_PROXIES`, `EXTERNAL_PAYMENTS_ENABLED=false`).
+
+---
+
+## 3. Dependency Vulnerability Audit & Remediation Tasks
+
+Fresh dependency audits executed on **23 November 2026**:
+
+| Package Manager | Command | Result | Details |
+| --- | --- | --- | --- |
+| **npm (production)** | `npm audit --omit=dev` | **0 vulnerabilities** | Clean |
+| **npm (all / dev)** | `npm audit` | **0 vulnerabilities** | Clean |
+| **Composer** | `composer audit --format=plain` | **1 LOW advisory** | `laravel/framework` `13.39.0` — **CVE-2026-128083 / PKSA-yxbx-3c9s-cjt9 / GHSA-63hm-g96r-2m2q** (*"Laravel: Task Output Injection - Concurrency Process"*, affected `>=13.0.0,<13.40.0`) |
+
+### Exposure & Remediation Assessment for CVE-2026-128083
+
+- **Observed Exposure:** Codebase search (`grep -rn "Concurrency" app/ config/ routes/ bootstrap/`) confirmed **zero usage** of Laravel's `Concurrency` facade or `process` concurrency driver anywhere in the application.
+- **Why Not Auto-Patched:** Project governance (`AGENTS.md`) prohibits modifying `composer.json` / `composer.lock` dependencies without explicit user/change-control authorization.
+- **Required Remediation Before Stage D (Production Release):**
+  1. Obtain authorization to run `composer update laravel/framework --with-dependencies` to bump `laravel/framework` to `>= 13.40.0` (latest 13.x patch).
+  2. Re-run `composer audit` (confirm 0 advisories) and re-run the full PHPUnit suite before building the final production release tarball.
+
+---
+
+## 4. Open Security & Governance Items for MIROS IT Security Team
+
+1. **Vulnerability & Penetration Test (VAPT):** Schedule MIROS IT VAPT against the isolated **Staging (Stage B)** environment once provisioned.
+2. **PDPA & Data Retention Review:** Confirm legal privacy notice wording on `/information/privacy`, retention period for participant NRIC/contact records, and data deletion/anonymization SOP.
+3. **Stripe Credential Hygiene:** Confirm the previously exposed Stripe TEST secret key has been permanently revoked in Stripe Dashboard; generate fresh rotated TEST credentials strictly for Staging (Stage B) if sandbox payment testing is required.
+4. **Admin Access Network Boundary:** Decide whether `/admin` should be restricted by IP/VPN allowlist at the MIROS firewall/Nginx layer in addition to staff authentication.
+5. **Malware Scanning (Optional):** Evaluate ClamAV scanning on uploaded files if required by MIROS IT standards (in addition to `SafePdf` / `SafeImageUpload`).

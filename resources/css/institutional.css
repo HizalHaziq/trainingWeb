@@ -1,0 +1,291 @@
+/* Shared public composition. Theme values live in tokens.css and institutional-tokens.css. */
+.public-site { overflow-x: visible; }
+.public-site .page-container { max-width: 1320px; }
+.public-site .section-space { padding-block: clamp(3rem, 5vw, 5rem); }
+.public-site .section-title { font-size: clamp(1.65rem, 2.4vw, 2.25rem); font-weight: 650; line-height: 1.15; letter-spacing: -0.025em; }
+.public-site .section-subtitle { font-size: 1.0625rem; margin-top: 0.75rem; }
+.public-site .section-eyebrow { display: none; }
+.public-site .demo-notice { background: var(--color-paper-2); color: var(--color-ink-2); border: 0; padding-block: 0.5rem; font-size: 0.8125rem; }
+.public-site .demo-notice-inner { gap: 0.65rem; justify-content: center; }
+.public-site .demo-notice-pill { background: transparent; color: var(--color-ink); font-weight: 700; border: 1px solid var(--color-rule-strong); border-radius: 4px; padding: 0.125rem 0.45rem; font-size: inherit; }
+.public-site .portal-header { position: relative; z-index: 40; background: var(--portal-charcoal, #202326); color: var(--color-print-paper); border-bottom: 1px solid color-mix(in srgb, var(--miros-gold) 30%, #2e3338); }
+.public-site .portal-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 88px; }
+.public-site .portal-brand { min-width: 12rem; display: inline-flex; align-items: center; padding-block: 0.75rem; }
+.public-site .portal-wordmark { display: grid; line-height: 1; gap: 0.35rem; }
+.public-site .portal-wordmark strong { font-size: 1.875rem; font-weight: 800; letter-spacing: 0.045em; color: var(--miros-gold); }
+.public-site .portal-wordmark > span { font-size: 0.9375rem; color: var(--color-print-paper); letter-spacing: 0.02em; }
+.public-site .portal-navigation { display: flex; align-items: stretch; gap: 1.25rem; }
+.public-site .portal-nav-link { min-height: 88px; display: flex; align-items: center; position: relative; font-size: 0.9375rem; font-weight: 550; white-space: nowrap; }
+.public-site .portal-nav-link:hover, .public-site .portal-nav-link[aria-current='page'] { color: var(--miros-gold); }
+.public-site .portal-nav-link[aria-current='page']::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--miros-gold); }
+.public-site .portal-header :focus-visible { outline: 2px solid var(--miros-gold); outline-offset: 3px; }
+.public-site .portal-nav-tools { display: flex; align-items: center; gap: 1rem; flex: none; }
+.public-site .portal-staff-link { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; min-height: 44px; }
+.public-site .portal-staff-link:hover { color: var(--miros-gold); }
+.public-site .portal-staff-link svg { width: 16px; height: 16px; }
+.public-site .portal-nav-tools .appearance-trigger { color: var(--miros-gold); border-color: color-mix(in srgb, var(--color-print-paper) 28%, transparent); background: rgba(255, 255, 255, 0.04); }
+.public-site .portal-nav-tools .appearance-menu { color: var(--color-ink); }
+.public-site .portal-menu-button { display: none; }
+
+/* Photo-Enhanced Institutional Hero */
+.public-site .miros-hero { position: relative; overflow: hidden; background: var(--portal-black, #111315); color: var(--color-print-paper); border-bottom: 3px solid var(--miros-gold); }
+.public-site .miros-hero-media { position: absolute; inset: 0; z-index: 0; display: block; pointer-events: none; }
+.public-site .miros-hero-photo { width: 100%; height: 100%; object-fit: cover; object-position: 54% 32%; filter: brightness(1.05) saturate(1.05) contrast(1.02); }
+.public-site .miros-hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        linear-gradient(96deg,
+            rgba(17, 19, 21, 0.90) 0%,
+            rgba(17, 19, 21, 0.72) 28%,
+            rgba(17, 19, 21, 0.12) 48%,
+            rgba(17, 19, 21, 0.16) 66%,
+            rgba(17, 19, 21, 0.64) 100%),
+        linear-gradient(180deg,
+            rgba(17, 19, 21, 0.25) 0%,
+            rgba(17, 19, 21, 0.04) 48%,
+            rgba(17, 19, 21, 0.52) 100%);
+}
+.public-site .miros-hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.72fr); gap: clamp(2.5rem, 6vw, 6.5rem); padding-block: clamp(3.25rem, 6vw, 5.25rem); align-items: center; }
+.public-site .miros-hero-copy { max-width: 34rem; }
+.public-site .miros-hero-eyebrow { display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.35rem 0.85rem; margin-bottom: 1.1rem; border-radius: 999px; background: rgba(17, 19, 21, 0.74); border: 1px solid rgba(253, 182, 26, 0.5); color: #ffe194; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; backdrop-filter: blur(6px); }
+.public-site .miros-hero-eyebrow-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--miros-gold); box-shadow: 0 0 0 3px rgba(253, 182, 26, 0.22); }
+.public-site .miros-hero h1 { font-size: clamp(2.45rem, 4.1vw, 3.85rem); max-width: 15ch; line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
+.public-site .miros-hero h1 > span { color: var(--miros-gold); }
+.public-site .miros-hero-copy > p:not(.miros-hero-eyebrow) { color: rgba(248, 247, 243, 0.94); margin-top: 1.15rem; max-width: 44ch; font-size: 1.08rem; line-height: 1.62; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55); }
+.public-site .miros-hero-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 1.85rem; align-items: center; }
+.public-site .miros-hero-actions .btn-primary { min-height: 50px; padding-inline: 1.3rem; box-shadow: 0 10px 24px -8px rgba(253, 182, 26, 0.45); }
+.public-site .miros-hero-secondary { min-height: 50px; padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); border: 1px solid rgba(248, 247, 243, 0.42); background: rgba(17, 19, 21, 0.64); color: var(--color-print-paper); font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; backdrop-filter: blur(8px); transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease; }
+.public-site .miros-hero-secondary:hover { border-color: var(--miros-gold); background: rgba(17, 19, 21, 0.85); color: var(--miros-gold); }
+.public-site .miros-hero svg { width: 20px; height: 20px; flex: none; }
+.public-site .miros-hero :focus-visible { outline-color: var(--miros-gold); }
+.public-site .miros-start-panel { justify-self: end; width: 100%; max-width: 23rem; padding: 1.45rem 1.55rem; border-radius: var(--radius-card); background: rgba(20, 23, 26, 0.80); border: 1px solid rgba(255, 255, 255, 0.2); border-top: 3px solid var(--miros-gold); box-shadow: 0 20px 42px -12px rgba(0, 0, 0, 0.55); backdrop-filter: blur(12px); }
+.public-site .miros-panel-kicker { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--miros-gold); margin-bottom: 0.4rem; }
+.public-site .miros-start-panel > h2 { font-size: 1.45rem; font-weight: 650; line-height: 1.25; max-width: 25ch; color: #ffffff; }
+.public-site .miros-start-panel > p:not(.miros-panel-kicker) { color: rgba(248, 247, 243, 0.82); margin-top: 0.55rem; max-width: 40ch; font-size: 0.95rem; line-height: 1.5; }
+.public-site .miros-task-links { margin-top: 1.25rem; }
+.public-site .miros-task-links > a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 0.65rem; margin-inline: -0.65rem; border-radius: var(--radius-sm); border-top: 1px solid rgba(255, 255, 255, 0.14); transition: background-color 140ms ease, color 140ms ease; }
+.public-site .miros-task-links > a > span { display: flex; gap: 0.85rem; align-items: center; }
+.public-site .miros-task-links > a > span > svg { color: var(--miros-gold); width: 24px; height: 24px; stroke-width: 1.5; }
+.public-site .miros-task-links small { display: block; color: rgba(248, 247, 243, 0.74); font-size: 0.84rem; margin-top: 0.12rem; }
+.public-site .miros-task-links > a:hover { color: var(--miros-gold); background: rgba(253, 182, 26, 0.1); }
+
+/* Programme Search Section — Distinct Warm Grey Band + Elevated Card */
+.public-site .portal-course-search { padding-block: 2.25rem; border-bottom: 1px solid var(--color-rule); background: var(--color-paper-2); }
+.public-site .portal-search-form { display: grid; grid-template-columns: 1.05fr 1.25fr 1fr auto; align-items: end; gap: 1.35rem; padding: 1.5rem 1.75rem; border-radius: var(--radius-card); background: var(--color-surface); border: 1px solid var(--color-rule); border-left: 5px solid var(--miros-gold); box-shadow: 0 10px 26px -10px rgba(17, 19, 21, 0.08); }
+.public-site .portal-search-Intro { align-self: center; }
+.public-site .portal-search-kicker { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-accent-text); margin-bottom: 0.25rem; }
+.public-site .portal-search-form h2 { font-size: 1.4rem; line-height: 1.22; font-weight: 650; max-width: 18ch; color: var(--color-ink); }
+.public-site .portal-search-form :is(.btn-primary,.form-input) { min-height: 48px; }
+
+/* Section Kickers & Alternating Rhythm Bands */
+.public-site .home-section-kicker { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-accent-text); margin-bottom: 0.4rem; }
+.public-site .home-section-kicker::before { content: ''; width: 0.55rem; height: 0.55rem; border-radius: 2px; background: var(--miros-gold); display: inline-block; }
+.public-site .home-programmes-band { background: var(--color-paper); }
+.public-site :is(.btn-primary,.button-primary,.btn-secondary,.button-secondary) { min-height: 44px; border-radius: var(--radius-sm); box-shadow: none; font-weight: 650; }
+.public-site :is(.btn-primary,.button-primary) { --color-accent-ink: var(--miros-black); }
+.public-site :is(.btn-primary,.button-primary,.btn-secondary,.button-secondary,.text-link) > svg { width: 18px; height: 18px; flex: none; }
+.public-site :is(.form-input,.public-input) { min-height: 48px; border-radius: var(--radius-sm); box-shadow: none; }
+.public-site :is(.text-link,.rich-content a) { color: var(--portal-link); }
+.public-site .text-link { min-height: 44px; display: inline-flex; gap: 0.5rem; align-items: center; }
+.public-site .text-link:hover { color: var(--portal-link); text-decoration: underline; }
+.public-site .training-card { border: 1px solid var(--color-rule); border-radius: var(--radius-card); box-shadow: 0 6px 18px -8px rgba(17, 19, 21, 0.07); background: var(--color-surface); transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
+.public-site .training-card:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -10px rgba(17, 19, 21, 0.13); border-color: var(--color-rule-strong); }
+.public-site .training-card-media picture { display: block; width: 100%; height: 100%; }
+.public-site .training-card-media picture > img { width: 100%; height: 100%; object-fit: cover; }
+.public-site .training-card-content { padding: 1.65rem; }
+.public-site .training-card h3 { font-size: 1.4rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.24; margin-block: 0.75rem 0.5rem; }
+.public-site .training-card .course-description { font-size: 0.975rem; line-height: 1.55; color: var(--color-muted); }
+.public-site .training-card .course-facts { margin-top: 1.25rem; font-size: 0.9125rem; }
+.public-site .training-card .course-category { gap: 0.5rem; }
+.public-site .demo-label { color: var(--color-muted); background: var(--color-paper-2); border: 1px solid var(--color-rule); font-size: 0.75rem; border-radius: 4px; padding: 0.15rem 0.4rem; }
+.public-site .course-category-badge { color: var(--color-accent-text); background: var(--color-accent-soft); padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 650; }
+.public-site .course-delivery-badge { color: var(--color-ink-2); background: var(--color-paper-2); padding: 0.2rem 0.55rem; border-radius: 6px; font-size: 0.8125rem; font-weight: 600; }
+.public-site .course-card-action { padding-top: 1.15rem; }
+.public-site .category-discovery { margin-top: 2.25rem; padding: 1.1rem 1.35rem; border-radius: var(--radius-card); background: var(--color-paper-2); border: 1px solid var(--color-rule); }
+.public-site .category-discovery > a { border-radius: var(--radius-sm); }
+
+/* Upcoming Sessions Band — Soft Warm Grey Surface with Elevated White Rows */
+.public-site .upcoming-band { background: var(--color-paper-2); border-block: 1px solid var(--color-rule); }
+.public-site .session-list { border-radius: var(--radius-card); box-shadow: 0 8px 22px -10px rgba(17, 19, 21, 0.07); border: 1px solid var(--color-rule); background: var(--color-surface); }
+.public-site .session-row { padding: 1.35rem 1.5rem; gap: 1.5rem; border-left: 4px solid var(--miros-gold); }
+.public-site .session-row h3 { font-size: 1.175rem; font-weight: 650; }
+.public-site .session-date time { font-weight: 700; color: var(--color-ink); }
+.public-site .session-seats { color: var(--color-muted); }
+
+/* Registration Pathway & Steps with Supporting Classroom Photo */
+.public-site .home-pathway-band { background: var(--color-paper); }
+.public-site .home-pathway-header { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(2rem, 4vw, 3.5rem); align-items: center; margin-bottom: 2.5rem; }
+.public-site .home-pathway-figure { margin: 0; border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--color-rule); background: var(--color-surface); box-shadow: 0 10px 26px -12px rgba(17, 19, 21, 0.12); }
+.public-site .home-pathway-figure img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.public-site .home-pathway-figure figcaption { padding: 0.75rem 1.1rem; font-size: 0.85rem; color: var(--color-muted); border-top: 1px solid var(--color-rule); background: var(--color-surface); }
+.public-site .registration-steps { gap: 1.5rem; }
+.public-site .registration-steps li { border: 1px solid var(--color-rule); border-top: 3px solid var(--miros-gold); border-radius: var(--radius-card); box-shadow: 0 4px 14px -6px rgba(17, 19, 21, 0.06); padding: 1.65rem; background: var(--color-surface); }
+.public-site .registration-steps .step-index { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--miros-gold); color: var(--miros-black); font-size: 1.0625rem; font-weight: 750; margin-bottom: 1.1rem; }
+.public-site .registration-steps h3 { font-size: 1.25rem; font-weight: 650; }
+.public-site .registration-steps p { font-size: 1rem; margin-top: 0.65rem; line-height: 1.6; }
+
+/* Help & FAQ Band with Supporting Engineering Studio Photo */
+.public-site .miros-help-band { background: var(--color-paper-2); border-block: 1px solid var(--color-rule); }
+.public-site .miros-help-grid { display: grid; grid-template-columns: 0.95fr 1.3fr; gap: clamp(2.5rem, 5vw, 4.5rem); align-items: start; }
+.public-site .miros-help-photo { margin: 1.5rem 0 0; border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--color-rule); box-shadow: 0 8px 20px -10px rgba(17, 19, 21, 0.12); }
+.public-site .miros-help-photo img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.public-site .miros-faq { display: grid; gap: 0.75rem; }
+.public-site .miros-faq details { border: 1px solid var(--color-rule); border-radius: var(--radius-md); background: var(--color-surface); padding-inline: 1.35rem; box-shadow: 0 2px 8px -4px rgba(17, 19, 21, 0.05); }
+.public-site .miros-faq details[open] { border-color: color-mix(in srgb, var(--miros-gold) 65%, var(--color-rule)); }
+.public-site .miros-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; cursor: pointer; padding-block: 1.15rem; font-size: 1.0625rem; font-weight: 600; list-style: none; }
+.public-site .miros-faq summary::-webkit-details-marker { display: none; }
+.public-site .miros-faq summary svg { width: 20px; height: 20px; flex: none; color: var(--color-accent-text); }
+.public-site .miros-faq details[open] summary svg { transform: rotate(45deg); }
+.public-site .miros-faq details > p { padding-bottom: 1.25rem; color: var(--color-ink-2); line-height: 1.65; }
+
+/* About & Contact Institutional Cards */
+.public-site .home-about-band { background: var(--color-paper); padding-bottom: 1rem; }
+.public-site .home-info-card { padding: 2rem 2.25rem; border-radius: var(--radius-card); background: var(--color-surface); border: 1px solid var(--color-rule); border-left: 4px solid var(--miros-gold); }
+.public-site .home-contact-band { background: var(--color-paper); }
+.public-site .miros-contact { display: grid; grid-template-columns: 1fr 1.05fr; gap: 3rem; align-items: center; }
+.public-site .miros-contact-card { padding: 1.75rem 2rem; border-radius: var(--radius-card); background: var(--color-surface); border: 1px solid var(--color-rule); border-top: 3px solid var(--miros-gold); color: var(--color-ink-2); display: flex; flex-direction: column; gap: 0.5rem; }
+.public-site .miros-empty { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 1.25rem; padding: 2rem; background: var(--color-surface); border: 1px solid var(--color-rule); border-radius: var(--radius-card); }
+.public-site .miros-empty > svg { width: 32px; height: 32px; color: var(--color-accent-text); flex: none; }
+.public-site .miros-empty h3 { font-size: 1.25rem; }
+.public-site .miros-empty p { color: var(--color-muted); margin-top: 0.5rem; }
+.public-site .catalogue-introduction { background: var(--color-surface); border-bottom: 1px solid var(--color-rule); padding-block: 3rem; }
+.public-site .catalogue-introduction h1 { font-size: clamp(2rem, 3vw, 3rem); letter-spacing: -0.03em; }
+.public-site :is(.card-surface,.company-card,.catalogue-filters,.training-update) { border-radius: var(--radius-card); box-shadow: none; }
+.public-site :is(h1.portal-page-heading,.portal-page-heading h1) { font-size: clamp(2rem, 3vw, 2.75rem); margin-block: 0.75rem 1rem; }
+.public-site .participant-navigation { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-block: 1.5rem; }
+.public-site .participant-navigation a { display: inline-flex; align-items: center; min-height: 44px; padding: 0.5rem 1rem; border: 1px solid var(--color-rule); border-radius: var(--radius-sm); background: var(--color-surface); }
+.public-site .participant-navigation a[aria-current='page'] { border-color: var(--color-accent-text); background: var(--color-accent-soft); color: var(--color-accent-text); font-weight: 650; }
+.public-site .status-explanation { color: var(--color-ink-2); line-height: 1.6; }
+@media print {
+    .public-site:has([data-private-registration-access]) {
+        display: block;
+        min-height: auto;
+        background: white;
+    }
+    .public-site:has([data-private-registration-access]) > :not(main),
+    .public-site [data-tracking-print-container]:has([data-private-registration-access]) > :not([data-private-registration-access]) {
+        display: none !important;
+    }
+    .public-site [data-private-registration-access] {
+        break-inside: avoid;
+        background: white;
+        color: black;
+        border-color: #767676;
+    }
+    .public-site [data-private-registration-access] :is(h2, p, dt, dd) { color: black; }
+}
+.public-site .registration-progress-list li[aria-current='step'] .registration-step-button { border-color: var(--color-accent-text); background: var(--color-accent-soft); box-shadow: none; }
+.public-site .registration-progress-list li[aria-current='step'] .registration-step-button > span:first-child { background: var(--miros-gold); color: var(--miros-black); }
+.public-site .site-footer { background: var(--portal-black, #111315); color: var(--color-print-paper); padding-top: 3.5rem; border-top: 3px solid var(--miros-gold); }
+.public-site .site-footer :is(p,address) { color: color-mix(in srgb, var(--color-print-paper) 72%, var(--miros-black)); }
+.public-site .site-footer .footer-brand-title { display: inline-flex; font-size: 1.5rem; color: var(--color-print-paper); font-weight: 650; min-height: 44px; }
+.public-site .site-footer .footer-col-heading { color: var(--miros-gold); font-size: 1.0625rem; font-weight: 600; }
+.public-site .site-footer a { min-height: 44px; padding-block: 0.55rem; }
+.public-site .site-footer a:hover { color: var(--miros-gold); text-decoration: underline; }
+.public-site .site-footer :focus-visible { outline-color: var(--miros-gold); }
+.public-site .site-footer .footer-bottom { border-color: color-mix(in srgb, var(--color-print-paper) 25%, var(--miros-black)); margin-top: 3rem; padding-block: 1.25rem; }
+/* Managed announcements retain existing accessible carousel controls. */
+.public-site .portal-banner-band { padding-block: 3rem; }
+.public-site .portal-carousel { border: 1px solid var(--color-rule); background: var(--color-surface); border-radius: var(--radius-card); overflow: hidden; }
+.public-site .portal-slide { display: grid; grid-template-columns: 1fr 1fr; }
+.public-site .portal-slide-copy { padding: 2.5rem; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1rem; }
+.public-site .portal-slide-copy h2 { font-size: 2rem; }
+.public-site .portal-slide-image { width: 100%; height: 100%; min-height: 22rem; object-fit: cover; }
+.public-site .portal-carousel-controls { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 0.5rem; }
+.public-site :is(.portal-carousel-arrow,.portal-carousel-dots button,.portal-carousel-play) { min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; border: 1px solid var(--color-rule); border-radius: var(--radius-sm); }
+.public-site .portal-carousel-arrow svg { width: 22px; height: 22px; }
+.public-site .portal-carousel-dots { display: flex; gap: 0.5rem; }
+.public-site .portal-carousel-dots span { width: 9px; height: 9px; background: var(--color-muted); border-radius: 50%; }
+.public-site .portal-carousel-dots [aria-pressed='true'] span { background: var(--color-accent-text); }
+.public-site .portal-carousel-play { padding-inline: 1rem; }
+.public-site svg[data-slot] { background: none; position: static; overflow: visible; }
+.public-error .error-header { border-bottom-color: var(--miros-gold); }
+.public-error .error-panel { box-shadow: none; border-radius: var(--radius-card); }
+@media (max-width: 76rem) {
+    .public-site .portal-header-inner { gap: 1rem; }
+    .public-site .portal-navigation { gap: 0.85rem; }
+    .public-site .portal-brand { min-width: 9.5rem; }
+    .public-site .portal-staff-link { font-size: 0.8125rem; }
+}
+@media (max-width: 69.999rem) {
+    .public-site .portal-header-inner { flex-wrap: wrap; min-height: 90px; padding-block: 1rem; }
+    .public-site .portal-brand { margin-right: auto; }
+    .public-site .portal-menu-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0.5rem 0.75rem; border: 1px solid var(--color-muted); border-radius: var(--radius-sm); }
+    .public-site .portal-menu-button svg { width: 20px; height: 20px; }
+    .public-site .portal-navigation { display: none; order: 5; flex: 0 0 100%; gap: 0; }
+    .public-site .portal-navigation.is-open { display: flex; flex-direction: column; }
+    .public-site .portal-nav-link { min-height: 48px; padding-inline: 0.5rem; }
+    .public-site .portal-nav-link[aria-current='page']::after { height: 1px; }
+    .public-site .portal-search-form { grid-template-columns: 1fr 1fr auto; }
+    .public-site .portal-search-Intro { grid-column: 1 / -1; }
+    .public-site .portal-search-form h2 { grid-column: 1 / -1; max-width: none; }
+    .public-site .miros-hero-grid { gap: 2.25rem; }
+    .public-site .home-pathway-header { grid-template-columns: 1fr; gap: 1.75rem; }
+    .public-site .miros-help-grid { gap: 2.5rem; }
+}
+@media (max-width: 63.999rem) {
+    .public-site .miros-hero-media { height: 520px; bottom: auto; }
+    .public-site .miros-hero-photo { object-position: 58% 22%; }
+    .public-site .miros-hero-overlay {
+        background:
+            linear-gradient(180deg,
+                rgba(17, 19, 21, 0.42) 0%,
+                rgba(17, 19, 21, 0.54) 260px,
+                rgba(17, 19, 21, 0.96) 480px,
+                rgba(17, 19, 21, 1) 100%);
+    }
+    .public-site .miros-hero-grid { grid-template-columns: 1fr; padding-block: 2.5rem 2.25rem; gap: 2rem; }
+    .public-site .miros-hero-copy { max-width: 40rem; }
+    .public-site .miros-start-panel { justify-self: stretch; max-width: none; }
+}
+@media (max-width: 47.999rem) {
+    .public-site .demo-notice-inner { justify-content: flex-start; align-items: flex-start; flex-wrap: wrap; gap: 0.25rem 0.5rem; }
+    .public-site .portal-header-inner { gap: 0.75rem; }
+    .public-site .portal-wordmark strong { font-size: 1.5rem; }
+    .public-site .portal-wordmark > span { font-size: 0.8125rem; }
+    .public-site .portal-brand { min-width: 8rem; }
+    .public-site .portal-nav-tools { gap: 0.6rem; }
+    .public-site .portal-nav-tools .portal-staff-link { display: none; }
+    .public-site .portal-mobile-staff.is-open { display: block; order: 6; flex: 0 0 100%; border-top: 1px solid #55575a; }
+    .public-site .miros-hero-media { height: 460px; bottom: auto; }
+    .public-site .miros-hero-photo { object-position: 52% 20%; }
+    .public-site .miros-hero-overlay {
+        background:
+            linear-gradient(180deg,
+                rgba(17, 19, 21, 0.38) 0%,
+                rgba(17, 19, 21, 0.52) 220px,
+                rgba(17, 19, 21, 0.95) 420px,
+                rgba(17, 19, 21, 1) 100%);
+    }
+    .public-site .miros-hero-grid { grid-template-columns: 1fr; padding-block: 2.15rem 2.15rem; gap: 1.85rem; }
+    .public-site .miros-hero h1 { font-size: clamp(2.15rem, 8.8vw, 3.25rem); max-width: 17ch; }
+    .public-site .miros-hero-copy > p:not(.miros-hero-eyebrow) { font-size: 1.03125rem; }
+    .public-site .miros-hero-actions { margin-top: 1.35rem; gap: 0.75rem; }
+    .public-site .miros-start-panel { justify-self: stretch; max-width: none; padding: 1.35rem; }
+    .public-site .miros-start-panel > h2 { font-size: 1.3rem; }
+    .public-site .miros-task-links { margin-top: 1rem; }
+    .public-site .miros-task-links > a { padding-block: 0.8rem; }
+    .public-site .portal-search-form { grid-template-columns: 1fr; gap: 1rem; padding: 1.25rem; }
+    .public-site .portal-search-form h2 { max-width: 25ch; }
+    .public-site .training-card-content { padding: 1.35rem; }
+    .public-site .session-row { padding: 1.25rem; gap: 1rem; }
+    .public-site .miros-help-grid, .public-site .miros-contact { grid-template-columns: 1fr; gap: 2rem; }
+    .public-site .home-info-card, .public-site .miros-contact-card { padding: 1.35rem; }
+    .public-site .miros-faq summary { font-size: 1.0625rem; }
+    .public-site .miros-empty { padding: 1.5rem; }
+    .public-site .portal-slide { grid-template-columns: 1fr; }
+    .public-site .portal-slide-copy { padding: 1.5rem; }
+    .public-site .portal-slide-image { min-height: 0; height: 200px; }
+    .public-site .portal-carousel-controls { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .public-site * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.public-site .portal-brand { gap: 0.75rem; }
+.public-site .portal-configured-logo { width: 44px; height: 44px; object-fit: contain; }
+.public-site .site-footer a { color: color-mix(in srgb, var(--color-print-paper) 86%, var(--miros-black)); }
+.public-site .portal-mobile-staff { display: none; }

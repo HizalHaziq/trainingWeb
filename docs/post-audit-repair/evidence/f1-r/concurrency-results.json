@@ -1,0 +1,77 @@
+[UAT-MYSQL] Starting isolated mysqld on port 33061...
+[UAT-MYSQL] mysqld is ready on port 33061.
+{
+    "stage": "F1-R Multi-Process Concurrency Verification",
+    "executed_at": "2026-11-13T03:22:24+00:00",
+    "database": "company_training_f1_uat",
+    "port": 33061,
+    "scenarios": {
+        "01_concurrent_assessment_approvals": {
+            "passed": true,
+            "process_outputs": [
+                "APPROVED",
+                "STALE_REFUSED"
+            ],
+            "final_revision": 3,
+            "approved_audit_logs": 1
+        },
+        "02_concurrent_approval_vs_rejection": {
+            "passed": true,
+            "process_outputs": [
+                "APPROVED",
+                "STALE_REFUSED"
+            ],
+            "final_status": "approved",
+            "final_revision": 3
+        },
+        "03_concurrent_score_amendment": {
+            "passed": true,
+            "process_outputs": [
+                "AMENDED",
+                "STALE_REFUSED"
+            ],
+            "final_revision": 4,
+            "amended_audit_logs": 1
+        },
+        "04_concurrent_duplicate_certificate_issuance": {
+            "passed": true,
+            "process_outputs": [
+                "ISSUED:CERT-2026-000012",
+                "REFUSED_ALREADY_ISSUED"
+            ],
+            "db_certificates_count": 1
+        },
+        "05_06_pdf_path_reservation_and_collision_refusal": {
+            "passed": true,
+            "overwrite_refused": true,
+            "sentinel_preserved_byte_for_byte": true
+        },
+        "07_concurrent_revocation_idempotence": {
+            "passed": true,
+            "process_outputs": [
+                "REVOKED",
+                "REVOKED"
+            ],
+            "original_pdf_preserved": true,
+            "derived_revoked_pdf_exists": true,
+            "audit_logs_count": 1,
+            "notification_outbox_count": 1
+        },
+        "08_reissue_refusal_under_concurrent_requests": {
+            "passed": true,
+            "refusals_count": 2,
+            "certificates_count": 1
+        },
+        "09_duplicate_notification_outbox_prevention": {
+            "passed": true,
+            "outbox_records_count": 1
+        },
+        "10_recovery_after_interruption_concurrency": {
+            "passed": true,
+            "single_certificate_id": 20,
+            "outbox_count": 1
+        }
+    },
+    "all_passed": true
+}
+[UAT-MYSQL] Shutting down mysqld on port 33061...

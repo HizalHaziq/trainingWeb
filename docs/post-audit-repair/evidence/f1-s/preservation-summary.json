@@ -1,0 +1,140 @@
+{
+  "stage": "F1-S",
+  "baseline_captured_at_utc": "2026-11-13T00:41:55+00:00",
+  "verified_at_utc": "2026-11-13T00:58:20+00:00",
+  "all_preserved": true,
+  "mysql_identity": {
+    "hostname": "hizal-9006",
+    "port": 33060,
+    "datadir": "/home/hizal/trainingWeb/.runtime/new-computer-recovery/mysql-data/",
+    "version": "8.4.13"
+  },
+  "mysql_identity_match": true,
+  "databases": {
+    "company_training": {
+      "table_count": 46,
+      "table_diffs": [],
+      "historical_holds": 9,
+      "historical_holds_unchanged": true,
+      "migrations_count": 14,
+      "migrations_unchanged": true,
+      "users_digest_sha256": "4c0e3004ebd3f014f589c23572b486d509b2693259a4751d9d28e73b5f490052",
+      "users_digest_unchanged": true,
+      "cache_rows": 17,
+      "cache_checksum": 399073464,
+      "sessions_rows": 20,
+      "sessions_checksum": 286319430
+    },
+    "company_training_staging": {
+      "table_count": 46,
+      "table_diffs": [],
+      "historical_holds": 1,
+      "historical_holds_unchanged": true,
+      "migrations_count": 14,
+      "migrations_unchanged": true,
+      "users_digest_sha256": "ffa633c8b8756f1add4f13a9f145e716462c754ff6444bdfda3c951e0e12625f",
+      "users_digest_unchanged": true,
+      "cache_rows": 9,
+      "cache_checksum": 1953392606,
+      "sessions_rows": 5,
+      "sessions_checksum": 85872185
+    }
+  },
+  "storage": {
+    "storage_private_files": 253,
+    "storage_private_subdirs": {
+      "(root)": 1,
+      "certificates": 6,
+      "livewire-tmp": 8,
+      "receipts": 237,
+      "trainings": 1
+    },
+    "storage_private_pdf_files": 245,
+    "storage_public_files": 10,
+    "storage_private_diffs": 0,
+    "storage_public_diffs": 0,
+    "certificate_pdf_diffs": 0
+  },
+  "env_files_sha256": {
+    ".env": {
+      "size": 2169,
+      "sha256": "e9f2a28158f56e9618c42366b1c61db7abcd7f9779376321f13e76faa744a97d",
+      "app_key_sha256": "3d8a18d70fc9c5bacfba114bc84fb3d91dbae469c12a34b23dbf8ce3c13ef283"
+    },
+    ".env.accessibility-audit": {
+      "size": 1987,
+      "sha256": "1e7a91ac867d4fde0d912d7106087edaeb87b97d0f9c20e0bd1aa4504ffc9c48",
+      "app_key_sha256": "3d8a18d70fc9c5bacfba114bc84fb3d91dbae469c12a34b23dbf8ce3c13ef283"
+    },
+    ".env.accessibility-billplz": {
+      "size": 2017,
+      "sha256": "82c47ae29cd0305d2796bb31d7fab746896adc4fdf607ee75fb90f3e7d7974aa",
+      "app_key_sha256": "3d8a18d70fc9c5bacfba114bc84fb3d91dbae469c12a34b23dbf8ce3c13ef283"
+    },
+    ".env.admin-audit": {
+      "size": 1424,
+      "sha256": "5801648ac827c7e7ca6ba7a5767dbc83bc8a0a2bdb9bb48e47cd5b31088cd97d",
+      "app_key_sha256": "3d8a18d70fc9c5bacfba114bc84fb3d91dbae469c12a34b23dbf8ce3c13ef283"
+    },
+    ".env.example": {
+      "size": 2141,
+      "sha256": "b2f4fc18eaf6917e23d743f94290ea72bfe9528c18ab95e0e705a5ee533e89c0",
+      "app_key_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    ".env.miros-ui": {
+      "size": 2450,
+      "sha256": "ffd46721675c709ea0fbf8425e22eec5aeac621ebd83e5516076186d011d1a63",
+      "app_key_sha256": "db5ab70fd85bbeca1191a871010346003733d52f2a2724bf3d29ee8e16c0e3b2"
+    },
+    ".env.production.example": {
+      "size": 3945,
+      "sha256": "2b278277b5d8d991cdaf293a2005ab23c1b550de31e8eec26efd718d25a316b7",
+      "app_key_sha256": "fea782131a6de01eed8ac49925e74869a3ed7bea1f038f3e8d71b53d2148e680"
+    },
+    ".env.recovery-ui": {
+      "size": 2349,
+      "sha256": "9e49837f9bb5cfd784c8771d7f314b087148fa764e2f837eb56dd05e6db38f75",
+      "app_key_sha256": "692afe6c6248aa869b24c9a75b67d7a31822c174d0bed17b6f89112e8ae8167c"
+    },
+    ".env.stabilization-stage": {
+      "size": 2565,
+      "sha256": "164314e086e7e922d4dce2c5e1d0f22c9d68111801692e09e0b3f2fda662eac1",
+      "app_key_sha256": "14323711ba3c04bacc78aee887d6a426b113a2273b71b3a480237fd5c4c29a97"
+    },
+    ".env.stabilization-ui": {
+      "size": 2370,
+      "sha256": "0121fd5b770d8715177bde781ef9b6bfcabba97dfc1668e050b37f36d2c90e1b",
+      "app_key_sha256": "3d8a18d70fc9c5bacfba114bc84fb3d91dbae469c12a34b23dbf8ce3c13ef283"
+    },
+    ".env.staging": {
+      "size": 2434,
+      "sha256": "64e162e1f22f2159af308b22121c2695aec062733511f18451109d854c3eb6d2",
+      "app_key_sha256": "14323711ba3c04bacc78aee887d6a426b113a2273b71b3a480237fd5c4c29a97"
+    },
+    ".env.stripe-audit": {
+      "size": 1986,
+      "sha256": "d9c5f1b8ced5742f2bdd55c71a16ad81f40bbd55804c081f82b657e52806a99d",
+      "app_key_sha256": "3d8a18d70fc9c5bacfba114bc84fb3d91dbae469c12a34b23dbf8ce3c13ef283"
+    },
+    ".env.testing": {
+      "size": 1374,
+      "sha256": "39884ade0f22a78291f2bdb0b3dca254477236e829d0db4feeb631cc6076cc2e",
+      "app_key_sha256": "eb9479df681f39b24bc7395e0544d61f22a65926720e61299157565f8f227609"
+    }
+  },
+  "env_diffs": 0,
+  "active_migrations_count": 14,
+  "active_migrations_sha256": "939a81df68820a8d33008261c7be9539f2cfb0cf92752c941439b9d135a058fd",
+  "active_migrations_unchanged": true,
+  "tracked_tree_count": 671,
+  "tracked_tree_diffs": 0,
+  "laravel_log": {
+    "exists": true,
+    "size": 2496872,
+    "sha256": "614be1e2d259d9380272bed3c680547f6b0273c4ea82fc2932da51056d4aa19e",
+    "prefix_2494980_sha256": "59545f4a29c7bb2e063ae035255c769ccdc22a6a02accffc4aabfb4ff0cd353c",
+    "delta_from_2494980_bytes": 1892,
+    "delta_from_2494980_sha256": "281479e70477359c267873fb1f569a7da67bf00114af8db3aeeba56f3c22321b"
+  },
+  "laravel_log_unchanged": true
+}

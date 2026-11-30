@@ -1,0 +1,17 @@
+# ==============================================================================
+# Systemd Timer — MIROS Training Portal Laravel Scheduler (Every Minute)
+# Install path: /etc/systemd/system/miros-training-scheduler.timer
+# Enable ONLY after MIROS IT authorizes deployment on the target host.
+# ==============================================================================
+
+[Unit]
+Description=Run MIROS Training Portal Laravel Scheduler every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=5s
+Persistent=false
+Unit=miros-training-scheduler.service
+
+[Install]
+WantedBy=timers.target

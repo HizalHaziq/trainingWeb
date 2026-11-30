@@ -1,0 +1,14 @@
+test_all_font_sizes_persist_between_public_and_filament (__main__.AccessibleBrowserTest.test_all_font_sizes_persist_between_public_and_filament) ... ok
+test_authorized_admin_navigation_is_unique_and_theme_survives_navigation (__main__.AccessibleBrowserTest.test_authorized_admin_navigation_is_unique_and_theme_survives_navigation) ... ok
+test_denied_storage_and_invalid_saved_values_leave_controls_usable (__main__.AccessibleBrowserTest.test_denied_storage_and_invalid_saved_values_leave_controls_usable) ... ok
+test_explicit_theme_persists_through_reload_and_public_admin_navigation (__main__.AccessibleBrowserTest.test_explicit_theme_persists_through_reload_and_public_admin_navigation) ... ok
+test_finance_navigation_keeps_unauthorized_training_actions_hidden (__main__.AccessibleBrowserTest.test_finance_navigation_keeps_unauthorized_training_actions_hidden) ... ok
+test_livewire_filters_preserve_theme_font_and_keyboard_focus (__main__.AccessibleBrowserTest.test_livewire_filters_preserve_theme_font_and_keyboard_focus) ... ok
+test_mobile_menu_escape_skip_link_and_extra_large_text_reflow (__main__.AccessibleBrowserTest.test_mobile_menu_escape_skip_link_and_extra_large_text_reflow) ... ok
+test_native_filament_theme_events_and_other_tabs_stay_synchronized (__main__.AccessibleBrowserTest.test_native_filament_theme_events_and_other_tabs_stay_synchronized) ... ok
+test_system_theme_tracks_os_but_explicit_choice_wins (__main__.AccessibleBrowserTest.test_system_theme_tracks_os_but_explicit_choice_wins) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 25.290s
+
+OK

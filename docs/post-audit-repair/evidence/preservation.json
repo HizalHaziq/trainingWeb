@@ -1,0 +1,33 @@
+{
+  "original_files_checked": 657,
+  "changed_original_paths": [
+    "app/Services/BookingService.php",
+    "app/Services/CertificateEligibilityService.php",
+    "app/Services/Payment/ReceiptService.php",
+    "app/Services/Payment/PaymentService.php",
+    "app/Filament/Pages/ManageTrainingCompletions.php",
+    "app/Filament/Resources/Registrations/RegistrationResource.php",
+    "app/Filament/Resources/Certificates/CertificateResource.php",
+    "resources/views/public/registration-confirmation.blade.php",
+    "tests/browser_accessibility.py",
+    "tests/Feature/CertificateAndEvaluationTest.php",
+    "bin/audit-report-secrets"
+  ],
+  "original_audit_files_changed": [],
+  "original_storage_files_checked": 803,
+  "changed_original_storage_files": [],
+  "new_original_storage_files": [],
+  "unexpected_original_business_table_changes": [],
+  "authorized_credential_table_changes": [
+    "company_training.users"
+  ],
+  "runtime_table_changes": [
+    "company_training.audit_logs",
+    "company_training.cache",
+    "company_training.sessions"
+  ],
+  "original_tables_checked": 92,
+  "original_schema_migrations_changed": false,
+  "environment_files_changed": [],
+  "temporary_pdf_write": "detected and restored exactly; see storage-isolation-correction.json"
+}

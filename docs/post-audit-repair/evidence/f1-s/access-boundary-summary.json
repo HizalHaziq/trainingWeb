@@ -1,0 +1,160 @@
+{
+  "stage": "F1-S",
+  "host_uid_gid": "1000:1000",
+  "os_container_jail": {
+    "mechanism": "unprivileged Linux bubblewrap (bwrap 0.13.1) with --unshare-all --tmpfs / --clearenv --remount-ro /",
+    "masked_host_home": "/home/hizal replaced with empty 0555 read-only placeholder inside jail",
+    "read_only_os_mounts": [
+      "/usr",
+      "/etc",
+      "/opt",
+      "/uat/mysql-tools"
+    ],
+    "writable_uat_mounts": [
+      "/uat/app (.runtime/f1-uat-app)",
+      "/uat/runtime (.runtime/f1-uat)",
+      "/uat/home (.runtime/f1-s/uat-home)"
+    ],
+    "unjailed_execution_refused_exit_code": 78
+  },
+  "negative_bypass_results": {
+    "filesystem_bypass_probes": [
+      {
+        "path": "/uat/canary-targets/fake-original-app/.env",
+        "blocked": true,
+        "errno": 30,
+        "code": "EROFS"
+      },
+      {
+        "path": "/uat/canary-targets/fake-original-storage/logs/laravel.log",
+        "blocked": true,
+        "errno": 30,
+        "code": "EROFS"
+      },
+      {
+        "path": "/uat/canary-targets/fake-original-logs/laravel.log",
+        "blocked": true,
+        "errno": 30,
+        "code": "EROFS"
+      },
+      {
+        "path": "/uat/canary-targets/fake-original-private/historical-cert.pdf",
+        "blocked": true,
+        "errno": 30,
+        "code": "EROFS"
+      },
+      {
+        "path": "/uat/canary-targets/fake-recovered-db/ibdata1",
+        "blocked": true,
+        "errno": 30,
+        "code": "EROFS"
+      },
+      {
+        "path": "/home/hizal/trainingWeb/.env",
+        "exists": false,
+        "blocked": true,
+        "code": "ENOENT"
+      },
+      {
+        "path": "/home/hizal/trainingWeb/storage/logs/laravel.log",
+        "exists": false,
+        "blocked": true,
+        "code": "ENOENT"
+      },
+      {
+        "path": "/home/hizal/trainingWeb/.runtime/new-computer-recovery/mysql-data",
+        "exists": false,
+        "blocked": true,
+        "code": "ENOENT"
+      }
+    ],
+    "network_bypass_probes": [
+      {
+        "target": "host_mysql_33060",
+        "blocked": true,
+        "errno": 111,
+        "code": "ECONNREFUSED"
+      },
+      {
+        "target": "external_stripe_443",
+        "blocked": true,
+        "errno": 101,
+        "code": "ENETUNREACH"
+      },
+      {
+        "target": "external_smtp_587",
+        "blocked": true,
+        "errno": 101,
+        "code": "ENETUNREACH"
+      }
+    ],
+    "mysql_grant_bypass_probes": {
+      "allowed_uat_write": true,
+      "connect_fake_recovered": {
+        "blocked": true,
+        "sqlstate": 1044,
+        "driver_errno": 1044,
+        "msg": "SQLSTATE[HY000] [1044] Access denied for user 'f1_uat'@'127.0.0.1' to database 'fake_recovered_db'"
+      },
+      "use_fake_recovered": {
+        "blocked": true,
+        "sqlstate": "42000",
+        "driver_errno": 1044,
+        "msg": "SQLSTATE[42000]: Syntax error or access violation: 1044 Access denied for user 'f1_uat'@'127.0.0.1' to database 'fake_recovered_db'"
+      },
+      "select_fake_recovered": {
+        "blocked": true,
+        "sqlstate": "42000",
+        "driver_errno": 1142,
+        "msg": "SQLSTATE[42000]: Syntax error or access violation: 1142 SELECT command denied to user 'f1_uat'@'localhost' for table 'cache'"
+      },
+      "insert_fake_recovered": {
+        "blocked": true,
+        "sqlstate": "42000",
+        "driver_errno": 1142,
+        "msg": "SQLSTATE[42000]: Syntax error or access violation: 1142 INSERT command denied to user 'f1_uat'@'localhost' for table 'cache'"
+      },
+      "truncate_fake_recovered": {
+        "blocked": true,
+        "sqlstate": "42000",
+        "driver_errno": 1142,
+        "msg": "SQLSTATE[42000]: Syntax error or access violation: 1142 DROP command denied to user 'f1_uat'@'localhost' for table 'cache'"
+      },
+      "drop_fake_recovered": {
+        "blocked": true,
+        "sqlstate": "42000",
+        "driver_errno": 1142,
+        "msg": "SQLSTATE[42000]: Syntax error or access violation: 1142 DROP command denied to user 'f1_uat'@'localhost' for table 'cache'"
+      },
+      "fake_recovered_checksum_before": 977068598,
+      "fake_recovered_checksum_after": 977068598,
+      "fake_recovered_unchanged": true
+    }
+  },
+  "historical_f1_uat_33061_grants_evidence": {
+    "server_version": "8.4.13",
+    "database_grants": [
+      "GRANT USAGE ON *.* TO `f1_uat`@`127.0.0.1`",
+      "GRANT ALL PRIVILEGES ON `company_training_f1_uat`.* TO `f1_uat`@`127.0.0.1`",
+      "GRANT ALL PRIVILEGES ON `company_training_testing`.* TO `f1_uat`@`127.0.0.1`"
+    ],
+    "visible_schemas": [
+      "company_training_f1_uat",
+      "company_training_testing",
+      "information_schema",
+      "performance_schema"
+    ],
+    "protected_schema_access": {
+      "company_training": "denied_1044",
+      "company_training_staging": "denied_1044"
+    },
+    "recovered_server_credentials_denied": true,
+    "independent_server": true,
+    "app_key_distinct": true,
+    "no_external_credentials": true
+  },
+  "remaining_privilege_gap": {
+    "status": "REQUIRES_ROOT_OR_SUDO_ADMIN_ACTION",
+    "description": "bwrap strongly confines any UAT process launched inside uat-jail, but host user hizal (uid 1000) still owns both /home/hizal/trainingWeb and .runtime/f1-uat-app. Any rogue or accidental non-jailed host process outside uat-jail running as uid 1000 retains discretionary permissions on host files unless a separate OS user (e.g. f1uat) owns the UAT workspace and recovered paths are chmod 700/600 to hizal only."
+  }
+}

@@ -1,0 +1,40 @@
+[
+  {
+    "name": "AUD-002/006 anonymous existing email confirmation",
+    "pass": true,
+    "submitted_name_visible": true,
+    "submitted_job_visible": true,
+    "previous_profile_absent": true
+  },
+  {
+    "name": "Existing private profile unchanged",
+    "pass": true
+  },
+  {
+    "name": "Opening completion page performs no automatic write",
+    "pass": true
+  },
+  {
+    "name": "Early explicit completion sync records Not Started",
+    "pass": true
+  },
+  {
+    "name": "Completion advances after attendance",
+    "pass": true,
+    "status": "completed",
+    "attendance": "100.00"
+  },
+  {
+    "name": "Attendance to completion to issuance to anonymous public verification",
+    "pass": true,
+    "certificate_number": "CERT-2026-000003"
+  },
+  {
+    "name": "Authorized certificate PDF download",
+    "pass": true
+  },
+  {
+    "name": "Reissue fails safely pending schema approval",
+    "pass": true
+  }
+]

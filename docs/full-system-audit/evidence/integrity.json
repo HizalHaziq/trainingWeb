@@ -1,0 +1,23 @@
+{
+  "company_training": {
+    "tables": 46,
+    "foreign_keys_checked": 58,
+    "orphans": [],
+    "payment_receipt_registration_mismatches": 0,
+    "held_status_distribution": [
+      "pending\t1",
+      "confirmed\t4",
+      "awaiting_approval\t2",
+      "awaiting_payment\t2"
+    ]
+  },
+  "company_training_staging": {
+    "tables": 46,
+    "foreign_keys_checked": 58,
+    "orphans": [],
+    "payment_receipt_registration_mismatches": 0,
+    "held_status_distribution": [
+      "awaiting_approval\t1"
+    ]
+  }
+}

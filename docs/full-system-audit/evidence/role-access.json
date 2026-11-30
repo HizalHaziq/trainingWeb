@@ -1,0 +1,58 @@
+[
+  {
+    "role": "super_administrator",
+    "case": "/admin/website-settings",
+    "expected": "allowed",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "role": "training_administrator",
+    "case": "/admin/trainings",
+    "expected": "allowed",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "role": "training_administrator",
+    "case": "/admin/payments",
+    "expected": "denied",
+    "status": 403,
+    "pass": true
+  },
+  {
+    "role": "registration_staff",
+    "case": "/admin/registrations",
+    "expected": "allowed",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "role": "registration_staff",
+    "case": "/admin/payments",
+    "expected": "denied",
+    "status": 403,
+    "pass": true
+  },
+  {
+    "role": "finance_staff",
+    "case": "/admin/payments",
+    "expected": "allowed",
+    "status": 200,
+    "pass": true
+  },
+  {
+    "role": "finance_staff",
+    "case": "/admin/trainings",
+    "expected": "denied",
+    "status": 403,
+    "pass": true
+  },
+  {
+    "role": "participant",
+    "case": "/admin",
+    "expected": "denied",
+    "status": 200,
+    "pass": true
+  }
+]

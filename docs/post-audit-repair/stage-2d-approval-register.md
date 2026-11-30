@@ -1,0 +1,36 @@
+# Stage 2D Formal Approval Register & Prioritized Dependency Roadmap
+
+**Date:** 2026-11-13  
+**Policy:** Every gate below is independent. Approving one row authorizes **only** that gate and never infers permission for downstream migrations, external connections, content replacement, or deployment.
+
+---
+
+## 1. Master Approval Register (Section 26)
+
+| Approval | Decision | Current state | Risk | Proposed next action | Approved by |
+|---|---|---|---|---|---|
+| **F1** | Assessment rules (`Q1–Q12`, remove active `60%` fallback, dual-control option, reassessments, Q11/Q12 gates) | **AWAITING COMPANY APPROVAL** *(Stage 2A prototype isolated; active code keeps `60%` fallback & lacks UI)* | Incorrect grading/certification or unauthorized grade entry | Review [stage-2d-assessment-policy-decisions.md](file:///home/hizal/trainingWeb/docs/post-audit-repair/stage-2d-assessment-policy-decisions.md) & record signed Q1–Q12 choices | Not approved |
+| **F2** | Certificate schema (`2026_11_12_150101_stage2a_prepare_certificate_version_history.php` on non-prod schema first, after backup) | **READY FOR OWNER DECISION** *(Stage 2A migration reviewed on MySQL 8.4 non-`SUPER` grants)* | Historical credential / FK / rollback lock damage (point-of-no-return once v2+ exists) | Review [stage-2d-certificate-migration-review.md](file:///home/hizal/trainingWeb/docs/post-audit-repair/stage-2d-certificate-migration-review.md) & decouple F1 dependency if ordered first | Not approved |
+| **F3** | Certificate runtime (`Superseded` status, decoupled versioning service, public/portal verification, expired cert reissue policy) | **AWAITING COMPANY APPROVAL** *(Blocked behind F2 acceptance; Stage 1 refusal gate stays active)* | Incorrect reissue status, overwritten revocation PDF, or unapproved expired-cert reissue | Decide expired-cert rule & authorize F3 code integration strictly **after** F2 schema rehearsal passes | Not approved |
+| **D** | Old database access (read-only acquisition of `@home/.../trainingweb-mysql/_data` on `/dev/sda2` or waiver) | **BLOCKED** *(`old-mysql-volume.tar` is `0` bytes; `/dev/sda2` unmounted)* | Unverified data freshness / missing post-Oct-30 records | Review [stage-2d-recovery-approval.md](file:///home/hizal/trainingWeb/docs/post-audit-repair/stage-2d-recovery-approval.md) & choose read-only comparison (**D1**) or formal demo waiver (**D2**) | Not approved |
+| **E** | Historical reservation changes (`AUD-010` exact `9` held rows in `company_training`: `sr_id = 1, 2, 4, 7, 8, 14, 17, 19, 21`) | **READY FOR OWNER DECISION** *(All `9` holds preserved untouched)* | Expiring `4` `confirmed` bookings or losing RM 100 fee-variance history (`reg_id = 2`) | Choose **Option E1** (SHA-256 backup + exact row patch) or **Option E2** (fresh clean prod DB) in [stage-2d-reservation-reconciliation-proposal.md](file:///home/hizal/trainingWeb/docs/post-audit-repair/stage-2d-reservation-reconciliation-proposal.md) | Not approved |
+| **A** | Stripe TEST (`stripe login`, `sk_test_*`, `whsec_*`, `./bin/stripe-test-listen`, hosted checkout & refund test) | **BLOCKED** *(CLI unauthenticated; `STRIPE_SECRET` & `STRIPE_WEBHOOK_SECRET` empty)* | External service/webhook/test-key exposure or live key misuse | Review [stage-2d-stripe-test-approval.md](file:///home/hizal/trainingWeb/docs/post-audit-repair/stage-2d-stripe-test-approval.md) & supply owner TEST account for UAT | Not approved |
+| **B** | Email sandbox (Mailpit or allowlisted staging SMTP + recipient firewall + token log hygiene) | **BLOCKED** *(`.env`/`.env.staging` use `MAIL_MAILER=log`; `2` verify links in `laravel.log`)* | Sending emails to historical/real addresses or token exposure in logs | Review [stage-2d-mail-sandbox-approval.md](file:///home/hizal/trainingWeb/docs/post-audit-repair/stage-2d-mail-sandbox-approval.md) & approve provider + QA allowlist | Not approved |
+| **C** | Scheduler (persistent `systemd` timer/cron invoking `./bin/php artisan schedule:run` against target UAT/prod DB) | **BLOCKED** *(Zero app timers running; **MUST wait behind E** on recovered data)* | `reservations:expire` mutating unapproved `AUD-010` historical holds or missing PHP extensions | Review [stage-2d-scheduler-approval.md](file:///home/hizal/trainingWeb/docs/post-audit-repair/stage-2d-scheduler-approval.md) & approve target UAT/prod installation **after** D/E | Not approved |
+| **G1** | Company / legal content (SSM identity, SST config, PDPA Privacy Policy, Terms, courses, fees, trainers, `INV-001/002`) | **AWAITING COMPANY APPROVAL** *(Fictional placeholders & demo notices active)* | False commercial/legal representations or PDPA non-compliance | Complete [stage-2d-company-content-checklist.md](file:///home/hizal/trainingWeb/docs/post-audit-repair/stage-2d-company-content-checklist.md) with legal & management sign-off | Not approved |
+| **G2** | UAT authorization (spin up isolated `company_training_uat` + storage & execute `UAT-01..UAT-16`) | **AWAITING COMPANY APPROVAL** *(Plan & entry criteria ready; environment uncreated)* | Premature acceptance or testing against recovered development data | Verify Entry Criteria in [stage-2d-uat-environment-plan.md](file:///home/hizal/trainingWeb/docs/post-audit-repair/stage-2d-uat-environment-plan.md) & authorize controlled UAT launch | Not approved |
+| **G3** | Production deployment (hardened `.env`, TLS, off-host backups, live Stripe KYC & public go-live) | **NOT AUTHORIZED** *(Demo ready; **NOT production ready**)* | Live financial, PDPA, operational & data-loss risk | Strictly hold until Exit Criteria pass across `F1..G2` and signed go-live release approval is issued | Not approved |
+
+---
+
+## 2. Prioritized Dependency Roadmap (Section 27)
+
+Recommended dependency order *(for executive scheduling only — NOT permission to execute)*:
+
+1. **Step 1 (`F1`):** Resolve Assessment business rules (`Q1–Q12`, Option A vs Option B dual control, reassessment rules, Q11/Q12 gates, remove silent `60%` fallback).
+2. **Step 2 (`F2` & `F3`):** Complete certificate migration readiness (decouple F1 if staged separately, clarify expired-cert reissue & non-destructive revoke PDF) -> rehearse `F2` schema on staging -> set acceptance criteria for `F3` runtime activation.
+3. **Step 3 (`D` & `E`):** Decide `D` old-disk recovery comparison (or demo waiver) and `E` historical reservation disposition (`E1` row patch vs `E2` clean launch DB) **before** allowing automated `reservations:expire` scheduling.
+4. **Step 4 (`A` & `B`):** Authorize controlled `Stripe TEST` account connection (`A`) and external email sandbox/allowlist (`B`), reconciling `EXTERNAL_PAYMENTS_ENABLED` vs `STRIPE_CHECKOUT_ENABLED` doc mismatch and fixing `stripe-test-status` `SIGPIPE`.
+5. **Step 5 (`C`):** Install supervised `systemd` timer (or cron via `./bin/php`) cleanly on isolated UAT/production once DB state (`D/E`) and mail allowlist (`B`) are locked down.
+6. **Step 6 (`G1` & `G2`):** Obtain verified company/SSM/SST/PDPA/course content (`G1`) and launch controlled isolated UAT (`G2`) covering all in-scope and newly approved `UAT-01..UAT-16` scenarios.
+7. **Step 7 (`G3`):** Consider production deployment **only** after all UAT Exit Criteria, off-host backup restore drills, security `.env` hardening, and management sign-offs are recorded.

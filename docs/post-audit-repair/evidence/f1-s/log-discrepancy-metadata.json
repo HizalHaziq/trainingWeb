@@ -1,0 +1,24 @@
+{
+  "root_cause_confirmed": true,
+  "summary": "Early Laravel bootstrap sequence (LoadEnvironmentVariables -> LoadConfiguration -> HandleExceptions -> RegisterProviders) ran before UatIsolationServiceProvider::register(), causing Laravel HandleExceptions to append one LogicException entry (1,892 bytes) to original storage/logs/laravel.log.",
+  "file_path": "storage/logs/laravel.log",
+  "legacy_baseline_bytes": 2494980,
+  "legacy_final_bytes": 2496872,
+  "f1_s_verified_bytes": 2496872,
+  "delta_bytes": 1892,
+  "delta_lines": 13,
+  "original_prefix_bytes": 2494980,
+  "original_prefix_sha256": "59545f4a29c7bb2e063ae035255c769ccdc22a6a02accffc4aabfb4ff0cd353c",
+  "delta_sha256": "281479e70477359c267873fb1f569a7da67bf00114af8db3aeeba56f3c22321b",
+  "full_file_sha256": "614be1e2d259d9380272bed3c680547f6b0273c4ea82fc2932da51056d4aa19e",
+  "restored_or_truncated": false,
+  "incident_entry": {
+    "timestamp_utc": "2026-11-13 00:24:52",
+    "timestamp_myt": "2026-11-13 08:24:52",
+    "channel_env": "f1-uat.ERROR",
+    "exception_class": "LogicException",
+    "message": "F1 UAT isolation refused: writable path is outside isolated storage.",
+    "trigger_frame": ".runtime/f1-uat-app/artisan(16) -> RegisterProviders -> UatIsolationServiceProvider::register()"
+  },
+  "remediation_verified": "UatPreBootstrapGuard::enforce() runs in public/index.php, artisan, bootstrap/uat_phpunit_bootstrap.php, bootstrap/app.php, and UatIsolationServiceProvider before vendor/autoload.php, Dotenv, LoadConfiguration, and HandleExceptions."
+}

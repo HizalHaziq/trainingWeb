@@ -1,0 +1,58 @@
+[
+  {
+    "role": "super_administrator",
+    "route": "/admin/website-settings",
+    "expected": 200,
+    "http": 200,
+    "pass": true
+  },
+  {
+    "role": "training_administrator",
+    "route": "/admin/trainings",
+    "expected": 200,
+    "http": 200,
+    "pass": true
+  },
+  {
+    "role": "training_administrator",
+    "route": "/admin/payments",
+    "expected": 403,
+    "http": 403,
+    "pass": true
+  },
+  {
+    "role": "registration_staff",
+    "route": "/admin/registrations",
+    "expected": 200,
+    "http": 200,
+    "pass": true
+  },
+  {
+    "role": "registration_staff",
+    "route": "/admin/payments",
+    "expected": 403,
+    "http": 403,
+    "pass": true
+  },
+  {
+    "role": "finance_staff",
+    "route": "/admin/payments",
+    "expected": 200,
+    "http": 200,
+    "pass": true
+  },
+  {
+    "role": "finance_staff",
+    "route": "/admin/trainings",
+    "expected": 403,
+    "http": 403,
+    "pass": true
+  },
+  {
+    "role": "participant",
+    "route": "/admin",
+    "expected": "login denied",
+    "http": 200,
+    "pass": true
+  }
+]

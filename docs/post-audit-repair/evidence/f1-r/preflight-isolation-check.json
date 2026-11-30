@@ -1,0 +1,44 @@
+[UAT-MYSQL] Starting isolated mysqld on port 33061...
+[UAT-MYSQL] mysqld is ready on port 33061.
+{
+    "stage": "F1-R Preflight Isolation Verification",
+    "guard_active": true,
+    "uid": 1000,
+    "gid": 1000,
+    "uat_jail_active": true,
+    "app_root": "\/uat\/app",
+    "home_hizal_entries": [
+        ".",
+        ".."
+    ],
+    "host_env_exists": false,
+    "host_storage_exists": false,
+    "host_mysql_33060_blocked": true,
+    "external_egress_blocked": true,
+    "app_env": "f1-uat",
+    "app_key_distinct_from_host": true,
+    "mail_mailer": "array",
+    "queue_connection": "sync",
+    "cache_store": "file",
+    "session_driver": "file",
+    "mysql_identity": {
+        "version": "8.4.13",
+        "datadir": "\/uat\/runtime\/mysql-data\/",
+        "socket": "\/uat\/runtime\/mysql.sock",
+        "port": 33061,
+        "current_user_val": "f1_uat@127.0.0.1"
+    },
+    "visible_databases": [
+        "company_training_f1_uat",
+        "company_training_testing",
+        "information_schema",
+        "performance_schema"
+    ],
+    "recovered_databases_absent": true,
+    "grants": [
+        "GRANT USAGE ON *.* TO `f1_uat`@`127.0.0.1`",
+        "GRANT ALL PRIVILEGES ON `company_training_f1_uat`.* TO `f1_uat`@`127.0.0.1`",
+        "GRANT ALL PRIVILEGES ON `company_training_testing`.* TO `f1_uat`@`127.0.0.1`"
+    ]
+}
+[UAT-MYSQL] Shutting down mysqld on port 33061...

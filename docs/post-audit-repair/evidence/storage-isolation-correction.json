@@ -1,0 +1,13 @@
+{
+  "temporary_test_pdf_write_detected": true,
+  "original_database_certificate_rows_changed": false,
+  "original_pdf_restored": true,
+  "restored_sha256_matches_pre_stage_baseline": true,
+  "restore_source": "verified pre-stabilization storage archive",
+  "cause": "PHP built-in HTTP server did not populate the storage environment value in the globals read by Application::storagePath",
+  "correction": "Private router explicitly sets environment globals and application storage path before request bootstrap",
+  "rerun": "PASS: all eight targeted browser checks",
+  "request_header_verified": true,
+  "test_certificate_pdf_exists_only_under_isolated_storage": true,
+  "original_storage_fingerprints_after_rerun": "all match"
+}

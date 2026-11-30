@@ -1,0 +1,514 @@
+[
+  {
+    "width": 390,
+    "route": "/admin/",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/trainings",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/training-categories",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/venues",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/instructors",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/registrations",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/participants",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/companies",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/attendance",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/completions",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/certificates",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/training-evaluations",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/payments",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/reports",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/banners",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 390,
+    "route": "/admin/website-settings",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/trainings",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/training-categories",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/venues",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/instructors",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/registrations",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/participants",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/companies",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/attendance",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/completions",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/certificates",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/training-evaluations",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/payments",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/reports",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/banners",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 768,
+    "route": "/admin/website-settings",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/trainings",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/training-categories",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/venues",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/instructors",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/registrations",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/participants",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/companies",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/attendance",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/completions",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/certificates",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/training-evaluations",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/payments",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/reports",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/banners",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1024,
+    "route": "/admin/website-settings",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/trainings",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/training-categories",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/venues",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/instructors",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/registrations",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/participants",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/companies",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/attendance",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/completions",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/certificates",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/training-evaluations",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/payments",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/reports",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/banners",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  },
+  {
+    "width": 1440,
+    "route": "/admin/website-settings",
+    "pass": true,
+    "http": 200,
+    "overflow": false,
+    "javascript": []
+  }
+]
